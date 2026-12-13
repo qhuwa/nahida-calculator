@@ -1,0 +1,301 @@
+(() => {
+  'use strict';
+  const U = globalThis.NahidaUI, N = globalThis.Nahida, D = globalThis.NahidaData;
+  const { ic, esc, fmt, pct, unit, avatar, elIcon, icon, btn, mini, field, input, number, option, select,
+    choice, toggle, section, seg, getMember, role, statsInput, effectInput, version, weaponName } = U;
+
+  function shell(label, body, foot = '', back = false) {
+    return `<div class="dialog-bar">${back ? mini('back', 'left', '返回角色配置') : ''}
+      <h2 id="dialog-title">${label}</h2>${mini('close', 'close', '关闭')}</div>
+      <div class="dialog-body">${body}</div>${foot ? `<div class="dialog-foot">${foot}</div>` : ''}`;
+  }
+  const normalize = value => value.normalize('NFKC').toLowerCase().replace(/[\s·・•‧「」]/g, '');
+  const aliases = {
+    纳西妲: '草神 小草神 草王', 钟离: '岩神 帝君 老爷子 岩王爷', 芙宁娜: '水神 芙芙',
+    雷电将军: '雷神 影 奶香一刀', 巴巴托斯: '风神', 温迪: '风神 巴巴托斯',
+    枫原万叶: '叶天帝', 那维莱特: '那维 龙王 水龙 水龙王', 胡桃: '胡堂主',
+    玛薇卡: '火神', 班尼特: '班神 点赞哥', 达达利亚: '公子', 哥伦比娅: '少女',
+    阿蕾奇诺: '仆人', 流浪者: '散兵', 迪卢克: '卢姥爷', 菲谢尔: '皇女', 夜兰: '夜天后',
+    荒泷一斗: '一斗', 八重神子: '狐狸', 甘雨: '椰羊', 神里绫华: '神里大小姐',
+    闲云: '留云 借风', 申鹤: '小姨', 桑多涅: '木偶',
+    珊瑚宫心海: '心海', 旅行者: '主角'
+  };
+  function pickerList() {
+    const key = normalize(U.search || '');
+    const character = U.dialog === 'choose';
+    const weapon = U.dialog === 'weapon';
+    const m = getMember(U.slot);
+    let entries = Object.values(character ? D.characters : weapon ? D.weapons : D.artifacts);
+    if (weapon) entries = entries.filter(w => w.type === m.type);
+    const current = character ? m?.id : weapon ? m.weapon.id : m.config.sets[U.setIndex];
+    entries = entries.filter(item => {
+      if (character && U.filter && item.element !== U.filter) return false;
+      if (weapon && U.filter && String(item.rank) !== U.filter) return false;
+      const extras = character ? [item.display, N.types[item.type], N.elements[item.element], aliases[item.name],
+        item.name === '旅行者' ? N.elements[item.element] + '主' : ''] : weapon ? [N.types[item.type], ...Object.keys(item.sub.base || {}).map(k => N.statNames[k])] : item.effects;
+      const target = normalize([item.id, item.name, item.en, ...extras].filter(Boolean).join(' '));
+      return target.includes(key);
+    });
+    entries.sort((a, b) => {
+      if (key) {
+        const byMatch = Number(normalize(b.name) === key) - Number(normalize(a.name) === key);
+        if (byMatch) return byMatch;
+      }
+      return Number(b.id === current) - Number(a.id === current) ||
+        Number(a.id.includes('-')) - Number(b.id.includes('-')) ||
+        Number(!!a.preview) - Number(!!b.preview) || (b.rank || 0) - (a.rank || 0) ||
+        parseInt(b.id, 10) - parseInt(a.id, 10);
+    });
+    const empty = !key && ((character && U.slot) || U.dialog === 'set');
+    const html = entries.map(item => {
+      const occupied = character ? U.state.party.findIndex(id => N.identity(id) === N.identity(item.id)) : -1;
+      const active = current === item.id;
+      const label = character ? item.display : weapon ? weaponName(item) : item.name;
+      const tag = active ? ic('check', 14) : occupied >= 0 && occupied !== U.slot ? role(occupied) : '';
+      const sub = character ? N.types[item.type] : weapon ? (N.statNames[Object.keys(item.sub.base || {})[0]] || '基础攻击力') : '两件 / 四件';
+      const disabled = occupied === 0 && !m;
+      return `<button type="button" class="pick-card ${active ? 'picked' : ''}" data-action="pick:${item.id}"
+        ${disabled ? 'disabled' : ''} data-el="${item.element || ''}" aria-label="${esc(label)}${active ? ' · 当前' : ''}" aria-pressed="${active}">
+        <span class="pick-image star${item.rank || 5}">${character ? avatar(item) + elIcon(item.element) : icon('items', item.icon)}
+        ${tag ? `<span class="picked-mark">${tag}</span>` : ''}${version(item)}</span>
+        <b>${esc(label)}</b><small>${item.rank ? item.rank + '★ · ' : ''}${sub}</small>
+      </button>`;
+    }).join('');
+    return (empty ? btn('pick:', character ? '移出队伍' : '不装备套装', 'minus', 'pick-card remove-pick') : '') +
+      (html || '<p class="no-match">没有匹配项，试试其他名称或筛选条件。</p>');
+  }
+
+  function picker() {
+    const m = getMember(U.slot), char = U.dialog === 'choose', weapon = U.dialog === 'weapon';
+    const label = char ? '选择' + role(U.slot) : weapon ? `${m.display} · 选择${N.types[m.type]}` : '选择圣遗物套装';
+    const filters = char ? { '': '全部', ...Object.fromEntries(Object.entries(N.elements).filter(([k]) => k !== 'Physical')
+      .map(([k, v]) => [k, elIcon(k) + v])) } : { '': '全部', 5: '五星', 4: '四星', 3: '三星', 2: '二星', 1: '一星' };
+    const sort = Object.keys(filters).sort((a, b) => a === '' ? -1 : b === '' ? 1 : weapon ? b - a : 0);
+    const toolbar = U.dialog === 'set' ? '' : `<div class="filter-buttons">${sort.map(key =>
+      btn('filter:' + key, filters[key], '', key === U.filter ? 'active' : '', `data-el="${key}" aria-pressed="${U.filter === key}"`)).join('')}</div>`;
+    return shell(label, `<div class="picker-head"><label class="search">${ic('search', 18)}
+      <input type="search" autocomplete="off" id="search" aria-label="搜索" value="${esc(U.search)}" placeholder="${char ? '搜索角色、元素、武器类型或英文名' : weapon ? '搜索武器名称或副属性' : '搜索套装名称或效果'}"></label>
+      ${toolbar}
+      ${char ? '<small>选择已在队的角色可交换位置，换人后保留各自配装。</small>' : ''}</div>
+      <div id="picker-list" class="picker-list">${pickerList()}</div>`, '', U.fromEditor);
+  }
+
+  function levelFields(m, weapon = false) {
+    const b = m.config, pre = `build:${m.slot}:`;
+    const level = weapon ? m.gear.level : m.level;
+    const max = weapon ? N.maxWeaponLevel(m.weapon) : 100;
+    const before = weapon ? b.weaponBefore : b.before;
+    const asc = weapon ? m.gear.asc : m.asc;
+    const prefix = weapon ? '武器' : '角色';
+    const options = [];
+    for (let i = 1; i <= Math.min(90, max); i++) options.push(i);
+    if (!weapon) options.push(95, 100);
+    return choice(pre + (weapon ? 'weaponLevel' : 'level'), prefix + '等级', level,
+      options.reverse().map(i => option(i, level, 'Lv. ' + i)).join('')) +
+      (N.breakpoints.includes(level) && level < max
+        ? choice(pre + (weapon ? 'weaponBefore' : 'before'), '突破状态', before,
+          { false: '已突破', true: '未突破' }) : `<div class="field"><span class="field-title">${prefix}突破</span><b class="readout">${asc} 阶</b></div>`);
+  }
+  function recommendation(m) {
+    const preset = N.presetFor(m.id, m.slot ? 'support' : 'lead');
+    const active = m.config.weaponId === preset.weaponId && m.config.artifacts &&
+      preset.sets.every((key, i) => key === m.config.sets[i]);
+    const sets = [...new Set(preset.sets)].map(id => D.artifacts[id].name).join(' + ');
+    const label = preset.shared ? '通用推荐' : m.slot ? '辅助推荐' : '主 C 推荐';
+    const link = preset.source ? `<a href="${esc(preset.source)}" target="_blank" rel="noopener noreferrer">攻略参考${ic('right', 12)}</a>`
+      : '<span>按机制推定</span>';
+    return `<div class="recommendation"><div class="sub-title"><b>${label}</b>${link}
+        ${active ? '<span class="preset-current">正在使用</span>' : btn('applyPreset:' + m.slot, '套用武器和套装', 'reset')}</div>
+      <strong>${esc(weaponName(D.weapons[preset.weaponId]))} · ${esc(sets)}</strong>
+      <p>${esc(preset.note)}</p></div>`;
+  }
+  function gear(m) {
+    const b = m.config, w = m.weapon, pre = `build:${m.slot}:`;
+    const cons = m.constellations.map(([name], i) => option(i + 1, m.cons, (i + 1) + ' 命 · ' + name)).join('');
+    const talents = Object.entries(N.groups).map(([key, label]) => {
+      const value = Math.min(b.talents[key], m.talentMax);
+      const levels = Array.from({ length: m.talentMax }, (_, i) =>
+        option(i + 1, value, 'Lv.' + (i + 1) + (m.boosts[key] ? ' + ' + m.boosts[key] : ''))).join('');
+      return choice(pre + 'talents:' + key, label, value, levels);
+    }).join('');
+    const secondary = Object.entries(m.gear.stats).filter(([key]) => key !== 'baseAtk')
+      .map(([k, v]) => N.statNames[k] + ' +' + fmt(v, 2) + unit(k)).join(' ');
+    const passive = m.refinement ? `<div class="description"><b>${esc(m.refinement.name)}</b><p>${esc(m.refinement.desc)}</p></div>` : '';
+    const refine = w.refinements.length > 1 ? choice(pre + 'refinements:' + w.id, '精炼等级', m.refine,
+      w.refinements.map((x, i) => option(i + 1, m.refine, '精炼 ' + (i + 1) + ' 阶')).join('')) : '';
+    const conditions = Object.values(m.options).filter(o => o.key === 'w' + w.id).map(o => effectInput(m, o)).join('');
+    return `<div class="fields three">${levelFields(m)}
+        ${choice(pre + 'cons', '命之座', m.cons, option(0, m.cons, '0 命') + cons)}</div>
+      <div class="fields three spaced">${talents}</div>
+      <p class="help">天赋按突破阶段限制，额外等级已计入命座与队伍天赋。</p>
+      <div class="effects-list">${['char.a1', 'char.a4', 'char.unlocked'].filter(k => m.options[k]).map(k => effectInput(m, m.options[k])).join('')}</div>
+      ${recommendation(m)}
+      <div class="sub-title separated"><h3>${ic('sword')}武器</h3>${btn('weapon:' + m.slot, '更换武器', 'swap')}</div>
+      <button class="gear-line" data-action="weapon:${m.slot}" type="button">
+        ${icon('items', w.icon)}<span><b>${esc(weaponName(w))} ${version(w)}</b>
+        <small>基础攻击力 ${fmt(m.gear.stats.baseAtk, 1)}　${secondary}</small></span>${ic('right')}</button>
+      <div class="fields three spaced">${levelFields(m, true)}${refine}</div>
+      ${passive}${conditions ? `<div class="effects-list">${conditions}</div>` : ''}
+      ${m.notes['w' + w.id]?.map(t => `<p class="help">${esc(t)}</p>`).join('') || ''}
+      ${section('descriptions' + m.id, '固有天赋与命座说明', `<p class="help">以下为资料文本，实际计入的数值可在「增益」和「伤害乘区」中核对。</p>
+        ${[...m.passives, ...m.constellations].map(([name, desc, upgraded], i) =>
+          `<div class="description"><b>${i >= m.passives.length ? (i - m.passives.length + 1) + ' 命 · ' : ''}${esc(name)}</b>
+            <p>${esc(upgraded && m.unlocked ? upgraded : desc)}</p></div>`).join('')}`)}`;
+  }
+
+  const mainNames = ['时之沙', '空之杯', '理之冠'];
+  const mainValue = key => U.mainLabel(key) + ' ' + N.mainStats[key] + unit(key);
+  function distribution(m, plan) {
+    const settings = m.config.optimize;
+    const selector = N.mains.map((keys, i) => {
+      const lock = settings.locks[i];
+      return choice('build:0:optimize:locks:' + i, mainNames[i], lock, option('', lock, '自动 · ' + U.mainLabel(plan.mains[i])) +
+        keys.map(k => option(k, lock, mainValue(k))).join(''));
+    }).join('');
+    const rows = N.subStats.filter(key => plan.rolls[key]).map(key =>
+      `<div class="roll-line"><span>${U.subLabel(key)}</span>
+        <span class="roll-meter"><i style="width:${100 * plan.rolls[key] / plan.used}%"></i></span>
+        <b>${plan.rolls[key]} 条</b><strong>+${fmt(plan.sub[key], 2)}${unit(key)}</strong></div>`).join('');
+    const mains = ['hp', 'atk', ...plan.mains];
+    const parts = ['生之花', '死之羽', ...mainNames].map((name, i) => {
+      const key = mains[i], main = i < 2 ? N.statNames[key] + ' ' + fmt(N.mainStats[key]) : mainValue(key);
+      const subs = Object.entries(plan.pieces[i]).map(([k, n]) => `<span>${U.subLabel(k)} <b>×${n}</b></span>`).join('');
+      return `<div class="piece"><b>${name}</b><span>${main}</span><div class="stat-pills">${subs || '—'}</div></div>`;
+    }).join('');
+    return `<div class="sub-title artifact-budget">
+        <label class="inline-input">有效副词条${input('build:0:optimize:budget', '有效副词条预算', plan.budget, { min: 0, max: 45, step: 1, cls: 'small-input' })} 条</label>
+        ${btn('resetPlan', '恢复自动 35 条', 'reset')}
+      </div>
+      <div class="fields three">${selector}</div>
+      <p class="help">按${m.config.mode === 'axis' ? '整轴期望伤害选一套，所有招式共用' : '当前单招的期望伤害选配'}。选定某个主词条可锁定该部位。</p>
+      <div class="roll-summary"><div class="sub-title"><h3>有效副词条 <span>${plan.used} / ${plan.budget} 条</span></h3>
+        ${btn('copyPlan', '转为手动微调', 'edit')}</div>${rows}
+        ${plan.used < plan.budget ? '<p class="help">受本招有效属性、面板上限或可用部位限制，剩余词条无法继续提高期望伤害。</p>' : ''}
+      </div>
+      ${section('pieces:' + m.id, '逐件分配示例', parts + '<p class="help">仅列有效副词条。同件主副属性互斥，副属性最多四种，强化共五次。</p>')}
+      <p class="help">五星 +20，花羽固定。每条取五星平均值，例如暴击率 3.31%、暴击伤害 6.62%、精通 19.82。仅优化主副词条，保留选中的套装。</p>`;
+  }
+
+  function manualArtifacts(m) {
+    const b = m.config, pre = `build:${m.slot}:`;
+    return `<h3 class="subhead">主词条</h3>
+      <p class="help">按五星 +20 面板估算，生之花 +4,780 生命、死之羽 +311 攻击。低星套装请用面板修正。</p>
+      <div class="fields three">${N.mains.map((keys, i) => choice(pre + 'mains:' + i,
+        mainNames[i], b.mains[i], keys.map(k => option(k, b.mains[i], mainValue(k))).join(''))).join('')}</div>
+      <div class="sub-title separated"><h3>副词条合计</h3>${btn('clearSub', '清空副词条', 'reset')}</div>
+      <p class="help">输入五件副词条合计，百分比填百分点。${m.slot ? '队友面板单独保存，切换为主 C 后可自动分配词条。' : '切换为自动分配后仍保留此手动面板。'}</p>
+      ${statsInput(pre + 'sub', b.sub, N.subStats, false)}`;
+  }
+
+  function artifacts(m) {
+    const b = m.config, pre = `build:${m.slot}:`;
+    const setButtons = b.sets.map((id, i) => {
+      const s = D.artifacts[id];
+      return `<button type="button" class="gear-line" data-action="set:${i}">
+        ${s ? icon('items', s.icon) : ic('plus', 28)}
+        <span><small>第 ${i + 1} 组 · 两件</small><b>${esc(s?.name || '散件')}</b></span>${ic('right', 16)}</button>`;
+    }).join('');
+    const setEffects = [...m.sets].map(([id, count]) => {
+      const set = D.artifacts[id];
+      const controls = Object.values(m.options).filter(o => o.key === 'set' + id).map(o => effectInput(m, o)).join('');
+      return `<div class="description"><b>${esc(set.name)} · ${count} 件</b><p>${esc(set.effects.slice(0, count / 2).join('\n'))}</p></div>
+        ${controls ? `<div class="effects-list">${controls}</div>` : ''}`;
+    }).join('');
+    return `<div class="sub-title"><h3>套装效果</h3>${toggle(pre + 'artifacts', '计入圣遗物', b.artifacts)}</div>
+      ${b.artifacts ? `<p class="help">同一套选两组即为四件套。不同套装按 2 + 2 结算。</p>
+      <div class="fields two">${setButtons}</div>
+      ${m.slot ? '' : `<div class="sub-title separated"><h3>主副词条</h3>
+        ${seg({ auto: '自动分配', manual: '手动填写' }, b.optimize.mode, 'artifactMode', '圣遗物词条模式')}</div>`}
+      ${!m.slot && U.result.plan ? distribution(m, U.result.plan) : manualArtifacts(m)}
+      ${recommendation(m)}
+      ${setEffects ? '<h3 class="subhead">套装说明与条件</h3>' + setEffects : ''}` :
+      '<p class="notice">已停用圣遗物主副词条与套装效果，原配置仍保留。</p>'}`;
+  }
+
+  function manual(m) {
+    const b = m.config, pre = `build:${m.slot}:`;
+    const keys = N.finalStats;
+    const fields = keys.map(k => number(pre + 'overrides:' + k, N.statNames[k], b.overrides[k], {
+      min: k === 'cr' ? -100 : 0, suffix: unit(k), placeholder: fmt(m.panel[k], 2)
+    })).join('');
+    const additional = [...N.customStats, ...Object.keys(N.elements), ...Object.keys(N.kinds)];
+    return `<div class="sub-title"><h3>${m.display} · 锁定战斗面板</h3>${btn('clearOverrides', '全部解锁', 'reset')}</div>
+      <p class="help">只填写想固定的最终属性。锁定后，该项取代配装和增益的合计值，也会用于后续换算。清空恢复自动值。</p>
+      <div class="fields stats-fields">${fields}</div>
+      <div class="sub-title separated"><h3>${m.slot ? '追加给主 C 的增益' : '追加自身增益'}</h3>${btn('clearBuffs', '清空', 'reset')}</div>
+      <p class="help">仅补充尚未计入的数值，卸下该成员时自动移除。百分比填百分点，允许负值。</p>
+      ${statsInput(pre + 'buffs', b.buffs, additional)}`;
+  }
+
+  function conditions(m) {
+    const { hit, combat } = U.current();
+    const mode = combat.fullBuffs ? '全队自动增益直接取满值' : `随时间增长的增益按 ${fmt(combat.duration, 1)} 秒加权`;
+    return `<p class="help">当前招式为${esc(hit.label)}。满足条件时默认触发，${mode}。可手动关闭或调整层数，恢复自动后随配队更新。</p>` +
+      Object.entries(m.effects).map(([key, e]) => {
+        const inputs = Object.values(m.options).filter(o => o.key === key).map(o => effectInput(m, o)).join('');
+        const notes = (m.notes[key] || []).map(note => `<p class="help">${esc(note)}</p>`).join('');
+        return `<h3 class="subhead">${esc(e.title)}</h3>${inputs ? `<div class="effects-list">${inputs}</div>` : ''}
+          ${notes}${!e.modeled ? '<p class="notice">当前只读取基础数值，需要的加成请手动追加。</p>'
+            : !inputs && !notes ? '<p class="help">没有需要切换的条件。</p>' : ''}`;
+      }).join('') + btn('clearOpts:' + m.slot, '恢复触发条件', 'reset') +
+      `<h3 class="subhead">已计入${m.display}的属性</h3>${U.sourceTable(m)}`;
+  }
+  function editor() {
+    const m = getMember(U.slot);
+    const preview = m.preview || m.weapon.preview;
+    const independent = N.editableRows(U.lead())[U.row].independent;
+    const top = `<div class="profile">
+      <button type="button" class="profile-avatar" data-el="${m.element}" data-action="choose:${m.slot}" aria-label="更换${m.display}">${avatar(m)}${elIcon(m.element)}</button>
+      <div><h3>${m.display} ${version(m)}</h3>
+      <span>${N.elements[m.element]}元素 · ${N.types[m.type]} · ${m.rank} 星</span></div>
+      <div class="actions">${btn('choose:' + m.slot, '换人', 'swap')}
+      ${m.slot ? btn('promote:' + m.slot, '设为主 C', 'crown', 'outline-btn') : ''}</div></div>`;
+    const detail = { build: gear, artifacts, manual, conditions }[U.tab](m);
+    const bottom = `<div>全队期望 <strong id="dialog-total">${fmt(U.result.total)}</strong></div>
+      ${m.slot ? btn('removeMember:' + m.slot, '移出队伍', 'minus', 'text-btn subtle') : ''}
+      ${btn('close', '完成', 'check', 'primary-btn')}`;
+    return shell(role(m.slot) + '配置', top +
+      seg({ build: '角色与武器', artifacts: '圣遗物', conditions: '增益', manual: '面板修正' }, U.tab, 'tab', '配置项目') +
+      (preview ? `<p class="notice">使用 ${D.preview} 预览数据，数值可能调整。</p>` : '') +
+      `<div class="edit-content">${independent ? '<p class="notice">触发条件只改第 ' + (U.row + 1) + ' 项。角色、装备和面板仍由全轴共用。</p>' : ''}${detail}</div>`, bottom);
+  }
+
+  function swap() {
+    return shell('切换主 C', '<p class="help">与当前主 C 交换位置，保留角色各自的配装、队友系数和技能设置。</p>' +
+      currentMembers().map(m => `<button type="button" class="gear-line" data-action="promote:${m.slot}" ${!m.slot ? 'disabled' : ''}>
+        ${avatar(m)}<span><small>${role(m.slot)}</small><b>${m.display} · Lv.${m.level}</b></span>
+        ${m.slot ? ic('swap') : ic('crown')}</button>`).join(''));
+  }
+  function currentMembers() { return U.current().team; }
+  function save() {
+    const m = getMember(0), caption = m.display + ' · ' + (m.config.mode === 'axis' ? '自定义轴' : U.short(U.current().hit));
+    return shell('保存方案', `<div class="save-form">
+      <label class="field">方案名称<input id="save-name" type="text" maxlength="60" value="${esc(caption)}"></label>
+      <div class="saved-party">${currentMembers().map(m => avatar(m, 'mini-avatar')).join('')} <strong>${fmt(U.result.total)}</strong></div>
+      <p class="help">保存队伍、配装、技能和战斗条件。同名会另存一份，已保存的方案可随时载入或对比。</p></div>`,
+      btn('close', '取消', '', 'outline-btn') + btn('saveNow', '确认保存', 'bookmark', 'primary-btn'));
+  }
+  function library() {
+    return shell('我的方案', (U.saved.length ? U.saved.map((item, i) => `<div class="saved-line">
+        ${avatar(D.characters[item.state.party[0]], 'mini-avatar')}
+        <div><b>${esc(item.name)}</b><small>${esc(item.date)} · ${fmt(N.calculate(item.state).total)}</small></div>
+        ${btn('load:' + i, '载入', '', 'outline-btn')}${mini('export:' + i, 'download', '导出方案')}
+        ${mini('delete:' + i, 'trash', '删除方案')}</div>`).join('') :
+      '<div class="empty-state">' + ic('folder', 34) + '<h3>还没有保存方案</h3><p>将当前队伍保存后，就能在不同配装之间切换和对比。</p>' + btn('save', '保存当前方案', 'bookmark', 'primary-btn') + '</div>') +
+      '<p class="help">方案保存在当前浏览器。可以导出 JSON 备份或在其他设备导入。</p>',
+      btn('import', '导入方案', 'upload', 'outline-btn') + btn('export', '导出当前配置', 'download', 'outline-btn'));
+  }
+  function renderDialog() {
+    switch (U.dialog) {
+      case 'choose': case 'weapon': case 'set': return picker();
+      case 'edit': return editor();
+      case 'swap': return swap();
+      case 'save': return save();
+      case 'library': return library();
+      case 'confirm': return shell(esc(U.question.title), `<p class="confirm-text">${esc(U.question.message)}</p>`,
+        btn('cancel', '取消', '', 'outline-btn') + btn('confirm', '确认', 'check', 'primary-btn'));
+      default: return '';
+    }
+  }
+  Object.assign(U, { pickerList, renderDialog });
+})();

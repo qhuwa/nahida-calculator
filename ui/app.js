@@ -1,0 +1,458 @@
+(() => {
+  'use strict';
+  const U = globalThis.NahidaUI, N = globalThis.Nahida, D = globalThis.NahidaData;
+  const { $, btn, mini, lead, getMember, fmt, current } = U;
+  const dialog = $('dialog'), storageKey = 'nahida-calculator.v1';
+  let toastTimer;
+  function toast(text) {
+    const el = $('toast');
+    clearTimeout(toastTimer);
+    el.textContent = text;
+    el.hidden = false;
+    toastTimer = setTimeout(() => { el.hidden = true; }, 2800);
+  }
+  function warn(text) {
+    $('warning').hidden = false;
+    $('warning').textContent = text;
+  }
+  function persist() {
+    try {
+      const { state, theme, baseline, saved } = U;
+      localStorage.setItem(storageKey, JSON.stringify({ state, theme, baseline, saved }));
+    } catch {
+      warn('浏览器无法保存本地数据。当前页面仍可计算，请用「我的方案」导出备份。');
+    }
+  }
+  function load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (!saved) return;
+      U.state = N.restore(saved.state);
+      U.theme = saved.theme === 'day' ? 'day' : 'forest';
+      U.baseline = Number.isFinite(saved.baseline?.total) ? saved.baseline : null;
+      U.saved = (saved.saved || []).map(item => ({
+        name: String(item.name), date: String(item.date), state: N.restore(item.state)
+      }));
+    } catch {
+      warn('未能还原上次的全部配置，请检查当前队伍。可从本地 JSON 重新导入方案。');
+    }
+  }
+  function header() {
+    document.documentElement.dataset.theme = U.theme;
+    for (const link of document.querySelectorAll('[data-page]')) {
+      if (U.page === link.dataset.page) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+    const light = U.theme === 'day';
+    $('actions').innerHTML = `<span class="data-version">原神 ${D.live}</span>${mini('theme', light ? 'moon' : 'sun', light ? '切换至夜间主题' : '切换至日间主题')}
+      ${btn('library', '<span>我的方案</span>', 'folder', 'outline-btn', 'aria-label="我的方案"')}
+      ${btn('save', '<span>保存方案</span>', 'bookmark', 'primary-btn', 'aria-label="保存方案"')}`;
+  }
+
+  // Keep focus, the user's partially typed decimal and expanded sections during live calculations.
+  function patch(oldNode, nextNode, editing) {
+    if (oldNode.nodeType !== nextNode.nodeType || oldNode.nodeName !== nextNode.nodeName) {
+      oldNode.replaceWith(nextNode);
+      return;
+    }
+    if (oldNode.nodeType === 3) {
+      if (oldNode.nodeValue !== nextNode.nodeValue) oldNode.nodeValue = nextNode.nodeValue;
+      return;
+    }
+    if (oldNode.nodeType !== 1 || oldNode === editing) return;
+    const fold = oldNode.tagName === 'DETAILS' && oldNode.dataset.keep === nextNode.dataset.keep;
+    if (fold) nextNode.open = oldNode.open;
+    if (oldNode.tagName === 'INPUT') {
+      if (oldNode.type === 'checkbox') oldNode.checked = nextNode.checked;
+      else if (oldNode.value !== nextNode.value) oldNode.value = nextNode.value;
+    }
+    if (oldNode.isEqualNode(nextNode)) return;
+    for (const name of oldNode.getAttributeNames()) if (!nextNode.hasAttribute(name)) oldNode.removeAttribute(name);
+    for (const name of nextNode.getAttributeNames()) {
+      const value = nextNode.getAttribute(name);
+      if (oldNode.getAttribute(name) !== value) oldNode.setAttribute(name, value);
+    }
+    if (oldNode.tagName === 'SELECT') {
+      oldNode.innerHTML = nextNode.innerHTML;
+      oldNode.value = nextNode.value;
+      return;
+    }
+    const next = Array.from(nextNode.childNodes);
+    for (let i = 0; i < next.length; i++) {
+      if (oldNode.childNodes[i]) patch(oldNode.childNodes[i], next[i], editing);
+      else oldNode.append(next[i]);
+    }
+    while (oldNode.childNodes.length > next.length) oldNode.lastChild.remove();
+  }
+  function display(el, html, editing) {
+    const temp = el.cloneNode(false);
+    temp.innerHTML = html;
+    patch(el, temp, editing);
+  }
+  function render(editing) {
+    U.result = N.calculate(U.state);
+    U.row = N.clamp(U.row, 0, U.result.rows.length - 1);
+    const calc = U.page === 'calc';
+    $('calculator').hidden = !calc;
+    $('report').hidden = calc;
+    if (calc) {
+      for (const name of ['hero', 'party', 'skill', 'effects', 'results', 'battle', 'breakdown']) {
+        display($(name), U[name](), editing);
+      }
+      $('floating-score').innerHTML = '全队期望 <b>' + fmt(U.result.total) + '</b>' + U.ic('up', 17);
+    } else {
+      $('floating-score').hidden = true;
+      display($('report'), U.page === 'compare' ? U.comparison() : U.guide(), editing);
+    }
+    if (U.dialog) display(dialog, U.renderDialog(), editing);
+  }
+  function page() {
+    const prev = U.page;
+    U.page = ({ '#compare': 'compare', '#guide': 'guide' })[location.hash] || 'calc';
+    header();
+    render();
+    if (prev !== U.page || location.hash === '#calc') window.scrollTo(0, 0);
+    if (location.hash === '#breakdown') $('breakdown').scrollIntoView();
+  }
+
+  function open(name) {
+    U.dialog = name;
+    U.search = '';
+    U.filter = '';
+    dialog.dataset.view = name;
+    dialog.innerHTML = U.renderDialog();
+    if (!dialog.open) dialog.showModal();
+    document.documentElement.classList.add('modal-open');
+    if ($('search')) $('search').focus({ preventScroll: true });
+    if ($('save-name')) $('save-name').select();
+    dialog.querySelector('.dialog-body').scrollTop = 0;
+  }
+  function close() {
+    U.dialog = '';
+    U.fromEditor = false;
+    dialog.close();
+    dialog.innerHTML = '';
+    document.documentElement.classList.remove('modal-open');
+  }
+  function confirmAction(title, message, run) {
+    U.question = { title, message, run, previous: U.dialog };
+    open('confirm');
+  }
+  function cancel() {
+    if (U.dialog === 'confirm' && U.question.previous) open(U.question.previous);
+    else if (U.fromEditor && U.dialog !== 'edit') back();
+    else close();
+  }
+  function back() {
+    U.fromEditor = false;
+    open('edit');
+  }
+  function update(editing) {
+    render(editing);
+    persist();
+  }
+  function changeTeam(slot, id) {
+    const prev = U.state.party[0];
+    N.setMember(U.state, slot, id);
+    if (prev !== U.state.party[0]) U.row = 0;
+  }
+  function pick(value) {
+    const m = getMember(U.slot);
+    const previous = U.dialog;
+    if (previous === 'choose') changeTeam(U.slot, value);
+    if (previous === 'weapon') N.setWeapon(m.config, value);
+    if (previous === 'set') m.config.sets[U.setIndex] = value;
+    const returnToEditor = U.fromEditor && U.state.party[U.slot];
+    close();
+    update();
+    if (returnToEditor) open('edit');
+  }
+  function fileOut(index) {
+    const item = U.saved[index] || { name: getMember(0).display + '配队', state: N.snapshot(U.state) };
+    const file = new Blob([JSON.stringify({ format: 'nahida-1', ...item }, null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = item.name.replace(/[\\/:*?"<>|]/g, '-') + '.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 3000);
+  }
+  function save(name, state) {
+    U.saved.unshift({ name, state, date: new Date().toLocaleDateString('zh-CN') });
+    close();
+    update();
+    toast('方案已保存');
+  }
+  async function fileIn(input) {
+    const file = input.files[0];
+    if (!file) return;
+    try {
+      const obj = JSON.parse(await file.text());
+      if (obj.format !== 'nahida-1') throw Error('版本不兼容');
+      const s = N.restore(obj.state);
+      N.calculate(s);
+      save(String(obj.name || file.name).slice(0, 60), N.snapshot(s));
+      open('library');
+    } catch {
+      close();
+      toast('无法导入，请选择本计算器导出的 JSON 方案。');
+    } finally { input.value = ''; }
+  }
+  function loadSaved(index) {
+    const state = N.restore(U.saved[index].state);
+    state.builds = { ...U.state.builds, ...state.builds };
+    U.state = state;
+    U.row = 0;
+    close();
+    update();
+    if (U.page !== 'calc') location.hash = 'calc';
+    toast('已载入 ' + U.saved[index].name);
+  }
+  function onAction(name) {
+    const [action, arg, tab] = name.split(':'), i = Number(arg);
+    const s = U.state, b = lead(), rows = b.axis;
+    switch (action) {
+      case 'theme':
+        U.theme = U.theme === 'day' ? 'forest' : 'day';
+        header(); persist(); return;
+      case 'library': case 'save': case 'swap': return open(action);
+      case 'saveNow': {
+        const value = $('save-name').value.trim();
+        if (!value) { $('save-name').focus(); return; }
+        return save(value, N.snapshot(s));
+      }
+      case 'load': return loadSaved(i);
+      case 'export': return fileOut(i);
+      case 'import': return $('import-file').click();
+      case 'delete':
+        return confirmAction('删除方案', `确定删除「${U.saved[i].name}」？`, () => {
+          U.saved.splice(i, 1); update(); open('library');
+        });
+      case 'choose': case 'weapon': case 'set':
+        U.fromEditor = U.dialog === 'edit';
+        if (action === 'set') U.setIndex = i;
+        else U.slot = i;
+        return open(action);
+      case 'filter':
+        U.filter = arg;
+        for (const el of dialog.querySelectorAll('.filter-buttons button')) {
+          const active = el.dataset.action === name;
+          el.classList.toggle('active', active);
+          el.setAttribute('aria-pressed', String(active));
+        }
+        $('picker-list').innerHTML = U.pickerList();
+        dialog.querySelector('.dialog-body').scrollTop = 0;
+        return;
+      case 'pick': return pick(arg);
+      case 'back': return back();
+      case 'close': return close();
+      case 'cancel': return cancel();
+      case 'confirm': close(); return U.question.run();
+      case 'edit':
+        U.slot = i; U.tab = tab || 'build';
+        return open('edit');
+      case 'tab':
+        U.tab = arg;
+        open('edit');
+        dialog.querySelector('.seg .active')?.focus({ preventScroll: true });
+        return;
+      case 'promote':
+        changeTeam(0, s.party[i]); close(); break;
+      case 'removeMember': changeTeam(i, ''); close(); break;
+      case 'mode': N.selectMode(b, arg); U.row = 0; break;
+      case 'row': U.row = i; break;
+      case 'moveUp': case 'moveDown': {
+        const dest = i + (action === 'moveUp' ? -1 : 1);
+        if (!rows[dest]) return;
+        [rows[i], rows[dest]] = [rows[dest], rows[i]];
+        U.row = dest;
+        break;
+      }
+      case 'duplicate': rows.splice(i + 1, 0, N.copy(rows[i])); U.row = i + 1; break;
+      case 'removeRow':
+        if (rows.length > 1) rows.splice(i, 1);
+        if (U.row > i) U.row--;
+        break;
+      case 'addRow':
+        rows.push(N.newRow(D.characters[s.party[0]]));
+        U.row = rows.length - 1;
+        break;
+      case 'saveAxis':
+        b.savedAxis = N.copy(rows); toast('已按 ' + getMember(0).display + ' 保存当前技能轴'); break;
+      case 'loadAxis':
+        if (!b.savedAxis.length) return;
+        b.axis = N.copy(b.savedAxis); U.row = 0; toast('已载入保存的技能轴'); break;
+      case 'resetAxis':
+        return confirmAction('重置自定义轴', '将当前轴重置为单次技能中的一项，手动保存的轴仍保留。', () => {
+          b.axis = [N.copy(b.single)]; U.row = 0; update();
+        });
+      case 'clearRow': {
+        const row = N.editableRows(b)[U.row];
+        row.rates = {}; row.mods = {}; delete row.kind; break;
+      }
+      case 'resetEnemy': {
+        const original = N.defaultState();
+        s.enemy = original.enemy; s.combat = original.combat;
+        delete s.tweaks.ignore; delete s.tweaks.defShred;
+        break;
+      }
+      case 'resetTeam':
+        return confirmAction('恢复示例配置', '恢复初始四人队、装备、技能与战斗条件。手动保存的轴和方案仍保留。', () => {
+          const next = N.defaultState();
+          for (const id of next.party) next.builds[id].savedAxis = s.builds[id]?.savedAxis || [];
+          next.builds = { ...s.builds, ...next.builds };
+          U.state = next; U.baseline = null; U.row = 0; update();
+        });
+      case 'clearSub': getMember(U.slot).config.sub = {}; break;
+      case 'artifactMode': b.optimize.mode = arg; break;
+      case 'resetPlan': b.optimize = { mode: 'auto', budget: 35, locks: ['', '', ''] }; break;
+      case 'copyPlan':
+        b.mains = [...U.result.plan.mains];
+        b.sub = { ...U.result.plan.sub };
+        b.optimize.mode = 'manual';
+        toast('已将本次分配复制到手动面板');
+        break;
+      case 'applyPreset': {
+        const m = getMember(i), preset = N.presetFor(m.id, i ? 'support' : 'lead');
+        N.setWeapon(m.config, preset.weaponId);
+        m.config.artifacts = true;
+        m.config.sets = preset.sets;
+        toast('已套用推荐武器和套装');
+        break;
+      }
+      case 'autoOpt': {
+        const store = N.optionStore(s, N.editableRows(b)[U.row], getMember(i).id);
+        delete store[tab];
+        break;
+      }
+      case 'autoCombat':
+        for (const k of ['cryo', 'geo', 'dendro1', 'dendro2', 'superconduct']) s.combat[k] = null;
+        break;
+      case 'clearOpts': {
+        const row = N.editableRows(b)[U.row];
+        if (row.independent) row.localOptions[getMember(i).id] = {};
+        else getMember(i).config.options = {};
+        break;
+      }
+      case 'clearOverrides': getMember(U.slot).config.overrides = {}; break;
+      case 'clearBuffs': getMember(U.slot).config.buffs = {}; break;
+      case 'resetTweaks': s.tweaks = {}; break;
+      case 'baseline': U.baseline = { total: U.result.total }; toast('已记录全队期望伤害'); break;
+      case 'clearBase': U.baseline = null; break;
+      case 'compare': U.compare = arg; break;
+      case 'useCons': getMember(U.compareSlot).config.cons = i; toast('已应用命座'); break;
+      case 'useRefine': {
+        const m = getMember(U.compareSlot); m.config.refinements[m.weapon.id] = i; toast('已应用精炼'); break;
+      }
+      case 'useWeapon': N.setWeapon(getMember(U.compareSlot).config, arg); toast('已应用武器'); break;
+      default: return;
+    }
+    update();
+  }
+
+  function boundChange(el, typing) {
+    const path = el.dataset.bind;
+    if (!path) return;
+    const [type, ...parts] = path.split(':');
+    let obj;
+    const member = type === 'build' ? getMember(+parts.shift()) : null;
+    if (member) obj = member.config;
+    if (type === 'row') obj = N.editableRows(lead())[+parts.shift()];
+    if (type === 'ui') obj = U;
+    if (type === 'state') obj = U.state;
+    const prop = parts.pop();
+    let target = obj;
+    for (const key of parts) target = target[key];
+    if (type === 'build' && parts[0] === 'options') {
+      target = N.optionStore(U.state, N.editableRows(lead())[U.row], member.id);
+    }
+    let value = el.value;
+    if (el.type === 'checkbox') value = el.checked;
+    if (el.type === 'number') {
+      if (el.validity.badInput && typing) return;
+      if (value === '' && prop === 'duration') value = N.defaultDuration;
+      else if (value === '' && prop === 'budget') value = 35;
+      else if (value === '' && parts.length === 1 && parts[0] === 'enemy') value = prop === 'level' ? 100 : 10;
+      else if (value === '' && type === 'row' && prop === 'hits') value = undefined;
+      else if (value === '' && parts.length) value = undefined;
+      else {
+        const fallback = ['count', 'stacks', 'procs', 'coefficient'].includes(prop) ? 0 : prop === 'hits' ? 1 : 0;
+        value = N.clamp(N.num(value, fallback), +el.min, +el.max);
+        if (el.step === '1') value = Math.round(value);
+      }
+    } else if (el.type === 'select-one') {
+      if (['level', 'weaponLevel', 'cons', 'row', 'compareSlot'].includes(prop) || ['refinements', 'talents'].includes(parts[0])) {
+        value = Number(value);
+      }
+      if (prop === 'before' || prop === 'weaponBefore') value = value === 'true';
+      if (prop === 'moonSource' && value === 'auto') value = undefined;
+    }
+    if (type === 'row' && prop === 'skill') {
+      N.selectSkill(obj, D.characters[U.state.party[0]], value);
+    } else if (type === 'row' && prop === 'independent') {
+      N.setIndependent(U.state, obj, value);
+    } else if (value === undefined) delete target[prop];
+    else target[prop] = value;
+    if (type === 'row' && prop === 'element') {
+      const effective = N.resolveHit(getMember(0), obj, current().team);
+      if (effective.reaction !== obj.reaction) obj.reaction = 'none';
+    }
+    if (type === 'row' && prop === 'reaction') { delete obj.procs; obj.onlyReaction = false; }
+    if (type === 'build' && prop === 'level') obj.before = false;
+    if (type === 'build' && prop === 'weaponLevel') obj.weaponBefore = false;
+    // While replacing a multi-digit count the intermediate input may be blank or '1'.
+    // resolveHit clamps the preview. Only commit that clamp after the edit.
+    if (!typing && type === 'row' && prop === 'hits' && obj.procs != null && N.reactions[obj.reaction].type !== 'transform') {
+      obj.procs = Math.min(obj.procs, obj.hits ?? N.resolveHit(getMember(0), obj).defaultHits);
+    }
+    update(typing ? el : null);
+  }
+
+  document.addEventListener('click', event => {
+    const control = event.target.closest('[data-action]');
+    if (control && !control.disabled) onAction(control.dataset.action);
+    if (event.target === dialog) {
+      const box = dialog.getBoundingClientRect();
+      if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) cancel();
+    }
+  });
+  document.addEventListener('input', event => {
+    const el = event.target;
+    if (el.id === 'search') {
+      U.search = el.value;
+      $('picker-list').innerHTML = U.pickerList();
+      dialog.querySelector('.dialog-body').scrollTop = 0;
+    } else if (el.type === 'number' || el.type === 'text') boundChange(el, true);
+  });
+  document.addEventListener('change', event => {
+    if (event.target.id === 'import-file') fileIn(event.target);
+    else boundChange(event.target, false);
+  });
+  // Preserve keyboard navigation from the reference calculator's roster picker.
+  dialog.addEventListener('keydown', event => {
+    if (event.isComposing) return;
+    const el = event.target;
+    if (el.id === 'save-name' && event.key === 'Enter') onAction('saveNow');
+    const search = $('search');
+    if (!search || !['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key)) return;
+    const items = [...dialog.querySelectorAll('#picker-list button:not(:disabled)')];
+    if (el === search && items.length) {
+      if (event.key === 'ArrowDown' || (event.key === 'Enter' && search.value.trim())) {
+        event.preventDefault();
+        if (event.key === 'Enter') items[0].click();
+        else items[0].focus();
+      }
+    } else if (items.includes(el) && event.key !== 'Enter') {
+      event.preventDefault();
+      const index = items.indexOf(el);
+      const next = event.key === 'ArrowDown' ? items[index + 1] : items[index - 1] || search;
+      next?.focus();
+    }
+  });
+  dialog.addEventListener('cancel', event => { event.preventDefault(); cancel(); });
+  window.addEventListener('hashchange', page);
+  new IntersectionObserver(([entry]) => {
+    $('floating-score').hidden = U.page !== 'calc' || entry.isIntersecting || entry.boundingClientRect.top > 0;
+  }).observe($('hero'));
+  load();
+  page();
+})();

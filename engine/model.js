@@ -1,0 +1,285 @@
+(() => {
+  'use strict';
+  const N = globalThis.Nahida;
+  const D = globalThis.NahidaData;
+  const { clamp, num, elements, kinds, reactions } = N;
+  const types = { Sword: '单手剑', Polearm: '长柄武器', Claymore: '双手剑', Bow: '弓', Catalyst: '法器' };
+  const groups = { A: '普通攻击', E: '元素战技', Q: '元素爆发' };
+  const statNames = {
+    baseHp: '基础生命', baseAtk: '基础攻击', baseDef: '基础防御',
+    hp: '生命值', atk: '攻击力', def: '防御力', em: '元素精通', hpPct: '生命值', atkPct: '攻击力', defPct: '防御力',
+    cr: '暴击率', cd: '暴击伤害', er: '元素充能效率', heal: '治疗加成',
+    dmg: '通用增伤', elemental: '全元素增伤', shred: '全属性减抗', defShred: '降低防御', ignore: '无视防御',
+    flat: '基础伤害附加', power: '倍率独立提升', elevation: '擢升', reaction: '反应增伤',
+    specialBase: '月星基础提升', specialFlat: '月星伤害附加', transformFlat: '剧变伤害附加',
+    transformCr: '剧变暴击率', transformCd: '剧变暴伤', atkRate: '攻击倍率', hpRate: '生命倍率', defRate: '防御倍率', emRate: '精通倍率'
+  };
+  for (const [el, name] of Object.entries(elements)) {
+    statNames[el] = name + '伤加成';
+    statNames[el + 'Shred'] = name + '抗降低';
+  }
+  for (const [key, name] of Object.entries(kinds)) statNames[key] = name + '增伤';
+  const absolute = ['baseHp', 'baseAtk', 'baseDef', 'hp', 'atk', 'def', 'em', 'flat', 'specialFlat', 'transformFlat'];
+  const subStats = ['cr', 'cd', 'em', 'er', 'atkPct', 'hpPct', 'defPct', 'atk', 'hp', 'def'];
+  const mainStats = {
+    hp: 4780, atk: 311, atkPct: 46.6, hpPct: 46.6, defPct: 58.3, em: 187,
+    cr: 31.1, cd: 62.2, heal: 35.9, er: 51.8, ...Object.fromEntries(Object.keys(elements).map(x => [x, x === 'Physical' ? 58.3 : 46.6]))
+  };
+  const mains = [
+    ['atkPct', 'hpPct', 'defPct', 'em', 'er'],
+    [...Object.keys(elements), 'atkPct', 'hpPct', 'defPct', 'em'],
+    ['cr', 'cd', 'atkPct', 'hpPct', 'defPct', 'em', 'heal']
+  ];
+  const customStats = ['atkPct', 'hpPct', 'defPct', 'atk', 'hp', 'def', 'em', 'er', 'cr', 'cd', 'heal',
+    'dmg', 'elemental', 'shred', 'defShred', 'ignore', 'flat', 'power', 'elevation', 'reaction',
+    'specialBase', 'specialFlat', 'transformFlat', 'transformCr', 'transformCd'];
+  const finalStats = ['atk', 'hp', 'def', 'em', 'er', 'cr', 'cd'];
+  const breakpoints = [20, 40, 50, 60, 70, 80];
+  const presets = { ...globalThis.NahidaPresets, ...globalThis.NahidaPresetsNew };
+  const initialParty = ['10000073', '10000052', '10000089', '10000030'];
+  const customHit = {
+    id: 'custom', label: '自定义伤害', talent: '手动倍率', group: 'X',
+    kind: 'skill', rates: { atk: [100] }, hits: 1
+  };
+  const int = (v, min, max, fallback) => clamp(Math.floor(num(v, fallback)), min, max);
+  const object = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+  const copy = data => JSON.parse(JSON.stringify(data));
+  const known = (options, key, fallback) => Object.hasOwn(options, key) ? key : fallback;
+  function ascension(level, before, max = 6) {
+    return Math.min(max, breakpoints.filter(point => level > point || (level === point && !before)).length);
+  }
+  function characterLevel(value) {
+    const n = int(value, 1, 100, 90);
+    return n > 90 && n < 95 ? 90 : n > 95 && n < 100 ? 95 : n;
+  }
+  function maxWeaponLevel(weapon) {
+    return weapon.rank < 3 ? 70 : 90;
+  }
+  function constellationFor(character, value) {
+    const max = character.constellations.length;
+    return int(value, 0, max, character.rank === 4 ? max : 0);
+  }
+  function refinementFor(weapon, value) {
+    const max = weapon.refinements.length || 1;
+    return int(value, 1, max, weapon.rank === 4 ? max : 1);
+  }
+  function skillFor(char, id) {
+    if (id === 'custom') return { ...customHit, element: char.element };
+    return char.hits.find(x => x.id === id) || char.hits.find(x => x.group === 'E') || char.hits[0];
+  }
+  function newRow(char, id) {
+    const skill = skillFor(char, id);
+    return { skill: skill.id, count: 1, reaction: skill.reaction || 'none', rates: {}, mods: {} };
+  }
+  function presetFor(id, role) {
+    const c = D.characters[id];
+    const key = c.name === '旅行者' ? 'traveler' + c.element :
+      c.name.startsWith('奇偶') ? 'mannequin' + c.element : Number(id) - 10000000;
+    const info = presets[key];
+    const [weapon, set, ...mains] = info[role] || info.lead || info.support;
+    return { weaponId: String(weapon), sets: (Array.isArray(set) ? set : [set, set]).map(String),
+      mains, source: info.source, note: info.note, shared: !info.lead || !info.support };
+  }
+
+  function newGear(id, role) {
+    const { weaponId, sets, mains } = presetFor(id, role);
+    // Starting manual panels are retained when switching to auto or changing
+    // roles. Support panels prioritize the stat used by their team bonus.
+    const focus = ['em', 'hpPct', 'atkPct', 'defPct'].find(k => mains.filter(x => x === k).length >= 2);
+    const sub = role === 'support' && focus
+      ? { [focus]: focus === 'em' ? 158.56 : focus === 'defPct' ? 49.6 : 39.68, cr: 16.55, cd: 33.1, er: 38.57 }
+      : { cr: 23, cd: 66, atkPct: 15, em: 60, er: 22 };
+    return {
+      weaponId, weaponLevel: maxWeaponLevel(D.weapons[weaponId]), weaponBefore: false, refinements: {},
+      artifacts: true, sets, mains, sub, optimize: { mode: 'auto', budget: 35, locks: ['', '', ''] }
+    };
+  }
+  function newBuild(id, gearRole = 'lead') {
+    const c = D.characters[id];
+    return {
+      level: 90, before: false, cons: constellationFor(c), talents: { A: 10, E: 10, Q: 10 },
+      gearRole, ...newGear(id, gearRole),
+      overrides: {}, buffs: {}, options: {}, coefficient: 0,
+      mode: 'single', single: newRow(c), axis: [], savedAxis: []
+    };
+  }
+  function defaultState() {
+    const builds = Object.fromEntries(initialParty.map((id, i) => [id, newBuild(id, i ? 'support' : 'lead')]));
+    const nahida = builds[initialParty[0]];
+    nahida.single = { ...newRow(D.characters[initialParty[0]], '10732-2-0-0'), reaction: 'spread' };
+    return { party: [...initialParty], builds, enemy: { level: 100, res: 10, resists: {} },
+      combat: { duration: N.defaultDuration, fullBuffs: false, resonance: true, cryo: null, geo: null, dendro1: null, dendro2: null, superconduct: null },
+      tweaks: {} };
+  }
+  function identity(id) {
+    if (/^1000000[57]-/.test(id)) return 'traveller';
+    if (/^1000011[78]-/.test(id)) return 'mannequin';
+    return id;
+  }
+  function selectGear(id, build, role) {
+    if (build.gearRole === role) return;
+    const gear = build.otherGear || newGear(id, role);
+    build.otherGear = Object.fromEntries(Object.keys(gear).map(k => [k, build[k]]));
+    Object.assign(build, gear, { gearRole: role });
+  }
+  function setMember(state, slot, id) {
+    if (slot < 0 || slot > 3 || (!slot && !id) || (id && !D.characters[id])) return;
+    if (id) {
+      const previous = state.party.findIndex(key => identity(key) === identity(id));
+      if (previous >= 0 && previous !== slot) {
+        if (previous === 0 && !state.party[slot]) return;
+        state.party[previous] = state.party[slot];
+      }
+      state.builds[id] ??= newBuild(id, slot ? 'support' : 'lead');
+    }
+    state.party[slot] = id;
+    state.party.forEach((key, i) => {
+      if (key) selectGear(key, state.builds[key], i ? 'support' : 'lead');
+    });
+    for (const row of state.builds[state.party[0]]?.axis || []) {
+      if (row.independent) setIndependent(state, row, true);
+    }
+  }
+  function setWeapon(build, id) {
+    if (!D.weapons[id] || D.weapons[build.weaponId]?.type !== D.weapons[id].type) return;
+    const wasMax = build.weaponLevel === maxWeaponLevel(D.weapons[build.weaponId]);
+    build.weaponId = id;
+    const max = maxWeaponLevel(D.weapons[id]);
+    build.weaponLevel = wasMax ? max : Math.min(build.weaponLevel, max);
+    if (build.weaponLevel === max) build.weaponBefore = false;
+  }
+  function selectSkill(row, char, id) {
+    const prev = { count: row.count, offField: !!row.offField };
+    if (row.localOptions) Object.assign(prev, { independent: !!row.independent, localOptions: row.localOptions });
+    for (const key of Object.keys(row)) delete row[key];
+    Object.assign(row, newRow(char, id), prev);
+  }
+  function editableRows(build) {
+    return build.mode === 'axis' ? build.axis : [build.single];
+  }
+  function selectMode(build, mode) {
+    if (mode === 'axis' && !build.axis.length) build.axis = [copy(build.single)];
+    build.mode = mode;
+  }
+  function setIndependent(state, row, enabled) {
+    row.independent = !!enabled;
+    if (!row.independent) return;
+    row.localOptions ??= {};
+    for (const id of state.party.filter(Boolean)) {
+      row.localOptions[id] ??= copy(state.builds[id].options);
+    }
+  }
+  function optionStore(state, row, id) {
+    if (!row.independent) return state.builds[id].options;
+    return row.localOptions[id] ??= copy(state.builds[id].options);
+  }
+  function numericMap(source, keys, limit = 1e6) {
+    const result = {};
+    for (const key of keys) {
+      const val = source?.[key];
+      if (val !== '' && val != null && Number.isFinite(+val)) result[key] = clamp(+val, -limit, limit);
+    }
+    return result;
+  }
+  function restoreOptions(raw) {
+    return Object.fromEntries(Object.entries(object(raw)).filter(([key, v]) =>
+      /^[\w-]+\.[\w-]+$/.test(key) && ['boolean', 'number', 'string'].includes(typeof v)));
+  }
+  function restoreRow(char, raw) {
+    const x = object(raw);
+    const row = newRow(char, x.skill);
+    row.count = int(x.count, 0, 999, 1);
+    row.reaction = known(reactions, x.reaction, row.reaction);
+    row.rates = numericMap(x.rates, ['atk', 'hp', 'def', 'em', 'flat']);
+    row.mods = numericMap(x.mods, Object.keys(statNames));
+    if (x.element) row.element = known(elements, x.element, char.element);
+    if (x.kind && Object.hasOwn(kinds, x.kind)) row.kind = x.kind;
+    if (x.swirl) row.swirl = known(elements, x.swirl, 'Pyro');
+    if (x.hits != null) row.hits = int(x.hits, 1, 999, 1);
+    if (x.procs != null) row.procs = int(x.procs, 0, 999, 1);
+    if (x.stacks != null) row.stacks = int(x.stacks, 0, 12, 0);
+    if (typeof x.stellarField === 'boolean') row.stellarField = x.stellarField;
+    if (x.moonSource === '' || D.characters[x.moonSource]?.id) row.moonSource = String(x.moonSource);
+    if (x.name) row.name = String(x.name).slice(0, 60);
+    row.offField = !!x.offField;
+    row.onlyReaction = !!x.onlyReaction;
+    if (x.localOptions || x.independent) {
+      row.independent = !!x.independent;
+      row.localOptions = Object.fromEntries(Object.entries(object(x.localOptions))
+        .filter(([id]) => Object.hasOwn(D.characters, id))
+        .map(([id, opts]) => [id, restoreOptions(opts)]));
+    }
+    return row;
+  }
+  function restoreGear(id, x, role) {
+    const c = D.characters[id], b = newGear(id, role);
+    if (D.weapons[x.weaponId]?.type === c.type) b.weaponId = String(x.weaponId);
+    const max = maxWeaponLevel(D.weapons[b.weaponId]);
+    b.weaponLevel = int(x.weaponLevel, 1, max, max);
+    b.weaponBefore = !!x.weaponBefore;
+    b.refinements = numericMap(x.refinements, Object.keys(D.weapons), 5);
+    b.artifacts = x.artifacts !== false;
+    b.sets = [0, 1].map(i => known(D.artifacts, x.sets?.[i], ''));
+    b.mains = mains.map((keys, i) => keys.includes(x.mains?.[i]) ? x.mains[i] : b.mains[i]);
+    b.sub = numericMap(x.sub, subStats);
+    // Teams saved before automatic distribution used the recorded totals.
+    b.optimize = {
+      mode: x.optimize?.mode === 'auto' ? 'auto' : 'manual',
+      budget: int(x.optimize?.budget, 0, 45, 35),
+      locks: mains.map((keys, i) => keys.includes(x.optimize?.locks?.[i]) ? x.optimize.locks[i] : '')
+    };
+    return b;
+  }
+  function restoreBuild(id, raw, slot) {
+    const x = object(raw), c = D.characters[id];
+    const role = slot >= 0 ? (slot ? 'support' : 'lead') : x.gearRole === 'support' ? 'support' : 'lead';
+    const b = newBuild(id, role);
+    b.level = characterLevel(x.level);
+    b.before = !!x.before;
+    b.cons = constellationFor(c, x.cons);
+    for (const g of Object.keys(groups)) b.talents[g] = int(x.talents?.[g], 1, 10, 10);
+    Object.assign(b, restoreGear(id, x, role));
+    if (x.otherGear?.weaponId) b.otherGear = restoreGear(id, x.otherGear, role === 'lead' ? 'support' : 'lead');
+    b.overrides = numericMap(x.overrides, finalStats);
+    b.buffs = numericMap(x.buffs, Object.keys(statNames));
+    b.options = restoreOptions(x.options);
+    b.coefficient = clamp(num(x.coefficient), 0, 100);
+    b.single = restoreRow(c, x.single);
+    for (const key of ['axis', 'savedAxis']) {
+      if (Array.isArray(x[key])) b[key] = x[key].map(r => restoreRow(c, r));
+    }
+    selectMode(b, x.mode === 'axis' ? 'axis' : 'single');
+    return b;
+  }
+  function restore(raw) {
+    const x = object(raw);
+    if (!Array.isArray(x.party) || !D.characters[x.party[0]]?.id || !x.builds?.[x.party[0]]) throw Error('没有有效主 C');
+    const state = defaultState();
+    state.party = ['', '', '', ''];
+    state.builds = {};
+    for (const [key, b] of Object.entries(object(x.builds))) {
+      if (Object.hasOwn(D.characters, key)) state.builds[key] = restoreBuild(key, b, x.party.indexOf(key));
+    }
+    x.party.slice(0, 4).forEach((id, i) => { if (D.characters[id]?.id) setMember(state, i, String(id)); });
+    state.enemy.level = int(x.enemy?.level, 1, 300, 100);
+    state.enemy.res = clamp(num(x.enemy?.res, 10), -500, 500);
+    state.enemy.resists = numericMap(x.enemy?.resists, Object.keys(elements), 500);
+    for (const key of Object.keys(state.combat)) {
+      if (typeof x.combat?.[key] === 'boolean') state.combat[key] = x.combat[key];
+    }
+    state.combat.duration = clamp(num(x.combat?.duration, N.defaultDuration), 0.1, 3600);
+    state.tweaks = numericMap(x.tweaks, Object.keys(statNames));
+    return state;
+  }
+  function snapshot(state) {
+    // A named team stores that team's builds only. Loading it preserves other characters.
+    return copy({ ...state, builds: Object.fromEntries(state.party.filter(Boolean).map(id => [id, state.builds[id]])) });
+  }
+
+  Object.assign(N, {
+    types, groups, statNames, absolute, subStats, mainStats, mains, customStats, finalStats, breakpoints,
+    int, copy, ascension, characterLevel, maxWeaponLevel, constellationFor, refinementFor,
+    skillFor, newRow, newBuild, defaultState, identity, presetFor,
+    setMember, setWeapon, selectSkill, editableRows, selectMode, setIndependent, optionStore, restore, snapshot
+  });
+})();

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="a" x1=".15" y1="0" x2=".7" y2="1">
+      <stop stop-color="#e4f2af"/><stop offset="1" stop-color="#87bc78"/>
+    </linearGradient>
+    <path id="leaf" d="M32 29C21 22 19 16 32 2c13 14 11 20 0 27Z"/>
+    <path id="spark" d="M32 25q0 7 7 7-7 0-7 7 0-7-7-7 7 0 7-7Z"/>
+  </defs>
+  <g fill="url(#a)">
+    <use href="#leaf"/><use href="#leaf" transform="rotate(90 32 32)"/><use href="#leaf" transform="rotate(180 32 32)"/><use href="#leaf" transform="rotate(270 32 32)"/>
+  </g>
+  <g stroke="#e8d097" stroke-width="1.8" stroke-linejoin="round">
+    <path d="M20 22 10 10l12 10M42 20l12-10-10 12M20 42 10 54l12-10M44 42l10 12-12-10"/>
+    <path d="M20 13a23 23 0 0 0-7 7m38 0q-3-5-7-7M13 44q3 5 7 7m24 0q5-3 7-7"/>
+  </g>
+  <use href="#spark" fill="#f6db9c"/>
+</svg>

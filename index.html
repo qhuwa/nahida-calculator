@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="forest">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#101c19">
+  <title>纳西妲计算器 · 原神配队伤害</title>
+  <link rel="icon" href="assets/leaf.svg">
+  <link rel="stylesheet" href="ui/style.css">
+  <script defer src="data/catalog.js"></script>
+  <script defer src="data/presets.js"></script>
+  <script defer src="data/presets-new.js"></script>
+  <script defer src="engine/formula.js"></script>
+  <script defer src="engine/model.js"></script>
+  <script defer src="engine/rolls.js"></script>
+  <script defer src="engine/characters.js"></script>
+  <script defer src="engine/weapons.js"></script>
+  <script defer src="engine/artifacts.js"></script>
+  <script defer src="engine/party.js"></script>
+  <script defer src="engine/conditions.js"></script>
+  <script defer src="engine/calc.js"></script>
+  <script defer src="engine/projection.js"></script>
+  <script defer src="engine/optimizer.js"></script>
+  <script defer src="ui/common.js"></script>
+  <script defer src="ui/calculator.js"></script>
+  <script defer src="ui/editor.js"></script>
+  <script defer src="ui/reports.js"></script>
+  <script defer src="ui/app.js"></script>
+</head>
+<body id="calc">
+  <a class="skip" href="#main">跳到计算器</a>
+  <header class="topbar">
+    <div class="frame top-inner">
+      <a class="brand" href="#calc" aria-label="纳西妲计算器首页">
+        <img src="assets/leaf.svg" width="39" height="39" alt=""><h1>纳西妲计算器</h1>
+      </a>
+      <nav aria-label="功能">
+        <a href="#calc" data-page="calc">伤害计算</a>
+        <a href="#compare" data-page="compare">方案对比</a>
+        <a href="#guide" data-page="guide">公式说明</a>
+      </nav>
+      <div id="actions" class="actions"></div>
+    </div>
+  </header>
+  <main id="main" class="frame">
+    <noscript>需要在浏览器中启用 JavaScript 才能计算伤害。</noscript>
+    <div id="warning" class="notice" role="status" hidden></div>
+    <div id="calculator">
+      <section id="hero" class="hero" aria-label="全队伤害估算"></section>
+      <div class="workspace">
+        <div class="primary">
+          <section id="party" class="panel"></section>
+          <section id="skill" class="panel"></section>
+          <section id="effects" class="panel"></section>
+        </div>
+        <aside class="side">
+          <section id="results" class="panel"></section>
+          <section id="battle" class="panel"></section>
+        </aside>
+      </div>
+      <section id="breakdown" class="panel"></section>
+    </div>
+    <article id="report" hidden></article>
+    <footer>
+      <div><img src="assets/leaf.svg" alt="">纳西妲计算器<span>·</span>原神配队伤害估算</div>
+      <div><a href="https://gi.nanoka.cc/" target="_blank" rel="noopener">Nanoka 数据</a><a href="#guide">公式与计算范围</a></div>
+    </footer>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <a id="floating-score" href="#calc" hidden aria-label="返回顶部查看全队期望伤害"></a>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <input id="import-file" type="file" accept="application/json,.json" hidden>
+</body>
+</html>

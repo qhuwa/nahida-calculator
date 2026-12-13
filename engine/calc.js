@@ -1,0 +1,152 @@
+// One active damage dealer, with off-field damage estimated as shares of its score.
+// Adapted from the teammate-coefficient calculation in sunbringer-calculator.
+(() => {
+  'use strict';
+  const N = globalThis.Nahida, D = globalThis.NahidaData;
+
+  // Only ordinary weapon hits need an infusion. Stances with their own
+  // multiplier tables (e.g. Raiden's burst) already supply an element.
+  function infusionFor(lead, skill, row, team, history) {
+    if (skill.group !== 'A' || skill.element !== 'Physical' || row.offField) return null;
+    const { name, a1, cons, settings: opts } = lead;
+    const active = key => opts['char.' + key] !== false;
+    const own = reason => ({ element: lead.element, reason });
+    // These conversions cannot be overridden by another party member.
+    if (name === '赛索斯' && skill.kind === 'normal' && (opts['char.burst'] ?? history.burst))
+      return { ...own('寂想瞑影 · 瞑弦矢'), kind: 'charged' };
+    if (name === '枫原万叶' && skill.kind === 'plunge' && (opts['char.midare'] ?? history.skill)) return own('乱岚拨止');
+    if (name === '旅行者') {
+      if (lead.unlocked && skill.kind === 'charged' && opts['char.blade'] === true) return own('异邦天赋 · 特殊重击');
+      if (lead.element === 'Pyro' && cons >= 6 && active('night')) return own('永燃的圣火');
+      if (lead.element === 'Cryo' && a1 && (opts['char.cold'] ?? (history.skill && row.stellarField))) return own('自锐的凛冰');
+    }
+    if (name === '胡桃' && active('skill')) return own('彼岸蝶舞');
+    if (name === '阿蕾奇诺' && N.num(opts['char.bond'], 200) >= 30) return own('红死之宴');
+    if (name === '艾尔海森' && active('mirror')) return own('琢光镜');
+    if (name === '魈' && active('burst')) return own('靖妖傩舞');
+    if (name === '卡维' && active('burst')) return own('繁绘隅穹');
+    if (name === '诺艾尔' && active('burst')) return own('大扫除');
+    if (name === '荒泷一斗' && active('burst')) return own('怒目鬼王');
+    if (name === '娜维娅' && a1 && active('skill')) return own('不明流通渠道');
+    if (name === '芙宁娜' && cons >= 6 && opts['char.alignment'] !== 'none') return own('万众瞩目');
+    if (name === '艾梅莉埃' && cons >= 6 && skill.kind !== 'plunge' && active('infused')) return own('茉洁香迹');
+    if (name === '埃洛伊' && skill.kind === 'normal' && (opts['char.coils'] ?? 4) === 4) return own('冰驰');
+    if (name === '薇斯纳' && active('mode')) return own('巡风列装');
+    if (!['Sword', 'Polearm', 'Claymore'].includes(lead.type)) return null;
+
+    const sources = [];
+    if (name === '迪卢克' && active('burst')) sources.push(own('黎明'));
+    if (name === '神里绫华' && active('infusion')) sources.push(own('神里流·霰步'));
+    if (name === '刻晴' && a1 && active('infusion')) sources.push(own('抵天雷罚'));
+    if (name === '千织' && a1 && active('infusion')) sources.push(own('量体裁衣 · 裁锦'));
+    if (name === '枫原万叶' && cons >= 6 && active('infused')) sources.push(own('血赤叶红'));
+    if (name === '琳妮特' && cons >= 6 && active('thrust')) sources.push(own('示辨真意的眼'));
+    if (name === '多莉' && cons >= 6 && active('infusion')) sources.push(own('漫掷万镒'));
+    if (name === '萍末' && cons >= 6 && active('burst')) sources.push(own('郁仪结璘照古今'));
+    for (const m of team) {
+      const o = m.settings;
+      if (m.name === '班尼特' && m.cons >= 6 && o['char.burst'] !== false)
+        sources.push({ element: 'Pyro', reason: '烈火与勇气' });
+      if (m.name === '坎蒂丝' && o['char.burst'] !== false)
+        sources.push({ element: 'Hydro', reason: '赤冕祝祷' });
+      if (m.name === '重云' && (o['char.infusion'] ?? (m === lead ? history.skill : o['char.skill'] !== false)))
+        sources.push({ element: 'Cryo', reason: '重华叠霜领域' });
+    }
+    if (new Set(sources.map(o => o.element)).size > 1)
+      return { ...sources[0], conflict: true, reason: sources.map(o => o.reason).join('、') };
+    return sources[0] || null;
+  }
+
+  function locked(lead, skill, team = [lead]) {
+    if (skill.upgrade && !lead.unlocked) return true;
+    if (skill.hexerei && !N.hasHexerei(team)) return true;
+    if (skill.minAsc && lead.asc < skill.minAsc) return true;
+    if ((skill.requires === 'A1' || skill.minAsc === 1) && lead.a1 === false) return true;
+    if ((skill.requires === 'A4' || skill.minAsc === 4) && lead.a4 === false) return true;
+    if (!skill.requires || skill.requires === 'U') return false;
+    const needed = Number(skill.requires.slice(1));
+    return (skill.requires[0] === 'C' ? lead.cons : lead.asc) < needed;
+  }
+  function resolveHit(lead, row, team = [lead], history = lead.conditions || {}) {
+    const skill = N.skillFor(D.characters[lead.id], row.skill);
+    const level = lead.talents[skill.group] || 1;
+    const factor = skill.factor;
+    const multiplier = factor ? factor.values[lead.talents[factor.group] - 1] / 100 : 1;
+    const natural = {};
+    for (const [key, values] of Object.entries(skill.rates)) natural[key] = values[level - 1] * multiplier;
+    const rates = { ...natural, ...row.rates };
+    const canStellar = team.some(m => m.passives.some(([name, desc]) =>
+      name.includes('星耀祝礼') && desc.includes('星超导')));
+    const charged = canStellar && team.some(m => m.element === 'Cryo') && team.some(m => m.element === 'Electro');
+    const stellarField = canStellar && (row.stellarField ?? charged);
+    const infusion = infusionFor(lead, skill, { ...row, stellarField }, team, history);
+    const element = row.element || infusion?.element || skill.element;
+    const kind = row.kind || infusion?.kind || skill.kind;
+    const reaction = N.available(element, true).includes(row.reaction) ? row.reaction : 'none';
+    const defaultHits = lead.id === '10000036' && lead.cons >= 6 && skill.group === 'Q' ? 4 : skill.hits;
+    const hits = N.int(row.hits, 1, 999, defaultHits);
+    const maxProcs = N.reactions[reaction].type === 'transform' ? 999 : hits;
+    let autoMoon = '';
+    if (reaction.startsWith('lunar') && team.filter(m => m.moonsign).length >= 2) {
+      // Prefer a known cast by the lead. Otherwise the last eligible support
+      // in party order represents the most recent pre-cast.
+      const source = !lead.moonsign && (['E', 'Q'].includes(skill.group) || history.skill || history.burst)
+        ? lead : team.filter(m => !m.moonsign && (m.settings['char.skill'] !== false || m.settings['char.burst'] !== false)).at(-1);
+      autoMoon = source?.id || '';
+    }
+    return {
+      ...skill, level, natural, rates, element, infusion, kind, reaction, hits, defaultHits, maxProcs, mods: row.mods,
+      locked: locked(lead, skill, team),
+      label: skill.id === 'custom' && row.name ? row.name : skill.label,
+      reactionElement: N.reactionElement(reaction, element, row.swirl),
+      offField: !!row.offField, onlyReaction: !!row.onlyReaction,
+      moonSource: row.moonSource ?? autoMoon, autoMoon, canStellar, stellarField,
+      procs: N.int(row.procs, 0, maxProcs, 1), stacks: N.int(row.stacks, 0, 12, stellarField ? 12 : 0)
+    };
+  }
+
+  function evaluate(state, row, count, plan, trace, history = {}) {
+    const team = state.party.map((id, i) => id ? N.member(state, id, i, row) : null).filter(Boolean);
+    const lead = team[0];
+    if (plan) lead.artifactPlan = plan;
+    const hit = resolveHit(lead, row, team, history);
+    if (lead.type === 'Sword') {
+      const normal = lead.hits.find(h => h.group === 'A' && h.kind === 'normal');
+      const infusion = normal && infusionFor(lead, normal, { stellarField: hit.stellarField }, team, history);
+      lead.elementalNormal = !!(infusion || history.elementalNormal ||
+        (hit.kind === 'normal' && hit.element !== 'Physical') ||
+        lead.hits.some(h => h.kind === 'normal' && h.element !== 'Physical' && !locked(lead, h, team)));
+    }
+    N.setConditions(team, hit, count, history);
+    const context = N.panelFor(state, team, hit, trace);
+    const result = N.damage(hit, lead.panel, state.enemy, lead.level);
+    return { ...context, count, ...result, total: result.expected * count };
+  }
+
+  function calculateFixed(state, plan = null) {
+    const build = state.builds[state.party[0]];
+    const history = {};
+    const rows = N.editableRows(build).map(row =>
+      evaluate(state, row, build.mode === 'axis' ? N.int(row.count, 0, 999, 1) : 1, plan, null, history));
+    const sum = key => rows.reduce((total, row) => total + row[key] * row.count, 0);
+    const main = sum('expected');
+    const teammates = rows[0].team.slice(1).map(m => {
+      const coefficient = N.clamp(N.num(m.config.coefficient), 0, 100);
+      return { id: m.id, slot: m.slot, name: m.display, coefficient, estimate: main * coefficient };
+    });
+    const factor = 1 + teammates.reduce((sum, member) => sum + member.coefficient, 0);
+    return {
+      rows, main, teammates, plan, factor, total: main * factor, support: main * (factor - 1),
+      direct: sum('direct'), extra: sum('extra'), critical: sum('critical'), nonCrit: sum('nonCrit'),
+      count: rows.reduce((sum, r) => sum + r.count, 0)
+    };
+  }
+
+  function calculate(state) {
+    const lead = state.builds[state.party[0]];
+    const plan = lead.artifacts && lead.optimize?.mode === 'auto' ? N.optimizeArtifacts(state) : null;
+    return calculateFixed(state, plan);
+  }
+
+  Object.assign(N, { locked, resolveHit, evaluate, calculateFixed, calculate });
+})();

@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+node_modules/
+*.part
+dist/*.tmp
+.DS_Store
