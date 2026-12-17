@@ -9,8 +9,13 @@ from pathlib import Path
 import requests
 
 HOST = "https://static.nanoka.cc"
-LIVE = "7.2"
+BASE = "7.2"
+LIVE = "7.3"
 PREVIEW = "7.3.50"
+RELEASED = {
+    "character": ("10000147", "10000149"),  # 达妮卡、安娜丝塔夏
+    "weapon": ("12517", "15517"),  # 春潮、银昼
+}
 ELEMENTS = {"Pyro": "火", "Hydro": "水", "Cryo": "冰", "Electro": "雷",
             "Dendro": "草", "Geo": "岩", "Anemo": "风"}
 local = threading.local()
@@ -41,7 +46,7 @@ def fetch(root, path):
 
 def catalog(root, kind):
     result = {}
-    for version in ([LIVE] if kind == "artifact" else [LIVE, PREVIEW]):
+    for version in ([BASE] if kind == "artifact" else [BASE, PREVIEW]):
         entries = json.loads((root / f"gi/{version}/{kind}.json").read_bytes())
         for key, item in entries.items():
             if kind == "weapon" and (len(key) != 5 or item["type"] == "ITEM_TPS_WEAPON"):
@@ -51,12 +56,18 @@ def catalog(root, kind):
             if kind == "artifact" and (len(item["set"]) < 2 or key == "15004"):
                 continue  # Single-piece circlets and the unreleased Glacier set.
             result.setdefault(key, (version, item))
+    # Keep the existing slot order in the icon sheets while sourcing released
+    # entries from the live index and live detail files.
+    if kind in RELEASED:
+        live = json.loads((root / f"gi/{LIVE}/{kind}.json").read_bytes())
+        for key in RELEASED[kind]:
+            result[key] = (LIVE, live[key])
     return result
 
 
 def download(root, icons):
-    for version in [LIVE, PREVIEW]:
-        for kind in ["character", "weapon"] + (["artifact"] if version == LIVE else []):
+    for version in [BASE, LIVE, PREVIEW]:
+        for kind in ["character", "weapon"] + (["artifact"] if version == BASE else []):
             fetch(root, f"gi/{version}/{kind}.json")
     paths = {f"assets/gi/{name}.webp": name for name in ELEMENTS} if icons else {}
     for kind in ["character", "weapon", "artifact"]:

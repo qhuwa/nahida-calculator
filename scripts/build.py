@@ -6,7 +6,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from download import ELEMENTS, LIVE, PREVIEW, catalog
+from download import BASE, ELEMENTS, LIVE, PREVIEW, catalog
 from talents import additional, extract, linked
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -195,7 +195,7 @@ class Snapshot:
         (ROOT / "data").mkdir(exist_ok=True)
         (ROOT / "assets").mkdir(exist_ok=True)
         result = {
-            "live": LIVE, "preview": PREVIEW,
+            "base": BASE, "live": LIVE, "preview": PREVIEW,
             "elements": {key: self.icons.include(key) for key in ELEMENTS},
             "characters": self.entries("character"), "weapons": self.entries("weapon"),
             "artifacts": self.entries("artifact"), "curves": self.curves,

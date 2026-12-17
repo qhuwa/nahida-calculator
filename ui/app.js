@@ -1,8 +1,11 @@
 (() => {
   'use strict';
   const U = globalThis.NahidaUI, N = globalThis.Nahida, D = globalThis.NahidaData;
-  const { $, btn, mini, lead, getMember, fmt, current } = U;
+  const { $, btn, mini, lead, acting, scoreFor, getMember, fmt, current } = U;
   const dialog = $('dialog'), storageKey = 'nahida-calculator.v1';
+  const lastRows = new Map();
+  const legacy = state => Object.values(state.builds).some(b => b && Object.hasOwn(b, 'coefficient'));
+  const migration = '旧方案已按每人保存的技能重算，原队友系数不再生效。请核对各人的招式、次数和前后台。';
   let toastTimer;
   function toast(text) {
     const el = $('toast');
@@ -14,6 +17,7 @@
   function warn(text) {
     $('warning').hidden = false;
     $('warning').textContent = text;
+    if (text === migration) $('warning').insertAdjacentHTML('beforeend', btn('dismiss', '知道了'));
   }
   function persist() {
     try {
@@ -29,9 +33,13 @@
       if (!saved) return;
       U.state = N.restore(saved.state);
       U.theme = saved.theme === 'day' ? 'day' : 'forest';
-      U.baseline = Number.isFinite(saved.baseline?.total) ? saved.baseline : null;
+      if (legacy(saved.state)) warn(migration);
+      else if (Number.isFinite(saved.baseline?.total)) U.baseline = {
+        total: saved.baseline.total, dps: Number.isFinite(saved.baseline.dps) ? saved.baseline.dps : null
+      };
       U.saved = (saved.saved || []).map(item => ({
-        name: String(item.name), date: String(item.date), state: N.restore(item.state)
+        name: String(item.name), date: String(item.date), state: N.restore(item.state),
+        migrated: !!item.migrated || legacy(item.state)
       }));
     } catch {
       warn('未能还原上次的全部配置，请检查当前队伍。可从本地 JSON 重新导入方案。');
@@ -90,8 +98,8 @@
     patch(el, temp, editing);
   }
   function render(editing) {
-    U.result = N.calculate(U.state);
-    U.row = N.clamp(U.row, 0, U.result.rows.length - 1);
+    U.result ??= N.calculate(U.state);
+    U.row = N.clamp(U.row, 0, scoreFor().rows.length - 1);
     const calc = U.page === 'calc';
     $('calculator').hidden = !calc;
     $('report').hidden = calc;
@@ -148,13 +156,15 @@
     open('edit');
   }
   function update(editing) {
+    U.result = N.calculate(U.state);
     render(editing);
     persist();
   }
   function changeTeam(slot, id) {
-    const prev = U.state.party[0];
+    const prev = U.state.party[0], actor = U.state.party[U.actorSlot];
     N.setMember(U.state, slot, id);
-    if (prev !== U.state.party[0]) U.row = 0;
+    if (prev !== U.state.party[0] || !U.state.party[U.actorSlot]) U.actorSlot = 0;
+    if (actor !== U.state.party[U.actorSlot]) U.row = 0;
   }
   function pick(value) {
     const m = getMember(U.slot);
@@ -169,15 +179,16 @@
   }
   function fileOut(index) {
     const item = U.saved[index] || { name: getMember(0).display + '配队', state: N.snapshot(U.state) };
-    const file = new Blob([JSON.stringify({ format: 'nahida-1', ...item }, null, 2)], { type: 'application/json' });
+    const { name, date, state } = item;
+    const file = new Blob([JSON.stringify({ format: 'nahida-1', name, date, state }, null, 2)], { type: 'application/json' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(file);
     link.download = item.name.replace(/[\\/:*?"<>|]/g, '-') + '.json';
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 3000);
   }
-  function save(name, state) {
-    U.saved.unshift({ name, state, date: new Date().toLocaleDateString('zh-CN') });
+  function save(name, state, migrated = false) {
+    U.saved.unshift({ name, state, migrated, date: new Date().toLocaleDateString('zh-CN') });
     close();
     update();
     toast('方案已保存');
@@ -190,27 +201,34 @@
       if (obj.format !== 'nahida-1') throw Error('版本不兼容');
       const s = N.restore(obj.state);
       N.calculate(s);
-      save(String(obj.name || file.name).slice(0, 60), N.snapshot(s));
+      save(String(obj.name || file.name).slice(0, 60), N.snapshot(s), legacy(obj.state));
       open('library');
     } catch {
       close();
       toast('无法导入，请选择本计算器导出的 JSON 方案。');
     } finally { input.value = ''; }
   }
-  function loadSaved(index) {
-    const state = N.restore(U.saved[index].state);
+  function loadTeam(item, example = false) {
+    const state = N.restore(item.state);
+    if (example) {
+      for (const id of state.party) state.builds[id].savedAxis = U.state.builds[id]?.savedAxis || [];
+    }
     state.builds = { ...U.state.builds, ...state.builds };
     U.state = state;
-    U.row = 0;
+    U.actorSlot = U.row = 0;
+    lastRows.clear();
     close();
     update();
     if (U.page !== 'calc') location.hash = 'calc';
-    toast('已载入 ' + U.saved[index].name);
+    if (item.migrated) warn(migration);
+    else if ($('warning').querySelector('[data-action="dismiss"]')) $('warning').hidden = true;
+    toast('已载入 ' + item.name);
   }
   function onAction(name) {
     const [action, arg, tab] = name.split(':'), i = Number(arg);
-    const s = U.state, b = lead(), rows = b.axis;
+    const s = U.state, b = acting(), rows = b.axis;
     switch (action) {
+      case 'dismiss': $('warning').hidden = true; return;
       case 'theme':
         U.theme = U.theme === 'day' ? 'forest' : 'day';
         header(); persist(); return;
@@ -220,7 +238,17 @@
         if (!value) { $('save-name').focus(); return; }
         return save(value, N.snapshot(s));
       }
-      case 'load': return loadSaved(i);
+      case 'load': return loadTeam(U.saved[i]);
+      case 'examples': {
+        const heading = $('built-in-examples');
+        heading.focus({ preventScroll: true });
+        heading.scrollIntoView({ block: 'start' });
+        return;
+      }
+      case 'varesaTeam': return loadTeam(N.varesaTeamExample(i, Number($('varesa-team-round').value)), true);
+      case 'varesa': return loadTeam(N.varesaExample(i, Number($('varesa-round').value)), true);
+      case 'wrio': return loadTeam(N.wriothesleyExample(Number($('wrio-round').value)), true);
+      case 'anastasya': return loadTeam(N.anastasyaExample(Number($('anastasya-round').value), i === 1), true);
       case 'export': return fileOut(i);
       case 'import': return $('import-file').click();
       case 'delete':
@@ -258,8 +286,15 @@
       case 'promote':
         changeTeam(0, s.party[i]); close(); break;
       case 'removeMember': changeTeam(i, ''); close(); break;
+      case 'actor':
+        lastRows.set(s.party[U.actorSlot], U.row);
+        U.actorSlot = i;
+        U.row = lastRows.get(s.party[i]) || 0;
+        render();
+        if (tab) $(tab).scrollIntoView({ block: 'start' });
+        return;
       case 'mode': N.selectMode(b, arg); U.row = 0; break;
-      case 'row': U.row = i; break;
+      case 'row': U.row = i; return render();
       case 'moveUp': case 'moveDown': {
         const dest = i + (action === 'moveUp' ? -1 : 1);
         if (!rows[dest]) return;
@@ -273,11 +308,11 @@
         if (U.row > i) U.row--;
         break;
       case 'addRow':
-        rows.push(N.newRow(D.characters[s.party[0]]));
+        rows.push(N.newRow(D.characters[s.party[U.actorSlot]]));
         U.row = rows.length - 1;
         break;
       case 'saveAxis':
-        b.savedAxis = N.copy(rows); toast('已按 ' + getMember(0).display + ' 保存当前技能轴'); break;
+        b.savedAxis = N.copy(rows); toast('已按 ' + current().lead.display + ' 保存当前技能轴'); break;
       case 'loadAxis':
         if (!b.savedAxis.length) return;
         b.axis = N.copy(b.savedAxis); U.row = 0; toast('已载入保存的技能轴'); break;
@@ -300,15 +335,15 @@
           const next = N.defaultState();
           for (const id of next.party) next.builds[id].savedAxis = s.builds[id]?.savedAxis || [];
           next.builds = { ...s.builds, ...next.builds };
-          U.state = next; U.baseline = null; U.row = 0; update();
+          U.state = next; U.baseline = null; U.actorSlot = U.row = 0; lastRows.clear(); update();
         });
       case 'clearSub': getMember(U.slot).config.sub = {}; break;
-      case 'artifactMode': b.optimize.mode = arg; break;
-      case 'resetPlan': b.optimize = { mode: 'auto', budget: 35, locks: ['', '', ''] }; break;
+      case 'artifactMode': lead().optimize.mode = arg; break;
+      case 'resetPlan': lead().optimize = { mode: 'auto', budget: 35, locks: ['', '', ''] }; break;
       case 'copyPlan':
-        b.mains = [...U.result.plan.mains];
-        b.sub = { ...U.result.plan.sub };
-        b.optimize.mode = 'manual';
+        lead().mains = [...U.result.plan.mains];
+        lead().sub = { ...U.result.plan.sub };
+        lead().optimize.mode = 'manual';
         toast('已将本次分配复制到手动面板');
         break;
       case 'applyPreset': {
@@ -335,10 +370,15 @@
       }
       case 'clearOverrides': getMember(U.slot).config.overrides = {}; break;
       case 'clearBuffs': getMember(U.slot).config.buffs = {}; break;
+      case 'clearMainBuffs': getMember(U.slot).config.mainBuffs = {}; break;
       case 'resetTweaks': s.tweaks = {}; break;
-      case 'baseline': U.baseline = { total: U.result.total }; toast('已记录全队期望伤害'); break;
+      case 'baseline':
+        U.baseline = { total: U.result.total, dps: U.result.dps };
+        toast(U.result.duration ? '已记录全队秒伤和总伤害' : '已记录全队期望伤害'); break;
       case 'clearBase': U.baseline = null; break;
-      case 'compare': U.compare = arg; break;
+      case 'compare': U.compare = arg; return render();
+      case 'metric': U.metric = arg; return render();
+      case 'dpsBase': U.dpsBase = U.saved[i]; return render();
       case 'useCons': getMember(U.compareSlot).config.cons = i; toast('已应用命座'); break;
       case 'useRefine': {
         const m = getMember(U.compareSlot); m.config.refinements[m.weapon.id] = i; toast('已应用精炼'); break;
@@ -352,18 +392,19 @@
   function boundChange(el, typing) {
     const path = el.dataset.bind;
     if (!path) return;
+    if (path === 'ui:actorSlot') return onAction('actor:' + el.value + ':breakdown');
     const [type, ...parts] = path.split(':');
     let obj;
     const member = type === 'build' ? getMember(+parts.shift()) : null;
     if (member) obj = member.config;
-    if (type === 'row') obj = N.editableRows(lead())[+parts.shift()];
+    if (type === 'row') obj = N.editableRows(acting())[+parts.shift()];
     if (type === 'ui') obj = U;
     if (type === 'state') obj = U.state;
     const prop = parts.pop();
     let target = obj;
     for (const key of parts) target = target[key];
     if (type === 'build' && parts[0] === 'options') {
-      target = N.optionStore(U.state, N.editableRows(lead())[U.row], member.id);
+      target = N.optionStore(U.state, N.editableRows(acting())[U.row], member.id);
     }
     let value = el.value;
     if (el.type === 'checkbox') value = el.checked;
@@ -375,7 +416,7 @@
       else if (value === '' && type === 'row' && prop === 'hits') value = undefined;
       else if (value === '' && parts.length) value = undefined;
       else {
-        const fallback = ['count', 'stacks', 'procs', 'coefficient'].includes(prop) ? 0 : prop === 'hits' ? 1 : 0;
+        const fallback = prop === 'hits' ? 1 : 0;
         value = N.clamp(N.num(value, fallback), +el.min, +el.max);
         if (el.step === '1') value = Math.round(value);
       }
@@ -387,13 +428,13 @@
       if (prop === 'moonSource' && value === 'auto') value = undefined;
     }
     if (type === 'row' && prop === 'skill') {
-      N.selectSkill(obj, D.characters[U.state.party[0]], value);
+      N.selectSkill(obj, D.characters[U.state.party[U.actorSlot]], value);
     } else if (type === 'row' && prop === 'independent') {
       N.setIndependent(U.state, obj, value);
     } else if (value === undefined) delete target[prop];
     else target[prop] = value;
     if (type === 'row' && prop === 'element') {
-      const effective = N.resolveHit(getMember(0), obj, current().team);
+      const effective = N.resolveHit(current().lead, obj, current().team);
       if (effective.reaction !== obj.reaction) obj.reaction = 'none';
     }
     if (type === 'row' && prop === 'reaction') { delete obj.procs; obj.onlyReaction = false; }
@@ -402,8 +443,9 @@
     // While replacing a multi-digit count the intermediate input may be blank or '1'.
     // resolveHit clamps the preview. Only commit that clamp after the edit.
     if (!typing && type === 'row' && prop === 'hits' && obj.procs != null && N.reactions[obj.reaction].type !== 'transform') {
-      obj.procs = Math.min(obj.procs, obj.hits ?? N.resolveHit(getMember(0), obj).defaultHits);
+      obj.procs = Math.min(obj.procs, obj.hits ?? current().hit.defaultHits);
     }
+    if (type === 'ui') return render();
     update(typing ? el : null);
   }
 

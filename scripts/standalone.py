@@ -17,7 +17,7 @@ def bundle():
     scripts = []
 
     def script(match):
-        path = ROOT / match.group(1)
+        path = ROOT / match.group(1).partition("?")[0]
         source = path.read_text(encoding="utf-8").replace("</script", r"<\/script")
         scripts.append("<script>\n" + source + "\n</script>")
         return ""

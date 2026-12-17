@@ -220,17 +220,19 @@
     })).join('');
     const additional = [...N.customStats, ...Object.keys(N.elements), ...Object.keys(N.kinds)];
     return `<div class="sub-title"><h3>${m.display} · 锁定战斗面板</h3>${btn('clearOverrides', '全部解锁', 'reset')}</div>
-      <p class="help">只填写想固定的最终属性。锁定后，该项取代配装和增益的合计值，也会用于后续换算。清空恢复自动值。</p>
+      <p class="help">参考值为${U.current().lead.display}出招时${m.display}的面板。锁定后，该项取代配装和增益的合计值，也会用于后续换算。清空恢复自动值。</p>
       <div class="fields stats-fields">${fields}</div>
-      <div class="sub-title separated"><h3>${m.slot ? '追加给主 C 的增益' : '追加自身增益'}</h3>${btn('clearBuffs', '清空', 'reset')}</div>
-      <p class="help">仅补充尚未计入的数值，卸下该成员时自动移除。百分比填百分点，允许负值。</p>
-      ${statsInput(pre + 'buffs', b.buffs, additional)}`;
+      <div class="sub-title separated"><h3>追加自身增益</h3>${btn('clearBuffs', '清空', 'reset')}</div>
+      <p class="help">只加到${m.display}的面板，参与属性换算。百分比填百分点，允许负值。</p>
+      ${statsInput(pre + 'buffs', b.buffs, additional)}
+      ${m.slot ? section('main-buffs-' + m.id, '追加给主 C 的增益', `<p class="help">${m.display}担任队友时，只加给当前主 C。关闭个人伤害时仍然生效。</p>
+        ${statsInput(pre + 'mainBuffs', b.mainBuffs, additional)}${btn('clearMainBuffs', '清空辅助增益', 'reset')}`, !!Object.keys(b.mainBuffs).length) : ''}`;
   }
 
   function conditions(m) {
     const { hit, combat } = U.current();
     const mode = combat.fullBuffs ? '全队自动增益直接取满值' : `随时间增长的增益按 ${fmt(combat.duration, 1)} 秒加权`;
-    return `<p class="help">当前招式为${esc(hit.label)}。满足条件时默认触发，${mode}。可手动关闭或调整层数，恢复自动后随配队更新。</p>` +
+    return `<p class="help">当前招式为${U.current().lead.display}的${esc(hit.label)}。满足条件时默认触发，${mode}。可手动关闭或调整层数，恢复自动后随配队更新。</p>` +
       Object.entries(m.effects).map(([key, e]) => {
         const inputs = Object.values(m.options).filter(o => o.key === key).map(o => effectInput(m, o)).join('');
         const notes = (m.notes[key] || []).map(note => `<p class="help">${esc(note)}</p>`).join('');
@@ -242,12 +244,13 @@
   }
   function editor() {
     const m = getMember(U.slot);
-    const preview = m.preview || m.weapon.preview;
-    const independent = N.editableRows(U.lead())[U.row].independent;
+    const preview = [m.preview && '角色「' + m.display + '」', m.weapon.preview && '武器「' + weaponName(m.weapon) + '」']
+      .filter(Boolean).join('、');
+    const independent = N.editableRows(U.acting())[U.row].independent;
     const top = `<div class="profile">
       <button type="button" class="profile-avatar" data-el="${m.element}" data-action="choose:${m.slot}" aria-label="更换${m.display}">${avatar(m)}${elIcon(m.element)}</button>
       <div><h3>${m.display} ${version(m)}</h3>
-      <span>${N.elements[m.element]}元素 · ${N.types[m.type]} · ${m.rank} 星</span></div>
+      <span>${N.elements[m.element]}元素 · ${N.types[m.type]} · ${m.rank} 星${m.preview ? '' : ' · 正式服'}</span></div>
       <div class="actions">${btn('choose:' + m.slot, '换人', 'swap')}
       ${m.slot ? btn('promote:' + m.slot, '设为主 C', 'crown', 'outline-btn') : ''}</div></div>`;
     const detail = { build: gear, artifacts, manual, conditions }[U.tab](m);
@@ -256,19 +259,20 @@
       ${btn('close', '完成', 'check', 'primary-btn')}`;
     return shell(role(m.slot) + '配置', top +
       seg({ build: '角色与武器', artifacts: '圣遗物', conditions: '增益', manual: '面板修正' }, U.tab, 'tab', '配置项目') +
-      (preview ? `<p class="notice">使用 ${D.preview} 预览数据，数值可能调整。</p>` : '') +
-      `<div class="edit-content">${independent ? '<p class="notice">触发条件只改第 ' + (U.row + 1) + ' 项。角色、装备和面板仍由全轴共用。</p>' : ''}${detail}</div>`, bottom);
+      (preview ? `<p class="notice">${esc(preview)}使用 ${D.preview} 预览数据，数值可能调整。</p>` : '') +
+      `<div class="edit-content">${independent ? '<p class="notice">触发条件只改' + U.current().lead.display + '的第 ' + (U.row + 1) + ' 项。角色、装备和面板仍由全轴共用。</p>' : ''}${detail}</div>`, bottom);
   }
 
   function swap() {
-    return shell('切换主 C', '<p class="help">与当前主 C 交换位置，保留角色各自的配装、队友系数和技能设置。</p>' +
+    return shell('切换主 C', '<p class="help">与当前主 C 交换位置。各人保留自己的招式，装备按主 C 和队友分别记忆。</p>' +
       currentMembers().map(m => `<button type="button" class="gear-line" data-action="promote:${m.slot}" ${!m.slot ? 'disabled' : ''}>
         ${avatar(m)}<span><small>${role(m.slot)}</small><b>${m.display} · Lv.${m.level}</b></span>
         ${m.slot ? ic('swap') : ic('crown')}</button>`).join(''));
   }
   function currentMembers() { return U.current().team; }
   function save() {
-    const m = getMember(0), caption = m.display + ' · ' + (m.config.mode === 'axis' ? '自定义轴' : U.short(U.current().hit));
+    const m = getMember(0), caption = m.display + ' · ' + (U.result.duration
+      ? m.cons + ' 命 · ' + U.result.duration + ' 秒' : U.short(U.result.rows[0].hit));
     return shell('保存方案', `<div class="save-form">
       <label class="field">方案名称<input id="save-name" type="text" maxlength="60" value="${esc(caption)}"></label>
       <div class="saved-party">${currentMembers().map(m => avatar(m, 'mini-avatar')).join('')} <strong>${fmt(U.result.total)}</strong></div>
@@ -276,13 +280,60 @@
       btn('close', '取消', '', 'outline-btn') + btn('saveNow', '确认保存', 'bookmark', 'primary-btn'));
   }
   function library() {
-    return shell('我的方案', (U.saved.length ? U.saved.map((item, i) => `<div class="saved-line">
+    const rounds = id => `<label class="field">选取轮次<select id="${id}-round">
+      <option value="0">完整六轮</option>${Array.from({ length: 6 }, (_, i) =>
+        option(i + 1, 0, '第 ' + (i + 1) + ' 轮' + (i === 0 ? ' · 含起手' : i === 5 ? ' · 含收尾' : ''))).join('')}
+    </select></label>`;
+    const examples = `<h3 id="built-in-examples" tabindex="-1">内置示例</h3>
+      <p class="help">载入会替换当前队伍和配装，请先保存改动。载入后在「角色技能」切换查看四人的轴。</p>
+      <h3>女皇星超导 · 六金冷启动</h3>
+      <p class="help">2 命安娜丝塔夏配精 1 银昼、0 命奥黛塔、0 命达妮卡和 6 命阿罗夏。<a href="https://www.bilibili.com/video/BV1CLmUzVEVP/" target="_blank" rel="noopener noreferrer">原视频</a> 120 秒实测 427,448 DPS。示例默认按双冰全覆盖计算暴击期望。按录像日志估算，双冰对女皇的有效覆盖约为 23.5%，仅看后五轮约为 18.6%。</p>
+      <p class="help">切换奥黛塔命座会重算华彩转移和共舞追击。二命的华彩加攻也计入达妮卡的爆发加成。</p>
+      <details class="help"><summary>查看起手和每轮手法</summary>
+        <p>首轮达妮卡 E → 奥黛塔 E → 女皇接球 → 奥黛塔特殊 E → 达妮卡登场开盾 → 阿罗夏 EQ。</p>
+        <p>后续达妮卡登场开盾、Q → 奥黛塔 EE → 阿罗夏 QEA。</p>
+        <p>女皇长 E → 3A → Q → 三组 3A → 裁灭一段 → 3A → 裁灭二段 → 3A。连续打 3A 时用冲刺取消后摇。末轮补裁灭三段和一组 3A。</p>
+      </details>
+      ${rounds('anastasya')}
+      ${['录像天赋 · 1 / 7 / 9', '满天赋推算 · 1 / 10 / 10'].map((name, i) => `<div class="saved-line">
+        ${avatar(D.characters['10000149'], 'mini-avatar')}
+        <div><b>${name}</b><small>${i ? '只提升女皇战技和爆发，保持同轴同装备' : '女皇 95 级 · 幻灭四件套 · 银昼'}</small></div>
+        ${btn('anastasya:' + i, '载入示例', '', 'outline-btn', `aria-label="载入女皇${name}"`)}</div>`).join('')}
+      <h3 class="subhead">瓦雷莎超载 · 杜林或班尼特</h3>
+      <p class="help">瓦雷莎精 1 溢彩心念，夏沃蕾和伊安珊均为 6 命。杜林用精 5 狼牙。推算轴沿用杜林队面板，两套录像按实际出招录入。</p>
+      ${rounds('varesa-team')}
+      ${N.varesaTeams.map((team, i) => `<div class="saved-line">
+        ${avatar(D.characters[team.fourth], 'mini-avatar')}
+        <div><b>${team.name}</b><small>${team.note}</small>
+          <small>完整轴 ${team.duration} 秒 · ${team.bursts} 次小 Q${team.bvid ? ` · <a href="https://www.bilibili.com/video/${team.bvid}/" target="_blank" rel="noopener noreferrer">原视频</a>` : ''}</small></div>
+        ${btn('varesaTeam:' + i, '载入示例', '', 'outline-btn', `aria-label="载入${team.name}"`)}</div>`).join('')}
+      <h3 class="subhead">莱欧斯利星超导 · 视频示例</h3>
+      <p class="help">莱欧斯利、奥黛塔、八重神子、尼可，命座依次为 2 / 2 / 2 / 1。载入会替换当前配置，请先保存自己的队伍。</p>
+      <p class="help">八重三 E → 奥黛塔 E 接破晓终奏 → 尼可 E → 莱欧斯利 E，打四套五拳接重击。首轮第一套省略重击。按视频面板手填，双冰共鸣默认开启。</p>
+      ${rounds('wrio')}
+      <div class="saved-line">${avatar(D.characters['10000086'], 'mini-avatar')}
+        <div><b>莱欧斯利 · 星超导</b><small>完整轴 119.97 秒 · <a href="https://www.bilibili.com/video/BV1x7ay6HESU/" target="_blank" rel="noopener noreferrer">原视频</a></small></div>
+        ${btn('wrio', '载入示例', '', 'outline-btn')}</div>
+      <h3 class="subhead">瓦雷莎超载 · 迪希雅</h3>
+      <p class="help">二命瓦雷莎、夏沃蕾、伊安珊、迪希雅。示例会载入整队配置，请先保存需要保留的改动。末轮未命中项默认 0 次。</p>
+      <p class="help">首轮先迪希雅双 E，瓦雷莎 E 重下挂雷，再夏沃蕾长 E 接普攻、伊安珊 E 重 Q。瓦雷莎回场后每次落地接小 Q。每轮第一项备注标有辅助顺序。</p>
+      ${rounds('varesa')}
+      ${N.varesaExamples.map((v, i) => `<div class="saved-line">
+        ${avatar(D.characters['10000111'], 'mini-avatar')}
+        <div><b>${v.name}</b><small>完整轴 ${v.duration} 秒 · <a href="https://www.bilibili.com/video/BV1ryeg6QE4Y/?p=${i + 1}" target="_blank" rel="noopener noreferrer">原视频</a></small></div>
+        ${btn('varesa:' + i, '载入示例', '', 'outline-btn')}</div>`).join('')}`;
+    const heading = `<div class="library-heading"><h3>本地方案 <span>${U.saved.length}</span></h3>
+      ${btn('examples', '内置示例', 'down', 'text-btn', 'aria-controls="built-in-examples"')}</div>`;
+    return shell('我的方案', heading + (U.saved.length ? U.saved.map((item, i) => {
+      const score = N.calculate(item.state);
+      return `<div class="saved-line">
         ${avatar(D.characters[item.state.party[0]], 'mini-avatar')}
-        <div><b>${esc(item.name)}</b><small>${esc(item.date)} · ${fmt(N.calculate(item.state).total)}</small></div>
+        <div><b>${esc(item.name)}</b><small>${esc(item.date)} · ${score.duration ? score.duration + ' 秒 · DPS ' + fmt(score.dps) : '单招 ' + fmt(score.total)}</small>
+          ${item.migrated ? '<small>旧方案已重算，请核对队友招式</small>' : ''}</div>
         ${btn('load:' + i, '载入', '', 'outline-btn')}${mini('export:' + i, 'download', '导出方案')}
-        ${mini('delete:' + i, 'trash', '删除方案')}</div>`).join('') :
-      '<div class="empty-state">' + ic('folder', 34) + '<h3>还没有保存方案</h3><p>将当前队伍保存后，就能在不同配装之间切换和对比。</p>' + btn('save', '保存当前方案', 'bookmark', 'primary-btn') + '</div>') +
-      '<p class="help">方案保存在当前浏览器。可以导出 JSON 备份或在其他设备导入。</p>',
+        ${mini('delete:' + i, 'trash', '删除方案')}</div>`; }).join('') :
+      '<div class="library-empty">还没有保存方案。' + btn('save', '保存当前方案', 'bookmark') + '</div>') +
+      '<p class="help">本地方案保存在当前浏览器。可导出 JSON 备份或在其他设备导入。</p>' + examples,
       btn('import', '导入方案', 'upload', 'outline-btn') + btn('export', '导出当前配置', 'download', 'outline-btn'));
   }
   function renderDialog() {

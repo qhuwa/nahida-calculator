@@ -64,6 +64,11 @@
     return int(value, 1, max, weapon.rank === 4 ? max : 1);
   }
   function skillFor(char, id) {
+    // Nicole's C1 is attributed to the active attacker, with their element and ATK.
+    if (id === 'nicole-c1') return {
+      id, label: '奥迹造影·合一', talent: '尼可一命', provider: '10000131', requires: 'C1',
+      group: 'P', kind: 'other', element: char.element, rates: { atk: [600] }, hits: 1
+    };
     if (id === 'custom') return { ...customHit, element: char.element };
     return char.hits.find(x => x.id === id) || char.hits.find(x => x.group === 'E') || char.hits[0];
   }
@@ -94,13 +99,23 @@
       artifacts: true, sets, mains, sub, optimize: { mode: 'auto', budget: 35, locks: ['', '', ''] }
     };
   }
+  // One representative hit, without assuming a rotation, reaction or uptime.
+  const offFieldSkills = {
+    香菱: '10235-3-0-0', 行秋: '10385-0-0-0', 钟离: '10302-0-1-0', 菲谢尔: '10312-0-0-0',
+    雷电将军: '10522-1-0-0', 八重神子: '10582-2-0-0', 夜兰: '10610-1-0-0',
+    纳西妲: '10732-2-0-0', 芙宁娜: '10892-2-0-0'
+  };
   function newBuild(id, gearRole = 'lead') {
     const c = D.characters[id];
+    const offField = gearRole === 'support' && offFieldSkills[c.name];
+    const single = newRow(c, offField || (gearRole === 'support' && !c.hits.some(h => h.group === 'E')
+      ? c.hits.find(h => h.group === 'Q')?.id : undefined));
+    if (offField) single.offField = true;
     return {
       level: 90, before: false, cons: constellationFor(c), talents: { A: 10, E: 10, Q: 10 },
       gearRole, ...newGear(id, gearRole),
-      overrides: {}, buffs: {}, options: {}, coefficient: 0,
-      mode: 'single', single: newRow(c), axis: [], savedAxis: []
+      overrides: {}, buffs: {}, mainBuffs: {}, options: {}, damageEnabled: true,
+      mode: 'single', single, axis: [], savedAxis: []
     };
   }
   function defaultState() {
@@ -134,11 +149,13 @@
     }
     state.party[slot] = id;
     state.party.forEach((key, i) => {
-      if (key) selectGear(key, state.builds[key], i ? 'support' : 'lead');
+      if (!key) return;
+      const build = state.builds[key];
+      selectGear(key, build, i ? 'support' : 'lead');
+      for (const row of [build.single, ...build.axis]) {
+        if (row.independent) setIndependent(state, row, true);
+      }
     });
-    for (const row of state.builds[state.party[0]]?.axis || []) {
-      if (row.independent) setIndependent(state, row, true);
-    }
   }
   function setWeapon(build, id) {
     if (!D.weapons[id] || D.weapons[build.weaponId]?.type !== D.weapons[id].type) return;
@@ -150,6 +167,7 @@
   }
   function selectSkill(row, char, id) {
     const prev = { count: row.count, offField: !!row.offField };
+    if (row.odetteTransfers != null) prev.odetteTransfers = row.odetteTransfers;
     if (row.localOptions) Object.assign(prev, { independent: !!row.independent, localOptions: row.localOptions });
     for (const key of Object.keys(row)) delete row[key];
     Object.assign(row, newRow(char, id), prev);
@@ -198,6 +216,7 @@
     if (x.hits != null) row.hits = int(x.hits, 1, 999, 1);
     if (x.procs != null) row.procs = int(x.procs, 0, 999, 1);
     if (x.stacks != null) row.stacks = int(x.stacks, 0, 12, 0);
+    if (x.odetteTransfers != null) row.odetteTransfers = int(x.odetteTransfers, -1, 4, -1);
     if (typeof x.stellarField === 'boolean') row.stellarField = x.stellarField;
     if (x.moonSource === '' || D.characters[x.moonSource]?.id) row.moonSource = String(x.moonSource);
     if (x.name) row.name = String(x.name).slice(0, 60);
@@ -241,12 +260,16 @@
     Object.assign(b, restoreGear(id, x, role));
     if (x.otherGear?.weaponId) b.otherGear = restoreGear(id, x.otherGear, role === 'lead' ? 'support' : 'lead');
     b.overrides = numericMap(x.overrides, finalStats);
-    b.buffs = numericMap(x.buffs, Object.keys(statNames));
+    // Older support builds offered only a manual bonus for the main DPS.
+    const forMain = role === 'support' && !Object.hasOwn(x, 'mainBuffs');
+    b.buffs = numericMap(forMain ? null : x.buffs, Object.keys(statNames));
+    b.mainBuffs = numericMap(forMain ? x.buffs : x.mainBuffs, Object.keys(statNames));
     b.options = restoreOptions(x.options);
-    b.coefficient = clamp(num(x.coefficient), 0, 100);
-    b.single = restoreRow(c, x.single);
+    b.damageEnabled = x.damageEnabled !== false;
+    if (x.single?.skill) b.single = restoreRow(c, x.single);
     for (const key of ['axis', 'savedAxis']) {
       if (Array.isArray(x[key])) b[key] = x[key].map(r => restoreRow(c, r));
+      N.upgradeAnastasyaAxis?.(id, b[key]);
     }
     selectMode(b, x.mode === 'axis' ? 'axis' : 'single');
     return b;

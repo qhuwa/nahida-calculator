@@ -2,28 +2,31 @@
   'use strict';
   const N = globalThis.Nahida, D = globalThis.NahidaData, U = globalThis.NahidaUI;
   const { ic, esc, fmt, pct, sign, diff, unit, icon, elIcon, avatar, title, btn, mini, hint, field, input, option,
-    number, select, choice, toggle, section, seg, current, lead, getMember, role, short, statsInput, effectInput, version, weaponName } = U;
+    number, select, choice, toggle, section, seg, current, lead, acting, scoreFor, getMember, role, short, statsInput, effectInput, version, weaponName } = U;
+  const share = amount => U.result.total ? amount / U.result.total * 100 : 0;
   const attrs = { atk: '攻击力', hp: '生命值', def: '防御力', em: '元素精通', flat: '固定值' };
   const factors = rates => Object.entries(attrs).filter(([k]) => rates[k]).map(([k, label]) =>
     k === 'flat' ? fmt(rates[k], 2) : pct(rates[k]) + ' ' + label).join(' + ') || '0';
 
   function hero() {
     const r = U.result, m = r.rows[0].lead, base = U.baseline;
-    const axis = lead().mode === 'axis';
-    const comparison = base ? `<div class="baseline" title="基线 ${fmt(base.total)}"><span class="${r.total >= base.total ? 'positive' : 'negative'}">${diff(r.total, base.total)}</span>
+    const axis = r.duration != null;
+    const byDps = axis && base?.dps != null;
+    const metric = byDps ? 'dps' : 'total';
+    const comparison = base ? `<div class="baseline" title="基线 ${fmt(base[metric])}"><span class="${r[metric] >= base[metric] ? 'positive' : 'negative'}">${byDps ? '秒伤 ' : '伤害 '}${diff(r[metric], base[metric])}</span>
       <span>基线 ${fmt(base.total)}</span>${mini('clearBase', 'close', '取消基线')}</div>` : '';
     return `<div class="hero-content">
       <div class="hero-title">${ic('spark', 20)}<h2>全队期望伤害</h2>
-        <span class="hero-label">${axis ? '自定义轴 · ' + r.count + ' 次' : '单次技能'}</span></div>
+        <span class="hero-label">${axis ? r.duration + ' 秒 · DPS ' + fmt(r.dps) : '每人单招'}</span></div>
       <div class="total-line"><strong id="total" style="--digits:${fmt(r.total).length}" aria-live="polite">${fmt(r.total)}</strong>
         ${comparison || btn('baseline', '设为基线', 'flag', 'baseline-btn')}</div>
       <div class="hero-meta ${r.total >= 1e6 ? 'large' : ''}">
         <div><span>主 C 期望</span><b>${fmt(r.main)}</b></div>
-        <div><span>队友估算</span><b>${fmt(r.support)}</b></div>
-        <div><span>全队系数</span><b>×${r.factor.toFixed(3).replace(/0$/, '')}</b></div>
+        <div><span>队友合计</span><b>${fmt(r.support)}</b></div>
+        <div><span>主 C 占比</span><b>${pct(share(r.main))}</b></div>
       </div>
     </div><div class="hero-decor" aria-hidden="true"></div>
-    <div class="hero-context">${elIcon(m.element)}${m.display} <i></i> ${axis ? r.rows.length + ' 项招式' : esc(short(r.rows[0].hit))}</div>`;
+    <div class="hero-context">${elIcon(m.element)}${m.display} <i></i> ${lead().mode === 'axis' ? r.rows.length + ' 项招式' : esc(short(r.rows[0].hit))}</div>`;
   }
 
   function teamCard(id, slot) {
@@ -46,8 +49,8 @@
       </button>
       <div class="card-controls">${btn('edit:' + slot, '配置', 'tune', 'gear-btn', `aria-label="编辑${m.display}的角色与装备" title="角色与装备"`)}
         ${isLead ? btn('edit:0:artifacts', (set ? icon('items', set.icon) : '') + '圣遗物', set ? '' : 'spark', 'config-btn') :
-          `<label class="coeff">系数${input('build:' + slot + ':coefficient', m.display + '队友伤害系数', b.coefficient,
-            { max: 100, min: 0, cls: 'small-input', step: 0.05 })}</label>`}
+          btn('actor:' + slot + ':skill', b.damageEnabled ? '技能' : '仅增益', 'swords', 'config-btn',
+            `aria-label="编辑${m.display}的技能与伤害"`)}
       </div>
     </article>`;
   }
@@ -65,10 +68,11 @@
       <button type="button" class="artifact-brief" data-action="edit:0:artifacts">
         ${ic('spark', 15)}<b>主 C 圣遗物</b><span>${b.artifacts ? mains : ''}</span><em>${active}</em>${ic('right', 14)}
       </button>
-      <div class="coefficient-note">${ic('info', 14)}<span>队友系数按主 C 伤害的比例填写，0.2 表示 20%。队友增益单独计入。</span></div>`;
+      <div class="party-note">${ic('info', 14)}<span>每人按自己的面板和招式结算。点「技能」编辑队友的伤害或设为仅提供增益。</span></div>`;
   }
 
   function requirement(h) {
+    if (h.provider) return h.talent;
     if (h.requires === 'U') return h.hexerei ? '魔导·秘仪' : '特殊强化';
     const text = h.requires[0] === 'C' ? h.requires.slice(1) + ' 命' : '突破 ' + h.requires.slice(1) + ' 阶';
     return text + (h.minAsc ? ' + 突破 ' + h.minAsc + ' 阶' : '') + (h.hexerei ? ' + 魔导·秘仪' : h.upgrade ? ' + 强化' : '');
@@ -76,6 +80,7 @@
   function skillOptions(c, id, m) {
     const team = current().team;
     const passive = c.hits.filter(h => h.group === 'P');
+    if (id === 'nicole-c1' || team.some(m => m.id === '10000131')) passive.push(N.skillFor(c, 'nicole-c1'));
     const extras = passive.length ? '<optgroup label="固有天赋与命座 · 独立伤害">' + passive.map(h => {
       const locked = N.locked(m, h, team);
       return option(h.id, id, requirement(h) + ' · ' + h.label + (locked ? '（未解锁）' : ''), locked);
@@ -91,14 +96,25 @@
     }).join('') + extras + option('custom', id, '自定义伤害');
   }
   function axis() {
-    const b = lead();
-    return `<div class="axis-rows">
-      ${U.result.rows.map((row, i) => `<div class="axis-row ${i === U.row ? 'selected' : ''}">
+    const b = acting(), score = scoreFor();
+    const size = 8, start = Math.floor(U.row / size) * size, rows = score.rows;
+    const duration = current().combat.duration;
+    const nav = rows.length <= size ? '' : `<div class="axis-nav">
+      ${mini('row:' + (start - 1), 'up', '上一页招式', start === 0 ? 'disabled' : '')}
+      ${select('ui:row', '定位招式', U.row, rows.map((r, i) =>
+        option(i, U.row, [i + 1, b.axis[i].skill !== 'custom' && b.axis[i].name, short(r.hit)].filter(Boolean).join(' · '))).join(''))}
+      ${mini('row:' + (start + size), 'down', '下一页招式', start + size >= rows.length ? 'disabled' : '')}
+    </div>`;
+    return `<p class="help">全队共用 ${duration} 秒轴长。每人按自己的出招顺序计算，单招模式在整轴计 1 次。</p>
+      ${nav}<div class="axis-rows">
+      ${rows.slice(start, start + size).map((row, index) => {
+        const i = start + index, note = b.axis[i].skill !== 'custom' && b.axis[i].name;
+        return `<div class="axis-row ${i === U.row ? 'selected' : ''}">
         <button type="button" data-action="row:${i}" class="row-name" aria-pressed="${i === U.row}">
           <span>${String(i + 1).padStart(2, '0')}</span>${elIcon(row.hit.element)}
-          <span><b>${row.hit.requires ? requirement(row.hit) : row.hit.group} · ${esc(short(row.hit))}</b><small>${row.hit.locked ? '未解锁' : N.reactions[row.hit.reaction].name} · ${row.hit.hits} 段${b.axis[i].independent ? ' · 独立条件' : ''}</small></span>
+          <span>${note ? '<small>' + esc(note) + '</small>' : ''}<b>${row.hit.requires ? requirement(row.hit) : row.hit.group} · ${esc(short(row.hit))}</b><small>${row.hit.locked ? '未解锁' : N.reactions[row.hit.reaction].name} · ${row.hit.hits} 段${b.axis[i].independent ? ' · 独立条件' : ''}</small></span>
         </button>
-        <label class="count">${input(`row:${i}:count`, '第' + (i + 1) + '项次数', row.count, { max: 999, step: 1 })} 次</label>
+        <label class="count">${input(`row:${i}:count`, '第' + (i + 1) + '项次数', b.axis[i].count, { max: 999, step: 1 })} 次</label>
         <strong>${fmt(row.total)}</strong>
         <div class="row-actions">
           ${mini('moveUp:' + i, 'up', '上移', i === 0 ? 'disabled' : '')}
@@ -106,7 +122,7 @@
           ${mini('duplicate:' + i, 'copy', '复制招式')}
           ${mini('removeRow:' + i, 'trash', '删除招式', b.axis.length === 1 ? 'disabled' : '')}
         </div>
-      </div>`).join('')}
+      </div>`; }).join('')}
     </div><div class="axis-actions">
       ${btn('addRow', '添加招式', 'plus', 'outline-btn')}
       ${btn('saveAxis', '保存自定义轴', 'bookmark')}
@@ -115,8 +131,17 @@
     </div><h3 class="subhead">编辑第 ${U.row + 1} 项</h3>`;
   }
 
+  function actorTabs() {
+    return `<div class="actor-tabs" role="group" aria-label="选择出招角色">${U.result.members.map(a => {
+      const detail = !a.enabled ? '仅提供增益' : a.mode === 'axis' ? '自定义轴 · ' + a.count + ' 次' : short(a.rows[0].hit);
+      return btn('actor:' + a.slot, avatar(D.characters[a.id], 'mini-avatar') +
+        `<span><b>${a.name}</b><small>${esc(detail)}</small></span>`, '', 'actor-tab',
+        `aria-pressed="${U.actorSlot === a.slot}" aria-label="编辑${a.name}的技能" title="${a.name} · ${esc(detail)}"`);
+    }).join('')}</div>`;
+  }
+
   function skill() {
-    const b = lead(), selected = current(), m = selected.lead, hit = selected.hit;
+    const b = acting(), selected = current(), m = selected.lead, hit = selected.hit, score = scoreFor();
     const row = N.editableRows(b)[U.row], c = D.characters[m.id];
     const info = N.skillFor(c, row.skill);
     const prefix = 'row:' + U.row + ':';
@@ -142,7 +167,7 @@
         'dmg', 'cr', 'cd', 'reaction', 'shred', 'elevation'])}
       ${btn('clearRow', '清空单招修正', 'reset')}`, custom);
     const talentLevel = custom || passive ? '' : `<div class="level-input">
-      ${choice('build:0:talents:' + hit.group, '天赋等级', Math.min(m.talentMax, b.talents[hit.group]),
+      ${choice('build:' + m.slot + ':talents:' + hit.group, '天赋等级', Math.min(m.talentMax, b.talents[hit.group]),
         Array.from({ length: m.talentMax }, (_, i) => option(i + 1, Math.min(m.talentMax, b.talents[hit.group]),
           i + 1 + (m.boosts[hit.group] ? ' + ' + m.boosts[hit.group] : ''))).join(''))}</div>`;
     const procs = ['add', 'amplify', 'transform'].includes(rule.type);
@@ -160,7 +185,11 @@
     const infusionHint = hit.infusion && !row.element ? hit.infusion.conflict
       ? `${hit.infusion.reason} 同时存在。暂按${N.elements[hit.element]}元素计算，请按实际附魔指定属性。`
       : `${hit.infusion.reason} 生效，已按${N.elements[hit.element]}元素计算。可在伤害属性中手动指定。` : '';
-    return title('swords', '主 C 技能', seg({ single: '单次技能', axis: '自定义轴' }, b.mode, 'mode', '计算方式')) +
+    return title('swords', '角色技能', seg({ single: '单次技能', axis: '自定义轴' }, b.mode, 'mode', '计算方式')) +
+      actorTabs() + `<div class="actor-summary"><span>${elIcon(m.element)}${m.display} · 期望 <b>${fmt(score.total)}</b>${score.dps == null ? '' : ' · DPS ' + fmt(score.dps)}</span>
+        ${m.slot ? toggle('build:' + m.slot + ':damageEnabled', '计入伤害', score.enabled) : ''}</div>` +
+      (!score.enabled ? '<p class="notice">仅提供增益。招式可以继续编辑，伤害不计入全队。</p>'
+        : !axisMode && U.result.duration ? '<p class="help">此招在全队轴内计 1 次。切到「自定义轴」可设置次数和多种招式。</p>' : '') +
       (axisMode ? axis() : '') +
       `<div class="skill-fields ${custom || passive ? 'custom' : ''}">
         ${choice(prefix + 'skill', '伤害条目', hit.id, skillOptions(c, hit.id, m), before)}
@@ -168,7 +197,7 @@
         ${choice(prefix + 'element', '伤害属性', canInfuse ? row.element || '' : hit.element, elementOptions, elIcon(hit.element))}
         ${choice(prefix + 'reaction', '元素反应', hit.reaction, triggerOptions)}
       </div>
-      ${custom ? field('自定义名称', `<input type="text" data-bind="${prefix}name" maxlength="60" placeholder="自定义伤害" value="${esc(row.name)}">`, 'custom-name') : ''}
+      ${custom || axisMode ? field(custom ? '自定义名称' : '招式备注', `<input type="text" data-bind="${prefix}name" maxlength="60" placeholder="${custom ? '自定义伤害' : '可填写轮次、手法或切人顺序'}" value="${esc(row.name)}">`, 'custom-name') : ''}
       <div class="multiplier-preview">
         <span>${esc(info.talent)} ${level}<small class="talent-level">· ${N.kinds[hit.kind]}</small></span>
         <b>${factors(hit.rates)}</b>${hit.hits > 1 ? `<em>× ${hit.hits} 段</em>` : ''}
@@ -181,14 +210,15 @@
         ${hit.reaction === 'stellarConduct' || (showField && hit.stellarField) ? number(prefix + 'stacks', '极星辉域层数', hit.stacks, { step: 1, max: 12 }) : ''}
         ${rule.type === 'transform' ? toggle(prefix + 'onlyReaction', '仅计剧变', hit.onlyReaction) : ''}
         ${toggle(prefix + 'offField', '后台伤害', hit.offField)}
-        ${axisMode ? toggle(prefix + 'independent', '本招独立触发条件', row.independent) : ''}
+        ${toggle(prefix + 'independent', '本招独立触发条件', row.independent)}
       </div>
       ${moonCasters.length ? choice(prefix + 'moonSource', '满辉 · 最近施放战技或爆发的非月兆角色', moonSource,
         option('auto', moonSource, '自动 · ' + autoMoon) + option('', moonSource, '未触发') +
         moonCasters.map(x => option(x.id, moonSource, x.display + ' · 月曜增伤 ' + pct(N.moonBonus(x)))).join('')) : ''}
       ${hit.note ? `<p class="help">${esc(hit.note)}</p>` : ''}
       ${rule.type === 'add' && !hit.locked ? `<p class="help">${rule.name}每次在基础伤害上加 ${fmt(selected.factors.additive, 2)}，再计算增伤、暴击、防御和抗性。</p>` : ''}
-      ${hit.locked ? `<p class="notice">需要${requirement(hit)}，当前未解锁，本项伤害按 0 计算。${hit.hexerei ? '请为队中至少两名魔导角色开启「已完成魔女的课业」。' : ''}</p>`
+      ${hit.id === 'nicole-c1' && hit.offField ? '<p class="notice">尼可一命的协同攻击归前台触发者。请在该角色的招式里关闭「后台伤害」，本项当前计 0。</p>'
+        : hit.locked ? `<p class="notice">需要${requirement(hit)}，当前未解锁，本项伤害按 0 计算。${hit.hexerei ? '请为队中至少两名魔导角色开启「已完成魔女的课业」。' : ''}</p>`
         : passive ? '<p class="help">仅计算本次独立伤害。触发它的攻击可在自定义轴中另加一项。</p>' : ''}
       ${infusionHint ? `<p class="${hit.infusion.conflict ? 'notice' : 'help'}">${esc(infusionHint)}</p>` : ''}
       ${hit.reaction !== row.reaction ? '<p class="notice">原选反应与当前属性不匹配，本项暂按无反应计算。</p>' : ''}
@@ -200,9 +230,9 @@
 
   function effects() {
     const r = current();
-    const scope = lead().mode !== 'axis' ? '按当前技能显示角色与装备的触发条件。'
-      : lead().axis[U.row].independent ? '正在修改第 ' + (U.row + 1) + ' 项的独立条件，其他招式不受影响。'
-        : '正在修改共用条件。需要单独调整时，在上方启用「本招独立触发条件」。';
+    const target = r.lead.display + ' · ' + esc(short(r.hit));
+    const scope = N.editableRows(acting())[U.row].independent ? target + ' 使用独立条件，其他招式不受影响。'
+      : '当前招式为「' + target + '」。手动设置由全队共用，需要单独调整时请开启「本招独立触发条件」。';
     const rows = r.team.map(m => {
       const visible = Object.values(m.options);
       const names = Object.entries(m.effects).filter(([key, e]) => !e.modeled).map(([, e]) => e.title);
@@ -216,22 +246,22 @@
       }).join('');
       const notice = names.length ? `<p class="notice">${names.map(esc).join('、')} 仅计基础数值，可在角色配置内手动追加。</p>` : '';
       const status = visible.length ? `${visible.length} 项条件` : '查看增益';
-      return section(`effects-${m.id}`, `<span class="member-title">${avatar(m, 'mini-avatar')}${m.display}${elIcon(m.element)}
+      return section(`effects-${r.lead.id}-${m.id}`, `<span class="member-title">${avatar(m, 'mini-avatar')}${m.display}${elIcon(m.element)}
         <small>${status}</small></span>`, notice + (groups || '<p class="help">当前技能没有可切换的触发条件。</p>') +
         `<div class="actions">${btn('edit:' + m.slot + ':manual', m.slot ? '手动追加辅助增益' : '手动追加自身增益', 'plus')}
-        ${btn('clearOpts:' + m.slot, '恢复触发条件', 'reset', 'text-btn subtle')}</div>`, m.slot === 0, 'member-fold');
+        ${btn('clearOpts:' + m.slot, '恢复触发条件', 'reset', 'text-btn subtle')}</div>`, m === r.lead, 'member-fold');
     }).join('');
     return title('spark', '队伍增益', `<a class="text-btn" href="#breakdown">查看来源 ${ic('down', 14)}</a>`) +
-      `<div class="axis-duration"><label class="inline-input">增益轴长${input('state:combat:duration', '增益轴长', r.combat.duration, { min: 0.1, max: 3600, suffix: '秒', cls: 'duration-input', disabled: r.combat.fullBuffs })}</label>
+      `<div class="axis-duration"><label class="inline-input">全队轴长${input('state:combat:duration', '全队轴长', r.combat.duration, { min: 0.1, max: 3600, suffix: '秒', cls: 'duration-input', disabled: r.combat.fullBuffs && !U.result.duration })}</label>
         ${toggle('state:combat:fullBuffs', '增益直接满层', r.combat.fullBuffs)}
         <span>${r.combat.fullBuffs ? '全队自动增益直接取满值，仍检查触发条件并保留手动设置。' : '可提前准备的增益默认满层，随时间增长的效果按轴长加权。'}</span></div>
       <p class="help">${scope} 手动调整后可逐项恢复自动。</p>${rows}`;
   }
 
   function results() {
-    const r = U.result, row = current(), m = row.lead, p = m.panel;
+    const r = scoreFor(), row = current(), m = row.lead, p = m.panel;
     const vals = [
-      ['未暴击', r.nonCrit, 'normal'], ['暴击', r.critical, 'critical'], ['期望', r.main, 'average']
+      ['未暴击', r.nonCrit, 'normal'], ['暴击', r.critical, 'critical'], ['期望', r.total, 'average']
     ];
     const bars = vals.map(([label, value, kind]) => `<div class="damage-line ${kind}">
       <span>${label}</span><span class="bar"><i style="width:${100 * value / (r.critical || 1)}%"></i></span><b>${fmt(value)}</b></div>`).join('');
@@ -244,16 +274,19 @@
       return `<div class="stat ${locked ? 'locked' : ''}"><span>${ic(name, 16)}${label}</span>
         <b>${unit(key) ? pct(value) : fmt(value)}</b></div>`;
     }).join('');
-    const shares = [{ name: m.display, estimate: r.main, slot: 0 }, ...r.teammates];
-    const split = r.support ? `<div class="share-bar">${shares.map(a =>
-      `<i data-el="${D.characters[U.state.party[a.slot]].element}" style="width:${a.estimate / r.total * 100}%"></i>`).join('')}</div>
-      <div class="share-legend">${shares.filter(a => a.estimate).map(a =>
-        `<span data-el="${D.characters[U.state.party[a.slot]].element}">${a.name} <b>${fmt(a.estimate)}</b></span>`).join('')}</div>` : '';
-    return title('chart', '伤害明细', `<span class="tag">主 C · ${lead().mode === 'axis' ? '整轴' : '单次'}</span>`) +
-      `<div class="damage-chart">${bars}</div>${split}
-      <div class="inner-rule"></div>
-      <div class="sub-title"><h3>${elIcon(m.element)}${m.display} <span>战斗面板</span></h3>${btn('edit:0:manual', '调整', 'edit')}</div>
-      ${lead().mode === 'axis' ? `<p class="help">第 ${U.row + 1} 项 · ${esc(short(row.hit))}</p>` : ''}
+    const shares = U.result.members;
+    const split = shares.length > 1 ? `<div class="share-bar">${shares.filter(a => a.total).map(a =>
+      `<i data-el="${D.characters[a.id].element}" style="width:${share(a.total)}%"></i>`).join('')}</div>
+      <div class="share-legend">${shares.map(a =>
+        `<button type="button" data-action="actor:${a.slot}:skill" data-el="${D.characters[a.id].element}" aria-pressed="${a === r}">
+          <span>${a.name}</span><b>${fmt(a.total)}</b><small>${a.enabled ? pct(share(a.total)) : '仅增益'}</small>
+          ${a.dps != null ? `<small>${fmt(a.dps)} DPS</small>` : ''}</button>`).join('')}</div>
+      <div class="inner-rule"></div>` : '';
+    const scope = !r.enabled ? '仅增益' : r.mode === 'axis' ? '整轴' : '单次';
+    return title('chart', '伤害明细', `<span class="tag">${m.display} · ${scope}</span>`) +
+      `${split}<div class="damage-chart">${bars}</div>
+      <div class="sub-title"><h3>${elIcon(m.element)}${m.display} <span>战斗面板</span></h3>${btn('edit:' + m.slot + ':manual', '调整', 'edit')}</div>
+      <p class="help">${r.mode === 'axis' ? '第 ' + (U.row + 1) + ' 项 · ' : ''}${esc(short(row.hit))} · ${row.hit.offField ? '后台' : '前台'}</p>
       <div class="stat-grid">${panel}</div>
       ${p.cr > 100 || p.cr < 0 ? `<p class="help">当前暴击率按 ${pct(row.factors.cr * 100)} 结算。</p>` : ''}
       <a class="more" href="#breakdown">查看伤害乘区 ${ic('right', 15)}</a>`;

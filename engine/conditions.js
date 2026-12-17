@@ -87,9 +87,8 @@
     };
   }
 
-  function setConditions(team, hit, count, history) {
+  function setConditions(team, hit, count, history, lead = team[0]) {
     recordAction(history, hit, count);
-    const lead = team[0];
     for (const m of team) m.conditions = status(m, lead, team, hit, history);
     const shield = team.some(m => m.conditions.createdShield);
     const nightBurst = team.some(m => m.conditions.nightBurst);

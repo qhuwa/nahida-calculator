@@ -5,6 +5,7 @@
 
   const swirlable = { Pyro: '火', Hydro: '水', Cryo: '冰', Electro: '雷' }
   const cap = (value, max) => Math.max(0, Math.min(value, max))
+  const chevreuseAtkPct = hp => cap(hp / 1000, 40)
   const crop = ['bloom', 'hyperbloom', 'burgeon', 'burning']
   const catalyze = ['aggravate', 'spread']
   const leadBase = { target: 'lead' }
@@ -350,7 +351,7 @@
         add('尖兵协同战法', { PyroShred: 40, ElectroShred: 40 }, leadBase)
       if (a4 && opt('shot', '已发射超量装药弹头', reaction === 'overload' || !!(count('Electro') && count('Pyro')))) {
         for (const target of team.filter(m => ['Electro', 'Pyro'].includes(m.element)))
-          add('纵阵武力统筹', { atkPct: cap(p.hp / 1000, 40) }, { target, ...convert })
+          add('纵阵武力统筹', { atkPct: chevreuseAtkPct(p.hp) }, { target, ...convert })
       }
       if (c >= 6) {
         const bonus = 20 * opt('heals', '主 C 受治疗叠层', 3, 3)
@@ -370,14 +371,20 @@
       }
     },
 
-    伊安珊({ add, opt, a1, p, Q, c, field, self }) {
+    伊安珊({ add, opt, a1, p, Q, c, field, self, owner, team }) {
       if (a1 && opt('form', '标准动作', true)) {
         add('强化抗阻练习', { atkPct: 20 })
         if (c >= 2 && !self && field) add('偷懒是健身大忌！', { atkPct: 30 }, leadBase)
       }
       if (field && opt('burst', '动能标示存在', true)) {
         const n = opt('points', '当前夜魂值', 54, 54)
-        add('动能标示', { atk: Math.min(Q(4), p.atk * (n >= 42 ? Q(2) : Q(3) * n)) }, leadConvert)
+        // Both effects run in the conversion phase. The Scale can use
+        // Chevreuse's ATK% but must not reuse arbitrary converted ATK.
+        const chev = team.find(m => m.name === '夏沃蕾')
+        const shot = chev?.a4 && chev.settings['char.shot'] !== false
+        const bonus = shot && owner.config.overrides.atk == null
+          ? p.baseAtk * chevreuseAtkPct(chev.panel.hp) / 100 : 0
+        add('动能标示', { atk: Math.min(Q(4), (p.atk + bonus) * (n >= 42 ? Q(2) : Q(3) * n)) }, leadConvert)
       }
       if (field && c >= 6 && opt('overflow', '极限发力', false))
         add('极限发力', { dmg: 25 }, leadBase)
@@ -708,6 +715,10 @@
         return
       }
       if (star) add('冤苦终有显明之期', { reaction: 30 })
+      // Optional interpretation of ordinary Cryo hits in BV1x7ay6HESU.
+      if (maxed && enhanced && !star && /[一二四]段/.test(label) &&
+          opt('ordinaryBonus', '辉映时一、二、四段沿用二命满层普攻倍率', false))
+        add('予骄暴者以镣锁 · 普攻', { power: 25 })
       if (special && star) {
         const rate = uppercut ? 100 : /三段/.test(label) ? 60 : 80
         add('冤苦终有显明之期 · 星超导倍率', { power: rate * (maxed ? 1.5 : 1) - 100 })
@@ -1243,7 +1254,9 @@
       if (a4) add('英雄，二度归来！', { atkPct: 35 * opt('stacks', '夜魂迸发叠层', 2, 2) })
       if (!self) return
       if (kind === 'plunge' && !/下坠期间/.test(label)) {
-        if (a1 && group !== 'Q' && opt('skill', '虹色坠击', true))
+        // C1 grants a fresh Rainbow Crash for the special plunge itself.
+        const special = group === 'Q' && c >= 1 && label.includes('大火山崩落')
+        if (a1 && (group !== 'Q' || special) && opt('skill', '虹色坠击', true))
           add('虹色坠击', { atkRate: c >= 1 || /炽热激情/.test(label) ? 180 : 50 })
         if (c >= 4 && opt('courage', '精进勇猛', false)) add('精进勇猛', { flat: cap(p.atk * 5, 20000) }, final)
       }
@@ -1714,16 +1727,16 @@
       }
     },
 
-    阿罗夏({ add, opt, c, a4, field, p, E, reaction }) {
+    阿罗夏({ add, opt, c, a4, field, self, group, p, E, reaction }) {
       if (a4) {
         const dmg = cap(p.er * 0.35, 70)
         add('告别冬麦与残叶', { skill: dmg, burst: dmg }, final)
       }
-      if (!field) return
+      if (!field && !(self && group === 'Q' && opt('snapshot', '施放爆发时已持有猎者之准', false))) return
       const n = opt('stacks', '猎者之准层数', c >= 6 ? 2 : 1, c >= 6 ? 2 : 1)
       if (!n) return
       add('猎者之准', { atkPct: E(5) * n * 100, em: n === 2 ? 100 : 0 }, leadBase)
-      if (reaction === 'stellarConduct') add('星赴险域', { reaction: 20 }, leadBase)
+      if (reaction === 'stellarConduct') add('星赴险域', { reaction: 20 * n }, leadBase)
     },
 
     安娜丝塔夏({ add, opt, pick, a1, a4, c, self, team, lead, p, label, kind, stellar, Q, note }) {
@@ -1735,7 +1748,12 @@
         const factor = team.length / (team.length - sealed) * (c >= 4 ? 1.3 : 1)
         const stats = { cd: 12 * factor }
         if (c >= 1) {
-          if (lead.element === 'Cryo') stats.atkPct = 15 * factor
+          // 荣耀封存全队时，每份荣勋保留原持有者的元素类型。
+          if (self && mode === 'glory' && sealed === team.length - 1) {
+            const ice = team.filter(m => m.element === 'Cryo').length
+            stats.atkPct = 15 * ice * factor / team.length
+            stats.em = 60 * (team.length - ice) * factor / team.length
+          } else if (lead.element === 'Cryo') stats.atkPct = 15 * factor
           else stats.em = 60 * factor
         }
         add('荣勋 · 含封存分配', stats, leadBase)
@@ -1753,15 +1771,28 @@
       if (c >= 6 && mode === 'glory') add('无垢的黎明 · 荣耀', { elevation: 20 })
     },
 
-    奥黛塔({ add, opt, pick, a1, a4, c, p, Q, reaction, stellar, conduct }) {
-      const mode = pick('mode', '独舞倒影辉映', stellar ? reaction : conduct ? 'stellarConduct' : 'none',
+    奥黛塔({ add, opt, pick, a1, a4, c, p, Q, reaction, stellar, conduct, self, odetteTransfers }) {
+      const active = odetteTransfers !== -1
+      const mode = pick('mode', '独舞倒影辉映', !active ? 'none' : stellar ? reaction : conduct ? 'stellarConduct' : 'none',
         { none: '未辉映', stellarConduct: '星超导', stellarSwirl: '星扩散' })
       if (c >= 2 && mode !== 'none') add('独舞倒影', {
         CryoShred: 20, [mode === 'stellarConduct' ? 'ElectroShred' : 'AnemoShred']: 20
       }, leadBase)
       const max = c >= 1 ? 6 : 4
-      const n = a1 ? opt('stacks', '主 C 拥有的华彩层数', max, max) : 0
-      if (n && c >= 2) add('华彩 · 二命', { atkPct: n * 7 }, leadBase)
+      // Timed axes store completed transfers, so switching constellations
+      // changes both the initial pool and the number granted per second.
+      const given = active ? Math.min(max, (odetteTransfers ?? 0) * (c >= 1 ? 2 : 1)) : 0
+      const own = active ? max - (c >= 6 ? 0 : given) : 0
+      const initial = odetteTransfers == null ? max : self ? own : given
+      const n = a1 ? opt('stacks', '主 C 拥有的华彩层数', initial, max) : 0
+      if (a1 && c >= 2 && odetteTransfers != null) {
+        // Timed transfers also feed Danica's Q. An untimed row only specifies
+        // the attacker's stacks, not a support's stats at an earlier cast.
+        const allies = self ? given : n
+        if (allies) add('华彩 · 二命', { atkPct: allies * 7 }, others)
+        const retained = self ? n : own
+        if (retained) add('华彩 · 二命', { atkPct: retained * 7 })
+      } else if (n && c >= 2) add('华彩 · 二命', { atkPct: n * 7 }, leadBase)
       if (!stellar) return
       if (n) add('获选者的春祭 · 华彩', { reaction: n * 15 }, leadBase)
       add('星耀祝礼 · 银晓之舞', { specialBase: cap(p.atk * 0.007, 14) }, leadFinal)

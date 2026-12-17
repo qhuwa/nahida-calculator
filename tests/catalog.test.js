@@ -8,7 +8,11 @@ test('全部正式和预览角色可换作主 C 或队友，所有多等级条�
     N.setMember(s, 1, c.id);
     assert.equal(s.party[1], c.id);
     assert.equal(s.builds[c.id].cons, c.rank === 4 ? 6 : 0, c.display);
-    assert.ok(Number.isFinite(N.calculate(s).main), c.display);
+    const party = N.calculate(s);
+    assert.ok(Number.isFinite(party.main), c.display);
+    const support = party.members.find(m => m.slot === 1);
+    assert.equal(support.rows[0].lead.id, c.id);
+    assert.ok(Number.isFinite(support.total) && support.total > 0, c.display + ' · 队友默认招式');
     N.setMember(s, 0, c.id);
     assert.equal(s.party[0], c.id);
     assert.equal(N.calculateFixed(s).rows[0].lead.cons, c.rank === 4 ? 6 : 0, c.display);
@@ -39,7 +43,7 @@ test('全部正式和预览角色可换作主 C 或队友，所有多等级条�
       assert.ok(Number.isFinite(r.main) && r.main > 0, c.display + h.label);
       assert.equal(r.rows[0].hit.id, h.id);
     }
-    assert.equal(N.calculate(s).main, N.calculate(N.restore(N.snapshot(s))).main, c.display);
+    assert.equal(N.calculate(s).total, N.calculate(N.restore(N.snapshot(s))).total, c.display);
   }
 });
 

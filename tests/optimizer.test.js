@@ -59,7 +59,7 @@ test('角色换位时分别记住主 C 与辅助的武器、套装和面板，�
   N.setWeapon(z, '13407');
   z.mains[1] = 'Geo';
   z.sub.hp = 321;
-  z.coefficient = 0.5;
+  z.damageEnabled = false;
   z.options['char.shield'] = false;
   N.setMember(s, 0, id);
   assert.equal(z.weaponId, '13501');
@@ -71,7 +71,8 @@ test('角色换位时分别记住主 C 与辅助的武器、套装和面板，�
   assert.equal(copy.weaponId, '13407');
   assert.equal(copy.mains[1], 'Geo');
   assert.equal(copy.sub.hp, 321);
-  assert.equal(copy.coefficient, 0.5);
+  assert.equal(copy.damageEnabled, false);
+  assert.equal(N.calculate(restored).members[3].total, 0);
   assert.equal(copy.options['char.shield'], false);
   N.setMember(restored, 0, id);
   assert.equal(copy.weaponId, '13501');
@@ -83,7 +84,7 @@ test('角色换位时分别记住主 C 与辅助的武器、套装和面板，�
   valid(plan);
 });
 
-test('示例队伍合计 35 条，优化不会改写存档。改系数不换面板，关圣遗物和手动输入生效', () => {
+test('示例队伍合计 35 条，优化不会改写存档。改队友出招不换主 C 面板，关圣遗物和手动输入生效', () => {
   const s = N.defaultState(), b = active(s), before = N.snapshot(s);
   const r = N.calculate(s);
   assert.equal(r.plan.used, 35);
@@ -92,10 +93,14 @@ test('示例队伍合计 35 条，优化不会改写存档。改系数不换面�
   assert.deepEqual(r.plan.rolls, { em: 1, cr: 12, cd: 22 });
   near(r.main, 68384.76276085214);
   assert.ok(r.main > N.calculateFixed(s).main);
-  s.builds[s.party[2]].coefficient = 0.25;
+  const ally = s.builds[s.party[2]];
+  N.selectMode(ally, 'axis');
+  ally.axis[0].count = 3;
   const plus = N.calculate(s);
   assert.equal(plus.plan, r.plan);
-  near(plus.total, r.main * 1.25);
+  near(plus.total, r.total + r.members[2].total * 2);
+  assert.equal(plus.members[2].rows[0].team[0].artifactPlan, r.plan);
+  assert.equal(plus.members[2].rows[0].lead.artifactPlan, undefined);
   b.optimize.mode = 'manual';
   b.mains = [...r.plan.mains];
   b.sub = { ...r.plan.sub };
@@ -177,7 +182,9 @@ test('同一自定义轴按次数合计，独立条件、双暴上限与零次�
   assert.ok(both.main <= a.main + d.main + 1e-6);
   b.axis.forEach(row => { row.count = 0; });
   const empty = N.calculate(s);
-  near(empty.total, 0);
+  near(empty.main, 0);
+  near(empty.total, empty.support);
+  assert.ok(empty.support > 0);
   assert.equal(empty.plan.used, 0);
 });
 

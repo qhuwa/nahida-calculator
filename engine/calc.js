@@ -1,5 +1,4 @@
-// One active damage dealer, with off-field damage estimated as shares of its score.
-// Adapted from the teammate-coefficient calculation in sunbringer-calculator.
+// Each actor has a separate action history. Team slots and equipment stay fixed.
 (() => {
   'use strict';
   const N = globalThis.Nahida, D = globalThis.NahidaData;
@@ -58,6 +57,7 @@
   }
 
   function locked(lead, skill, team = [lead]) {
+    if (skill.provider) return !team.some(m => m.id === skill.provider && m.cons >= Number(skill.requires.slice(1)));
     if (skill.upgrade && !lead.unlocked) return true;
     if (skill.hexerei && !N.hasHexerei(team)) return true;
     if (skill.minAsc && lead.asc < skill.minAsc) return true;
@@ -96,19 +96,21 @@
     }
     return {
       ...skill, level, natural, rates, element, infusion, kind, reaction, hits, defaultHits, maxProcs, mods: row.mods,
-      locked: locked(lead, skill, team),
+      locked: locked(lead, skill, team) || (skill.id === 'nicole-c1' && !!row.offField),
       label: skill.id === 'custom' && row.name ? row.name : skill.label,
       reactionElement: N.reactionElement(reaction, element, row.swirl),
       offField: !!row.offField, onlyReaction: !!row.onlyReaction,
       moonSource: row.moonSource ?? autoMoon, autoMoon, canStellar, stellarField,
+      odetteTransfers: row.odetteTransfers,
       procs: N.int(row.procs, 0, maxProcs, 1), stacks: N.int(row.stacks, 0, 12, stellarField ? 12 : 0)
     };
   }
 
-  function evaluate(state, row, count, plan, trace, history = {}) {
+  function evaluate(state, row, count, plan, trace, history = {}, slot = 0) {
     const team = state.party.map((id, i) => id ? N.member(state, id, i, row) : null).filter(Boolean);
-    const lead = team[0];
-    if (plan) lead.artifactPlan = plan;
+    const lead = team.find(m => m.slot === slot);
+    // The optimized artifacts still belong to the main DPS during a teammate's hit.
+    if (plan) team[0].artifactPlan = plan;
     const hit = resolveHit(lead, row, team, history);
     if (lead.type === 'Sword') {
       const normal = lead.hits.find(h => h.group === 'A' && h.kind === 'normal');
@@ -117,28 +119,58 @@
         (hit.kind === 'normal' && hit.element !== 'Physical') ||
         lead.hits.some(h => h.kind === 'normal' && h.element !== 'Physical' && !locked(lead, h, team)));
     }
-    N.setConditions(team, hit, count, history);
-    const context = N.panelFor(state, team, hit, trace);
+    N.setConditions(team, hit, count, history, lead);
+    const context = N.panelFor(state, team, hit, trace, lead);
     const result = N.damage(hit, lead.panel, state.enemy, lead.level);
     return { ...context, count, ...result, total: result.expected * count };
   }
 
-  function calculateFixed(state, plan = null) {
-    const build = state.builds[state.party[0]];
-    const history = {};
-    const rows = N.editableRows(build).map(row =>
-      evaluate(state, row, build.mode === 'axis' ? N.int(row.count, 0, 999, 1) : 1, plan, null, history));
-    const sum = key => rows.reduce((total, row) => total + row[key] * row.count, 0);
-    const main = sum('expected');
-    const teammates = rows[0].team.slice(1).map(m => {
-      const coefficient = N.clamp(N.num(m.config.coefficient), 0, 100);
-      return { id: m.id, slot: m.slot, name: m.display, coefficient, estimate: main * coefficient };
+  // A long rotation often repeats the same hits across several rounds. Reuse
+  // only within this actor and calculation, including the action prefix in the
+  // key. A custom name can affect a skill rule, a catalog hit's note cannot.
+  function mapActions(build, enabled, run) {
+    if (build.mode !== 'axis') return [run(build.single, enabled ? 1 : 0, {})];
+    const history = {}, seen = new Map();
+    return build.axis.map(row => {
+      const key = JSON.stringify([history, row.skill === 'custom' ? row : { ...row, name: undefined }]);
+      const previous = seen.get(key);
+      if (previous) {
+        Object.assign(history, previous.after);
+        return previous.result;
+      }
+      const result = run(row, enabled ? N.int(row.count, 0, 999, 1) : 0, history);
+      seen.set(key, { result, after: { ...history } });
+      return result;
     });
-    const factor = 1 + teammates.reduce((sum, member) => sum + member.coefficient, 0);
+  }
+
+  function calculateMember(state, id, slot, plan) {
+    const build = state.builds[id];
+    const enabled = slot === 0 || build.damageEnabled !== false;
+    const rows = mapActions(build, enabled, (row, count, history) =>
+      evaluate(state, row, count, plan, null, history, slot));
+    const sum = key => rows.reduce((total, row) => total + row[key] * row.count, 0);
     return {
-      rows, main, teammates, plan, factor, total: main * factor, support: main * (factor - 1),
+      id, slot, name: D.characters[id].display, enabled, mode: build.mode, rows, total: sum('expected'),
       direct: sum('direct'), extra: sum('extra'), critical: sum('critical'), nonCrit: sum('nonCrit'),
-      count: rows.reduce((sum, r) => sum + r.count, 0)
+      count: rows.reduce((sum, r) => sum + (r.hit.locked ? 0 : r.count), 0)
+    };
+  }
+
+  function calculateFixed(state, plan = null) {
+    const members = state.party.map((id, slot) => id && calculateMember(state, id, slot, plan)).filter(Boolean);
+    const [primary, ...teammates] = members;
+    const { rows, count, total: main } = primary;
+    const support = teammates.reduce((sum, m) => sum + m.total, 0);
+    const total = main + support;
+    // All actors share the same elapsed time, including off-field attacks.
+    const duration = members.some(m => m.enabled && m.mode === 'axis') ? rows[0].combat.duration : null;
+    for (const m of members) m.dps = duration ? m.total / duration : null;
+    const sum = key => members.reduce((value, m) => value + m[key], 0);
+    return {
+      rows, count, main, teammates, members, plan, support, total, duration,
+      dps: duration ? total / duration : null, mainDps: primary.dps, teamCount: sum('count'),
+      direct: sum('direct'), extra: sum('extra'), critical: sum('critical'), nonCrit: sum('nonCrit')
     };
   }
 
@@ -148,5 +180,5 @@
     return calculateFixed(state, plan);
   }
 
-  Object.assign(N, { locked, resolveHit, evaluate, calculateFixed, calculate });
+  Object.assign(N, { locked, resolveHit, evaluate, mapActions, calculateFixed, calculate });
 })();

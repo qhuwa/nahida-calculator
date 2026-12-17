@@ -5,6 +5,7 @@
   const D = globalThis.NahidaData;
   const { num, int, clamp, ascension } = N;
   const curve = (key, level) => D.curves[key][level];
+  const emptyPanel = Object.fromEntries(Object.keys(N.statNames).map(k => [k, 0]));
 
   function gearStats(build) {
     const weapon = D.weapons[build.weaponId];
@@ -75,7 +76,7 @@
   }
 
   function updatePanel(m) {
-    const p = Object.fromEntries(Object.keys(N.statNames).map(k => [k, 0]));
+    const p = { ...emptyPanel };
     const highest = new Map();
     for (const row of m.sources) {
       if (!row.unique) continue;
@@ -122,7 +123,7 @@
     }
   }
 
-  function resonance(team, combat, field, stacks) {
+  function resonance(team, combat, field, stacks, lead) {
     const list = [];
     const elements = team.map(m => m.element);
     if (team.length === 4 && combat.resonance) {
@@ -143,8 +144,8 @@
     }
     if (field) {
       const bonus = stacks > 0 ? 28 + stacks : 20;
-      record(team[0], '极星辉域', stacks + ' 层', { Cryo: bonus, Electro: bonus, PhysicalShred: 40 });
-    } else if (combat.superconduct) record(team[0], '目标状态', '超导减抗', { PhysicalShred: 40 });
+      record(lead, '极星辉域', stacks + ' 层', { Cryo: bonus, Electro: bonus, PhysicalShred: 40 });
+    } else if (combat.superconduct) record(lead, '目标状态', '超导减抗', { PhysicalShred: 40 });
     return list;
   }
 
@@ -161,9 +162,9 @@
     return D.characters[owner.id].talents[group].params[owner.talents[group] - 1][index - 1] || 0;
   }
 
-  function effectTargets(team, owner, target = 'self') {
+  function effectTargets(team, owner, target = 'self', lead = team[0]) {
     return target === 'team' ? team : target === 'others' ? team.filter(x => x !== owner)
-      : [target === 'self' ? owner : target === 'lead' ? team[0] : target];
+      : [target === 'self' ? owner : target === 'lead' ? lead : target];
   }
 
   function source(ctx, owner, key, title, apply, extras = {}, trace) {
@@ -191,7 +192,7 @@
     };
     const add = (label, stats, options = {}) => {
       if ((options.phase || 'base') !== phase) return;
-      const targets = effectTargets(team, owner, options.target);
+      const targets = effectTargets(team, owner, options.target, lead);
       const provider = owner.display + (key === 'char' ? '' : ' · ' + title);
       for (const m of targets) record(m, provider, label, stats, options.unique);
     };
@@ -213,17 +214,17 @@
     owner.effects[key] = { title, modeled: !!modeled };
   }
 
-  function panelFor(state, team, hit, trace) {
-    const lead = team[0];
+  function panelFor(state, team, hit, trace, lead = team[0]) {
     lead.onField = !hit.offField;
     for (const m of team) {
       foundation(m);
-      record(lead, m.display, m === lead ? '自定义增益' : '自定义辅助增益', m.config.buffs);
+      record(m, m.display, '自定义增益', m.config.buffs);
+      if (m.slot) record(team[0], m.display, '自定义辅助增益', m.config.mainBuffs);
     }
     const canStellar = hit.canStellar;
     const field = canStellar && hit.stellarField && N.reactions[hit.reaction].type !== 'special';
     const combat = N.combatFor(state.combat, lead.conditions);
-    const resonances = resonance(team, combat, field, hit.stacks);
+    const resonances = resonance(team, combat, field, hit.stacks, lead);
     record(lead, '战斗条件', '全局调节', state.tweaks);
     record(lead, '本次技能', '单招调节', hit.mods || {});
     for (const m of team) updatePanel(m);

@@ -31,9 +31,11 @@ try {
   const state = () => page.evaluate(() => globalThis.NahidaUI.state);
   const read = () => page.evaluate(() => {
     const u = globalThis.NahidaUI, r = u.result;
-    return { main: r.main, total: r.total, factor: r.factor, row: u.row, rows: r.rows.length,
+    return { main: r.main, total: r.total, support: r.support, dps: r.dps,
+      members: r.members.map(m => ({ id: m.id, slot: m.slot, total: m.total, count: m.count })),
+      row: u.row, rows: u.scoreFor().rows.length, actor: u.actorSlot,
       id: r.rows[0].lead.id, hit: u.current().hit, name: u.current().lead.name, panel: u.current().lead.panel,
-      mode: u.lead().mode, modal: u.dialog, slot: u.slot, saved: u.saved.length,
+      mode: u.acting().mode, modal: u.dialog, slot: u.slot, saved: u.saved.length,
       text: document.querySelector('#total').textContent };
   });
   async function fill(selector, value) {
@@ -50,7 +52,7 @@ try {
     const overflow = await page.evaluate(() => {
       const root = document.documentElement;
       const bad = root.scrollWidth > root.clientWidth + 1 ? ['page'] : [];
-      for (const el of document.querySelectorAll('dialog[open] .dialog-body, .team-grid, .hero, .card-controls, .skill-fields, .section-title, .stat-grid, .top-inner, .factor-row, .factor-terms')) {
+      for (const el of document.querySelectorAll('dialog[open] .dialog-body, .team-grid, .hero, .card-controls, .actor-tabs, .actor-tab, .actor-summary, .share-legend, .share-legend button, .skill-fields, .section-title, .stat-grid, .top-inner, .factor-row, .factor-terms')) {
         if (el.clientWidth && el.scrollWidth > el.clientWidth + 2) bad.push(el.className + ':' + el.scrollWidth + '/' + el.clientWidth);
       }
       return bad;
@@ -66,7 +68,11 @@ try {
   assert.equal(start.mode, 'single');
   assert.equal(start.hit.label, '灭净三业伤害');
   assert.equal(start.text, Math.round(start.total).toLocaleString('zh-CN'));
-  assert.equal(start.factor, 1);
+  assert.equal(start.members.length, 4);
+  assert.ok(start.members.every(m => m.total > 0 && m.count === 1));
+  assert.equal(start.total, start.main + start.support);
+  assert.equal(start.dps, null);
+  assert.equal(await page.$('[data-bind$=":coefficient"]'), null);
   await visibleScreen();
   const split = bind('ui:splitBonuses');
   const factors = () => page.$$eval('#breakdown .factor-row', rows => rows.map(el => el.textContent).join(' '));
@@ -138,13 +144,70 @@ try {
   assert.equal((await read()).main, start.main);
   console.log('ok — optimized mains, legal rolls, manual mode, timed buffs and role presets');
   await action('baseline');
-  for (const [i, n] of [[1, '0.2'], [2, '0.3'], [3, '0.15']]) await write('build:' + i + ':coefficient', n);
-  assert.equal((await read()).factor, 1.65);
-  assert.ok(Math.abs((await read()).total / start.total - 1.65) < 1e-9);
-  assert.ok((await page.$eval('.baseline', el => el.textContent)).includes('+65%'));
+  await action('actor:2:skill');
+  assert.equal((await read()).name, '芙宁娜');
+  assert.equal((await read()).id, start.id);
+  assert.equal((await read()).hit.offField, true);
+  assert.equal((await read()).total, start.total);
+  await choose('build:2:talents:E', 6);
+  assert.ok((await read()).members[2].total < start.members[2].total);
+  assert.equal((await read()).main, start.main);
+  await choose('build:2:talents:E', 10);
+  await action('edit:2:manual');
+  await write('build:2:buffs:dmg', 20);
+  assert.ok((await read()).members[2].total > start.members[2].total);
+  assert.equal((await read()).main, start.main);
+  await page.$eval('dialog [data-action="clearBuffs"]', el => el.scrollIntoView({ block: 'center' }));
+  await action('clearBuffs');
+  assert.equal((await read()).total, start.total);
+  await click('dialog details[data-keep="main-buffs-10000089"] summary');
+  await write('build:2:mainBuffs:dmg', 30);
+  assert.ok((await read()).main > start.main);
+  assert.equal((await read()).members[2].total, start.members[2].total);
+  await action('clearMainBuffs');
+  await action('close');
+  await action('edit:0:artifacts');
+  await action('copyPlan');
+  assert.equal((await state()).builds['10000073'].optimize.mode, 'manual');
+  assert.equal((await state()).builds['10000089'].optimize.mode, 'auto');
+  await action('artifactMode:auto');
+  await action('close');
+  assert.equal((await read()).total, start.total);
+  await action('mode:axis');
+  await write('row:0:count', 3);
+  const triple = await read();
+  assert.equal(triple.members[2].count, 3);
+  assert.ok(Math.abs(triple.total - start.total - start.members[2].total * 2) < 1e-6);
+  assert.equal(triple.dps, triple.total / 18);
+  assert.match(await page.$eval('.baseline', el => el.textContent), /伤害 \+/);
+  await action('duplicate:0');
+  await choose('row:1:skill', '10892-4-0-0');
+  await choose('row:1:reaction', 'vaporize');
+  assert.equal((await read()).hit.label, '谢贝蕾妲小姐伤害');
+  await click(bind('row:1:independent'));
+  await click('#effects ' + bind('build:2:options:char.a4'));
+  assert.equal((await state()).builds['10000089'].axis[1].localOptions['10000089']['char.a4'], false);
+  assert.equal((await state()).builds['10000089'].options['char.a4'], undefined);
+  await action('saveAxis');
+  const paired = await read();
+  await click(bind('build:2:damageEnabled'));
+  const muted = await read();
+  assert.equal(muted.members[2].total, 0);
+  assert.equal(muted.main, start.main);
+  assert.equal(muted.dps, null);
+  assert.equal((await state()).builds['10000089'].axis[1].count, 3);
+  await click(bind('build:2:damageEnabled'));
+  assert.equal((await read()).total, paired.total);
+  await choose('ui:actorSlot', 1);
+  assert.equal((await read()).name, '雷电将军');
+  assert.match(await page.$eval('.breakdown-name', el => el.textContent), /雷电将军.*协同攻击/);
+  await action('actor:2');
+  assert.equal((await read()).row, 1);
+  await action('mode:single');
+  await action('actor:0');
   await action('clearBase');
   await action('mode:axis');
-  assert.equal((await read()).total, start.total * 1.65);
+  assert.equal((await read()).total, start.total);
   await write('row:0:count', '3');
   await action('duplicate:0');
   await write('row:1:count', '2');
@@ -200,7 +263,7 @@ try {
   await action('mode:axis');
   assert.equal((await read()).main, axis.main);
   await action('mode:single');
-  console.log('ok — coefficients, baseline, role swaps and per-character rotations');
+  console.log('ok — personal hits, live team damage, baseline, role swaps and per-character rotations');
 
   await action('edit:0');
   await choose('build:0:cons', 3);
@@ -243,7 +306,7 @@ try {
   await action('choose:3');
   await action('pick:');
   assert.equal((await state()).party[3], '');
-  assert.equal((await read()).factor, 1.5);
+  assert.deepEqual((await read()).members.map(m => m.slot), [0, 1, 2]);
   await action('choose:3');
   await action('filter:Pyro');
   await page.focus('#search');
@@ -291,6 +354,9 @@ try {
   assert.equal(item.name, '配队对照 #1');
   assert.equal(item.state.builds['10000073'].savedAxis.length, 2);
   assert.equal(item.state.builds['10000073'].savedAxis[0].localOptions['10000073']['char.burst'], false);
+  assert.equal(item.state.builds['10000089'].savedAxis[1].skill, '10892-4-0-0');
+  assert.equal(item.state.builds['10000089'].savedAxis[1].reaction, 'vaporize');
+  assert.ok(Object.values(item.state.builds).every(b => !Object.hasOwn(b, 'coefficient')));
   await action('close');
   await action('resetTeam');
   await action('confirm');
@@ -305,6 +371,21 @@ try {
     await action('compare:' + key);
     await visibleScreen();
     assert.ok(await page.$('.variants tbody tr'));
+    if (key === 'stats') {
+      await choose('ui:compareSlot', 2);
+      assert.match(await page.$eval('.variants thead', el => el.textContent), /芙宁娜期望/);
+      const stat = label => page.$$eval('.variants tbody tr', (rows, label) => {
+        const row = rows.find(tr => tr.cells[0].textContent.includes(label));
+        return Array.from(row.cells, cell => cell.textContent);
+      }, label);
+      // Key of Khaj-Nisut shares EM based on Furina's HP, but not her crit stats.
+      const hp = await stat('生命值'), cd = await stat('暴击伤害');
+      assert.ok(Number(hp[1].replaceAll(',', '')) > start.main);
+      assert.ok(Number(hp[2].replaceAll(',', '')) > start.members[2].total);
+      assert.equal(cd[1], Math.round(start.main).toLocaleString('zh-CN'));
+      assert.ok(Number(cd[2].replaceAll(',', '')) > start.members[2].total);
+      await choose('ui:compareSlot', 0);
+    }
     if (key === 'weapons') {
       const weaponRow = id => page.$eval('[data-action="useWeapon:' + id + '"]', el => el.closest('tr').textContent);
       assert.match(await weaponRow(14402), /精炼 5 阶/);
@@ -360,7 +441,13 @@ try {
   const legacy = join(downloads, 'legacy.json');
   delete item.state.combat.fullBuffs;
   item.state.combat.duration = 15;
-  for (const build of Object.values(item.state.builds)) delete build.optimize;
+  for (const build of Object.values(item.state.builds)) {
+    delete build.optimize;
+    delete build.damageEnabled;
+    delete build.mainBuffs;
+    build.coefficient = 99;
+  }
+  item.state.builds['10000089'].buffs = { dmg: 17 };
   await writeFile(legacy, JSON.stringify(item));
   await action('library');
   await upload(legacy);
@@ -372,6 +459,13 @@ try {
   assert.equal((await state()).builds['10000073'].sub.em, 152);
   assert.equal((await state()).builds['10000073'].refinements['14402'], 1);
   assert.equal((await state()).builds['10000032'].cons, 0);
+  assert.ok(Object.values((await state()).builds).every(b => !Object.hasOwn(b, 'coefficient')));
+  assert.match(await page.$eval('#warning', e => e.textContent), /旧方案.*核对/);
+  await action('dismiss');
+  assert.equal(await page.$eval('#warning', e => e.hidden), true);
+  assert.equal((await state()).builds['10000089'].mainBuffs.dmg, 17);
+  assert.deepEqual((await state()).builds['10000089'].buffs, {});
+  assert.ok((await read()).members.every(m => m.total > 0));
   console.log('ok — new and legacy imports, invalid files, JSON download and repeated navigation');
   await action('library');
   await action('delete:0');
@@ -504,6 +598,122 @@ try {
   await visibleScreen();
   const clipped = await page.$$eval('.portrait-foot strong', els => els.filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.textContent));
   assert.deepEqual(clipped, []);
+  await action('library');
+  await visibleScreen();
+  await action('varesa:0');
+  const full = await read();
+  assert.equal(full.rows, 200);
+  assert.equal(full.name, '瓦雷莎');
+  assert.ok(full.members.every(m => m.count > 1 && m.total > 0));
+  await visibleScreen();
+  await choose('ui:row', 199);
+  assert.match((await read()).hit.label, /大火山崩落/);
+  await write('row:199:count', 1);
+  assert.ok((await read()).total > full.total);
+  await action('library');
+  await page.select('#varesa-round', '2');
+  await action('varesa:1');
+  assert.equal((await read()).rows, 29);
+  assert.equal((await state()).combat.duration, 19.2);
+  await visibleScreen();
+  console.log('ok — Varesa full run, cutoff edit and individual round');
+  await action('save');
+  await action('saveNow');
+  await action('library');
+  await action('wrio');
+  const wrio = await read();
+  assert.equal(wrio.name, '莱欧斯利');
+  assert.equal(wrio.rows, 193);
+  assert.deepEqual(wrio.members.map(m => m.count), [193, 152, 179, 7]);
+  await action('actor:2');
+  await visibleScreen();
+  assert.equal((await read()).name, '八重神子');
+  assert.equal((await read()).total, wrio.total);
+  await visibleScreen();
+  await action('clearBase');
+  await action('baseline');
+  await write('state:combat:duration', 239.94);
+  assert.match(await page.$eval('.baseline', el => el.textContent), /秒伤 -50%/);
+  await page.reload({ waitUntil: 'load' });
+  assert.match(await page.$eval('.baseline', el => el.textContent), /秒伤 -50%/);
+  await click('[data-page="compare"]');
+  await page.waitForSelector('.variants');
+  await action('metric:dps');
+  const scores = () => page.$$eval('.variants tbody tr', rows =>
+    rows.map(r => Array.from(r.cells, cell => cell.textContent)));
+  const comparison = await scores();
+  assert.equal(comparison.length, 2);
+  assert.equal(comparison.find(r => r[0].includes('莱欧斯利'))[2], Math.round(wrio.total / 239.94).toLocaleString('zh-CN'));
+  assert.equal(comparison.find(r => r[0].includes('瓦雷莎'))[1], '19.2 秒');
+  await action('dpsBase:0');
+  assert.equal((await scores()).find(r => r[0].includes('瓦雷莎'))[4], '基准');
+  await visibleScreen();
+  await action('metric:total');
+  assert.match(await page.$eval('.variants thead', el => el.textContent), /伤害差/);
+  console.log('ok — Wriothesley, persisted DPS baseline, cross-rotation comparison');
+  await click('[data-page="calc"]');
+  await page.waitForSelector('#calculator:not([hidden])');
+  const examples = [['varesa-p1', 247131], ['varesa-p2', 228013], ['wriothesley', 453319]];
+  for (const [i, file] of ['anastasya', 'anastasya-crowned'].entries()) {
+    await action('library');
+    await action('examples');
+    await action('anastasya:' + i);
+    const queen = await read();
+    assert.deepEqual(queen.members.map(m => m.count), [184, 140, 94, 123]);
+    assert.equal(await page.$$eval('.team-card .preview', els => els.length), 0);
+    await action('edit:1');
+    await choose('build:1:cons', 2);
+    const upgraded = await read();
+    assert.equal(upgraded.members[1].count, 146);
+    assert.equal(Math.round(upgraded.dps), i ? 661126 : 594425);
+    await choose('build:1:cons', 0);
+    assert.equal((await read()).dps, queen.dps);
+    await action('close');
+    assert.equal((await state()).builds[queen.id].talents.E, i ? 10 : 7);
+    examples.push([file, Math.round(queen.dps)]);
+    await visibleScreen();
+  }
+  await action('library');
+  await page.select('#anastasya-round', '1');
+  await action('anastasya:0');
+  assert.equal((await state()).combat.duration, 21.8);
+  assert.equal((await read()).rows, 30);
+  for (const [i, file] of ['varesa-c0-durin', 'varesa-c2-durin', 'varesa-c0-bennett'].entries()) {
+    await action('library');
+    await action('examples');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'built-in-examples');
+    assert.equal(await page.$$eval('[data-action^="varesaTeam:"]', list => list.length), 3);
+    await visibleScreen();
+    await action('varesaTeam:' + i);
+    const team = await read();
+    assert.equal(team.name, '瓦雷莎');
+    assert.equal(team.members[3].id, i === 2 ? '10000032' : '10000123');
+    assert.equal(team.members[0].count, [178, 175, 177][i]);
+    assert.equal((await state()).combat.duration, [120, 120.03, 117.33][i]);
+    examples.push([file, Math.round(team.dps)]);
+    await action('actor:3');
+    assert.equal((await read()).total, team.total);
+    await visibleScreen();
+  }
+  await action('library');
+  await page.select('#varesa-team-round', '2');
+  await action('varesaTeam:0');
+  assert.equal((await read()).rows, 29);
+  assert.equal((await state()).combat.duration, 19.48);
+  console.log('ok — Durin and Bennett examples, individual round and teammate selection');
+  for (const [file, dps] of examples) {
+    await action('library');
+    const count = (await read()).saved;
+    await upload(resolve('dist', file + '.json'));
+    await page.waitForSelector('dialog[open] [data-action="load:' + count + '"]');
+    await click('dialog[open] [data-action="load:0"]');
+    const restored = await read();
+    assert.equal(Math.round(restored.dps), dps);
+    assert.equal(restored.actor, 0);
+    assert.ok(restored.members.every(m => m.count > 1 && m.total > 0));
+    await visibleScreen();
+  }
+  console.log('ok — all four-member rotation files match their built-in examples');
   console.log('ok — offline rendering, dialogs and responsive widths 320–1440, no browser errors');
 } finally {
   await browser.close();

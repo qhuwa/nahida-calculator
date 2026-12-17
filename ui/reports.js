@@ -2,7 +2,7 @@
   'use strict';
   const U = globalThis.NahidaUI, N = globalThis.Nahida, D = globalThis.NahidaData;
   const { ic, esc, fmt, pct, sign, diff, unit, avatar, icon, elIcon, title, btn, choice, option, section, current,
-    lead, role, short, weaponName } = U;
+    acting, scoreFor, role, short, weaponName } = U;
   function table(head, rows, cls = '') {
     return `<div class="table-scroll"><table class="${cls}"><thead><tr>${head.map(k => '<th>' + k + '</th>').join('')}</tr></thead>
       <tbody>${rows.join('')}</tbody></table></div>`;
@@ -151,21 +151,25 @@
 
   function breakdown() {
     const r = current(), m = r.lead, h = r.hit;
-    const mode = lead().mode === 'axis';
+    const score = scoreFor(), b = acting(), mode = b.mode === 'axis';
+    const note = i => mode && b.axis[i].skill !== 'custom' && b.axis[i].name || '';
+    const member = U.result.members.length > 1 ? U.select('ui:actorSlot', '查看角色', m.slot,
+      U.result.members.map(a => option(a.slot, m.slot, a.name)).join('')) : '';
     const selector = mode ? choice('ui:row', '查看招式', U.row,
-      U.result.rows.map((a, i) => option(i, U.row, (i + 1) + ' · ' + short(a.hit))).join('')) : '';
-    const rows = U.result.rows.map((a, i) =>
-      `<tr><td>${mode ? i + 1 + ' · ' : ''}${esc(a.hit.label)}<small>${N.elements[a.hit.element]} · ${N.reactions[a.hit.reaction].name}</small></td>
+      score.rows.map((a, i) => option(i, U.row, [i + 1, note(i), short(a.hit)].filter(Boolean).join(' · '))).join('')) : '';
+    const rows = score.rows.map((a, i) =>
+      `<tr><td>${mode ? i + 1 + ' · ' : ''}${esc(a.hit.label)}<small>${note(i) ? esc(note(i)) + ' · ' : ''}${N.elements[a.hit.element]} · ${N.reactions[a.hit.reaction].name}</small></td>
         <td>${a.hit.hits} × ${a.count}</td><td>${fmt(a.direct)}</td><td>${fmt(a.extra)}</td>
         <td>${fmt(a.total)}</td><td>${U.result.total ? pct(a.total / U.result.total * 100) : '—'}</td></tr>`);
-    const tools = `<div class="actions">${U.toggle('ui:splitBonuses', '按来源拆分', U.splitBonuses)}${selector}</div>`;
+    const tools = `<div class="actions">${U.toggle('ui:splitBonuses', '按来源拆分', U.splitBonuses)}${member}${selector}</div>`;
     return title('layers', '伤害乘区', tools) +
       `<div class="breakdown-name">${elIcon(h.element)}<h3>${m.display} · ${esc(h.label)}</h3>
         <span class="tag">${N.reactions[h.reaction].name}</span><b>单次期望 ${fmt(r.expected, 2)}</b></div>
       ${h.locked ? '<p class="notice">此项未解锁。以下乘区仅供参考，本项不计入总伤害。</p>' : ''}
+      ${!score.enabled ? '<p class="notice">此角色仅提供增益。下列数值为单次预览，计入全队的次数为 0。</p>' : ''}
       ${damageSteps(r)}
-      ${section('row-table', '各招伤害与占比', table(['招式', '段数 × 次数', '单次直伤', '单次剧变', '合计期望', '占全队'], rows) +
-        '<p class="help">占比以全队估算为分母。增幅与激化并入直伤，剧变另计。</p>', mode)}
+      ${section('row-table-' + m.id, m.display + ' · 各招伤害与占比', table(['招式', '段数 × 次数', '单次直伤', '单次剧变', '合计期望', '占全队'], rows) +
+        '<p class="help">占比以全队期望为分母。增幅与激化并入直伤，剧变另计。</p>', mode)}
       ${section('source-table', '属性与增益来源', `<p class="help">面板先汇总固定加成，再处理属性转换和技能加成。表中包括当前持有的其他类型增益，只有匹配本招的部分进入上方乘区。锁定面板以手动值为准。</p>${sourceTable(m)}`)}
       <div class="end-note">结果按当前条件估算，持续伤害、附魔和命中次数请按实战调整。<a href="#guide">查看计算范围 ${ic('right', 14)}</a></div>`;
   }
@@ -175,9 +179,9 @@
     const rows = [];
     if (category === 'saved') {
       for (const [i, item] of U.saved.entries()) {
-        const score = N.calculate(item.state);
-        rows.push({ title: esc(item.name), subtitle: item.state.party.filter(Boolean).map(id => D.characters[id].display).join(' · '),
-          score, action: btn('load:' + i, '载入', '', 'outline-btn') });
+        const { main, support, total, duration, dps, mainDps } = N.calculate(item.state);
+        rows.push({ item, index: i, title: esc(item.name), subtitle: item.state.party.filter(Boolean).map(id => D.characters[id].display).join(' · '),
+          score: { main, support, total, duration, dps, mainDps }, action: btn('load:' + i, '载入', '', 'outline-btn') });
       }
       return rows;
     }
@@ -186,7 +190,8 @@
     const add = (label, subtitle, action = '') => {
       const score = optimize ? N.calculate(s) : N.calculateFixed(s, r.plan);
       const summary = optimize ? score.plan.mains.map(U.mainLabel).join(' / ') + ' · ' + score.plan.used + ' 条' : '';
-      rows.push({ title: label, subtitle, score, action, summary });
+      rows.push({ title: label, subtitle, score: { main: score.main, support: score.support, total: score.total,
+        personal: score.members.find(m => m.id === id).total }, action, summary });
     };
     if (category === 'cons') {
       for (let i = 0; i <= c.constellations.length; i++) {
@@ -210,24 +215,52 @@
       rows.sort((a, b) => b.score.total - a.score.total);
     } else if (category === 'stats') {
       for (const [key, value] of Object.entries(N.rollValues)) {
-        const original = s.tweaks[key] || 0;
-        s.tweaks[key] = original + value;
+        const original = b.buffs[key] || 0;
+        b.buffs[key] = original + value;
         add(U.subLabel(key) + ' +' + value + unit(key), '');
-        s.tweaks[key] = original;
+        b.buffs[key] = original;
       }
       rows.sort((a, b) => b.score.total - a.score.total);
     }
     return rows;
   }
+  function compareDps(variants) {
+    const axes = variants.filter(v => v.score.duration);
+    if (U.result.duration) axes.unshift({ title: '当前配置', index: -1, score: U.result });
+    const base = axes.find(v => U.dpsBase && v.item === U.dpsBase) || axes[0];
+    if (!base) return '<p class="help">切到「自定义轴」，填好整轮用时并保存方案，即可对比秒伤。</p>';
+    const rows = axes.sort((a, b) => b.score.dps - a.score.dps).map(v => {
+      const { score: s } = v;
+      const state = v.item?.state ?? U.state;
+      const team = state.party.filter(Boolean).map(id => esc(D.characters[id].display) + state.builds[id].cons + '命').join(' · ');
+      const delta = s.dps - base.score.dps;
+      const color = Math.abs(delta) < 1e-6 ? '' : delta > 0 ? 'positive' : 'negative';
+      return `<tr><td>${v.title}<small>${team}</small></td><td>${s.duration} 秒</td>
+        <td><b>${fmt(s.dps)}</b></td><td class="${color}">${sign(delta)}</td>
+        <td class="${color}">${v === base ? '基准' : diff(s.dps, base.score.dps)}</td>
+        <td>${fmt(s.mainDps)}</td><td>${fmt(s.support / s.duration)}</td><td>${fmt(s.total)}</td>
+        <td>${v === base ? '' : btn('dpsBase:' + v.index, '设为基准', '', 'text-btn')} ${v.action || ''}</td></tr>`;
+    });
+    const baseEnemy = base.item?.state.enemy ?? U.state.enemy;
+    const mismatch = axes.some(v => {
+      const enemy = v.item?.state.enemy ?? U.state.enemy;
+      return enemy.level !== baseEnemy.level || Object.keys(N.elements).some(el =>
+        (enemy.resists[el] ?? enemy.res) !== (baseEnemy.resists[el] ?? baseEnemy.res));
+    });
+    return `<p class="help">按各自的全队期望 ÷ 轴长降序排列。对照基准为「${base.title}」。单次技能仅在「总伤害」中显示。</p>
+      ${mismatch ? '<p class="notice">部分方案的敌人等级或抗性不同，比较时请核对战斗条件。</p>' : ''}
+      ${table(['方案与命座', '轴长', '全队 DPS', 'DPS 差', '相对基准', '主 C DPS', '队友 DPS', '全队总伤害', ''], rows, 'variants')}`;
+  }
+
   function comparison() {
     const current = U.result;
     const tabs = { saved: '已保存方案', cons: '命之座', weapons: '武器', refine: '精炼', stats: '词条收益' };
     const notes = {
       saved: '与当前方案对比，保留每份方案的队伍、战斗条件和技能设置。',
-      cons: '只改变所选角色的命座。额外招式和命中次数需手动设置，未建模的效果不会改变数值。',
+      cons: '此表固定当前手法，只改变命座。瓦雷莎二命等会改变手法的命座，请分别配置并保存各自的轴，再到「已保存方案 → 跨轴 DPS」比较。',
       weapons: '保留套装，替换武器。四星武器默认满精炼，其他武器默认精炼 1 阶。手动设置的精炼和触发条件优先。',
       refine: '只改变已装备武器的精炼等级，层数和触发开关不变。',
-      stats: '给主 C 单独增加表内一项参考词条，其他属性和锁定面板保持不变。'
+      stats: '只给所选角色增加一条参考词条，保持配装和锁定面板不变。全队期望包含由该属性换算的辅助增益。'
     };
     if (!U.state.party[U.compareSlot]) U.compareSlot = 0;
     const canOptimize = current.plan && ['cons', 'refine', 'weapons'].includes(U.compare);
@@ -235,16 +268,23 @@
     if (canOptimize) notes[U.compare] += optimal ? ' 每行按相同预算和部位锁定分别优化。'
       : ' 表内固定当前主副词条，应用改动后会重新分配。';
     const members = current.rows[0].team.map(m => option(m.slot, U.compareSlot, role(m.slot) + ' · ' + m.display)).join('');
-    const rows = variantRows().map(item => {
+    const variants = variantRows();
+    const saved = U.compare === 'saved';
+    const personal = !saved && U.compareSlot;
+    const hasAxis = current.duration || variants.some(item => item.score.duration);
+    const byDps = saved && (U.metric ? U.metric === 'dps' : hasAxis);
+    const rows = byDps ? [] : variants.map(item => {
       const score = item.score;
       const delta = score.total - current.total;
       const color = Math.abs(delta) < 1e-6 ? '' : delta > 0 ? 'positive' : 'negative';
       return `<tr><td>${item.title}${item.subtitle ? `<small>${item.subtitle}</small>` : ''}</td>
         ${optimal ? `<td>${item.summary}</td>` : ''}
-        <td>${fmt(score.main)}</td><td><b>${fmt(score.total)}</b></td><td class="${color}">${sign(delta)}</td>
+        <td>${fmt(score.main)}</td><td>${fmt(personal ? score.personal : score.support)}</td>
+        <td><b>${fmt(score.total)}</b></td><td class="${color}">${sign(delta)}</td>
         <td class="${color}">${diff(score.total, current.total)}</td><td>${item.action || ''}</td></tr>`;
     });
-    const content = rows.length ? table(['配置', ...(optimal ? ['主 C 沙 / 杯 / 冠'] : []), '主 C 期望', '全队期望', '伤害差', '相对当前', ''], rows, 'variants')
+    const content = rows.length ? table(['配置', ...(optimal ? ['主 C 沙 / 杯 / 冠'] : []), '主 C 期望',
+      personal ? scoreFor(U.compareSlot).name + '期望' : '队友合计', '全队期望', '伤害差', '相对当前', ''], rows, 'variants')
       : `<div class="empty-state">${ic('bookmark', 34)}<h3>还没有对照方案</h3><p>保存当前配置，换一把武器或更换队友后再来对比。</p>
         ${btn('save', '保存当前方案', 'bookmark', 'primary-btn')}</div>`;
     return `<div class="page-heading"><h2>方案对比</h2><a class="text-btn" href="#calc">返回计算 ${ic('right', 16)}</a></div>
@@ -253,9 +293,11 @@
           <span>当前全队期望</span><strong>${fmt(current.total)}</strong></div>
           ${btn('library', '管理方案', 'folder', 'outline-btn')}</div>
         <div class="compare-tools">${U.seg(tabs, U.compare, 'compare', '比较内容')}
-          ${['cons', 'refine', 'weapons'].includes(U.compare) ? U.select('ui:compareSlot', '对照角色', U.compareSlot, members) : ''}</div>
+          ${!saved ? U.select('ui:compareSlot', '对照角色', U.compareSlot, members) : ''}</div>
         ${canOptimize ? U.toggle('ui:compareOptimized', '各方案分别优化主 C 词条', U.compareOptimized) : ''}
-        <p class="help">${notes[U.compare]}</p>${content}</div>`;
+        ${saved ? U.seg({ dps: '跨轴 DPS', total: '总伤害' }, byDps ? 'dps' : 'total', 'metric', '比较指标') : ''}
+        ${byDps ? compareDps(variants) : `<p class="help">${notes[U.compare]}</p>${content}`}
+        ${byDps ? btn('save', '保存当前方案', 'bookmark', 'outline-btn') : ''}</div>`;
   }
 
   function guide() {
@@ -294,22 +336,26 @@
     return `<div class="page-heading"><h2>公式说明</h2><a class="text-btn" href="#calc">返回计算 ${ic('right', 16)}</a></div>
       <div class="guide-grid">
       <section class="panel prose">${title('users', '计算范围')}
-        <p>仅计算主 C 的伤害，最多加入三位队友。队友的辅助增益按当前条件结算，自身伤害用系数估算。队友系数为 0 时，辅助增益依然生效。</p>
-        <div class="formula">全队期望 = 主 C 期望 ×（1 + 三位队友系数之和）</div>
-        <p>队友系数分别为 0.2、0.3 和 0 时，主 C 打出 10,000，队伍合计 15,000。该估算不含时间维度，不能直接当作每秒伤害。</p>
+        <p>在「角色技能」切换出招角色。每招按该角色的等级、天赋、命座、配装、反应和当次可获得的增益计算。切换编辑对象会保留主 C 和全队装备。关闭队友的「计入伤害」可只保留辅助效果。</p>
+        <div class="formula">个人期望 = Σ（单招期望 × 次数）<br>全队期望 = 主 C 期望 + 各队友期望之和</div>
+        <p>单招模式每人计一次。只要有一名计入伤害的角色使用自定义轴，全队就按同一轴长计算 DPS。各人的出招顺序独立，后台攻击可与前台动作同时发生。协同攻击、持续伤害和反应请按实际触发次数填写，避免重复录入。</p>
         <h3>单次技能和自定义轴</h3>
         <p>伤害条目来自天赋倍率表。混合属性同击相加，倍率不同的分段分别选择。持续伤害、命中段数和实际反应次数请按战况填写。没有伤害倍率的治疗、护盾和纯辅助技能不作为攻击。</p>
         <p>部分固有天赋和命座的独立伤害可单独选择。固定倍率列在「固有天赋与命座」中。跟随天赋等级的追加攻击列在对应天赋下，例如神里绫华的小型霜见雪关扉。解锁条件不满足时保留条目，按零伤害结算。随机追击按实际触发次数填写。</p>
         <p>倍率旁会显示实际的增伤类型。例如神里绫人的瞬水剑随战技等级变化，适用普通攻击增伤。可展开「倍率与单招修正」手动调整。</p>
         <p>普通武器攻击可自动跟随彼岸蝶舞、靖妖傩舞等状态和队友附魔。多个附魔冲突时会提示手动指定。雷电将军的梦想一心等有独立倍率的强化攻击，请选对应天赋下的招式。</p>
         <p>自定义轴逐项相加，伤害属性、前后台、反应和单招修正逐项保存。触发条件默认共用。首次启用「本招独立触发条件」会复制当前各角色和装备的条件，重新开启会保留之前的独立设置。配装与敌人参数仍为全轴共用。</p>
+        <p>在「我的方案」点击「内置示例」，可载入完整六轮或单轮。瓦雷莎超载有杜林、班尼特和迪希雅队。莱欧斯利星超导的强化普攻第三、五段和天辉·凌跃拳按星超导直伤结算。第四段拆为两击，尼可一命的协同伤害归触发角色。</p>
+        <h3>跨轴比较 DPS</h3>
+        <p>给每个命座分别排轴，在「队伍增益」填入包含切人的整轴用时，点「保存方案」。打开「方案对比 → 已保存方案 → 跨轴 DPS」，可在任一行设为基准。快捷对比可直接在计算页「设为基线」，两边都是自定义轴时按秒伤比较。「命之座」页固定同一套动作。</p>
         <h3>自动触发</h3>
         <p>新加入的四星角色默认满命，五星角色默认零命。四星武器默认取最高可用精炼，其他武器默认精炼 1 阶。已保存的命座和手动精炼优先。</p>
         <p>已解锁的突破天赋、魔女课业和特殊强化默认开启。两名已完成课业的魔导角色同时入队后启用魔导秘仪。可在「队伍增益」逐项关闭，或恢复自动。</p>
-        <p>满足配队、前后台和技能限制时，可提前准备的叠层默认满层。血量、击杀、随机效果等请按实战调整。满辉默认优先采用主 C 的战技或爆发，未确定时采用队伍顺序靠后的非月兆施法者，可手动指定或关闭。</p>
-        <p>增益轴长默认 ${N.defaultDuration} 秒。按线性增长估算，先对增长阶段的起点和终点取平均，剩余时间按满值加权。轴长短于叠满时间时只计实际增长部分。四风原典按 16 秒到 4 层，默认平均约 ${fmt(N.averageBuff(4, 16), 2)} 层。夜兰的「妙转随心」默认平均增伤约 ${pct(N.averageBuff(50, 14, 1))}。</p>
+        <p>满足配队、前后台和技能限制时，可提前准备的叠层默认满层。血量、击杀、随机效果等请按实战调整。满辉默认优先采用出招角色的战技或爆发，未确定时采用队伍顺序靠后的非月兆施法者，可手动指定或关闭。</p>
+        <p>全队轴长默认 ${N.defaultDuration} 秒。按线性增长估算，先对增长阶段的起点和终点取平均，剩余时间按满值加权。轴长短于叠满时间时只计实际增长部分。四风原典按 16 秒到 4 层，默认平均约 ${fmt(N.averageBuff(4, 16), 2)} 层。夜兰的「妙转随心」默认平均增伤约 ${pct(N.averageBuff(50, 14, 1))}。</p>
         <p>在「队伍增益」开启「增益直接满层」后，满足条件的角色、武器和圣遗物自动增益从一开始就取满值。手动设定的层数和开关优先，关闭满层模式后恢复按原轴长加权。</p>
-        <p>不推演附着量、冷却、快照、能量循环、精确掉层时间及队友逐秒动作。轴长只用于平均增益，伤害合计不除以轴长。</p>
+        <p>自定义轴的秒伤估算为全队期望总伤害除以全队轴长。请把切人和辅助技能用时计入轴长。计算器不推演附着量、冷却、快照、能量循环或精确掉层时间。</p>
+        <p>瓦雷莎 0 命配 2 命杜林为推算轴，不限制回能，六轮共 18 次小 Q。2 命杜林队录像中瓦雷莎为 2 命，打了 35 次小 Q。班尼特队录像保留了 15 次小 Q 和中途换人。各段按命中顺序预设独立增益，改动顺序、次数或命座后需手动复核。打不出擦伤时将「下坠期间伤害」设为 0 次。</p>
         <h3>手动补充效果</h3>
         <p>可在角色配置中检查已计入的天赋和装备效果。没有自动结算的特殊命座、额外伤害和武器独立攻击，可添加自定义倍率条目或手动增益。锁定战斗面板后，该项以手动值为准。</p>
         <p>同名不可叠加的团队增益按对应属性保留最高值。百分比输入用百分点，填写 15 表示增加 15%。</p>
@@ -339,13 +385,13 @@
         <p>剧变按反应的伤害属性独立计算抗性，通常不暴击，不吃常规防御和增伤。一次攻击可同时产生技能直伤与剧变，勾选「仅计剧变」即可排除直伤。</p>
         <div class="formula">每次剧变 =［L × 系数 ×（1 + 16M/(M + 2000) + 剧变增伤）+ 剧变附加］× 对应抗性</div>
         <p>燃烧 0.25，扩散 0.6，超导 1.5，感电和绽放 2，超载 2.75，碎冰、超绽放和烈绽放 3。扩散请指定实际吸收元素。</p>
-        <p>月曜与星烁只算主 C 的天赋直伤，排除需要多位触发者共同排序的反应伤害。月感电、月绽放、月结晶的系数分别为 3、1、1.6。星扩散直伤系数为 1，星超导直伤按极星辉域层数取 1 或 1.4 + 0.05 × 层数，最多 2。</p>
+        <p>月曜与星烁逐人结算天赋直伤，排除需要多位触发者共同排序的反应伤害。月感电、月绽放、月结晶的系数分别为 3、1、1.6。星扩散直伤系数为 1，星超导直伤按极星辉域层数取 1 或 1.4 + 0.05 × 层数，最多 2。</p>
         <p>满辉时可选择最近施放战技或爆发的非月兆角色，按其当前面板估算月曜增伤，上限 36%。每次只采用一位角色的增益。</p>
         <p>能触发星超导的队伍，可在普通冰、雷和物理伤害条目中勾选极星辉域。冰雷增伤零层为 20%，其余为 28% + 每层 1%，最多 40%。领域的 40% 物理减抗与超导减抗按一份计入。</p>
         <div class="formula">月星直伤 =［倍率部分 × 反应系数 ×（1 + 基础提升）×（1 + 6M/(M + 2000) + 专属增伤）+ 专属附加］× 暴击 × 抗性 × 擢升</div>
       </section>
       <section class="panel prose">${title('detail', '数据与来源')}
-        <p>静态数据以 Nanoka 正式版 ${D.live} 为准，另收录 ${D.preview} 新增的 ${characters.filter(c => c.preview).length} 个角色与 ${weapons.filter(w => w.preview).length} 把武器，均标为预览。已存在的角色和武器沿用正式版数据。</p>
+        <p>安娜丝塔夏、达妮卡及专武银昼、春潮使用 Nanoka ${D.live} 正式服数据。其余数据以 ${D.base} 正式版为基础，另有 ${characters.filter(c => c.preview).length} 个角色和 ${weapons.filter(w => w.preview).length} 把武器使用 ${D.preview} 数据，标为预览。</p>
         <p>共 ${characters.length} 个角色与形态、${fmt(characters.reduce((n, c) => n + c.hits.length, 0))} 个可选伤害条目、${weapons.length} 把有面板的武器和 ${Object.keys(D.artifacts).length} 套两件或四件套。旅行者与奇偶的各元素形态分别列出。未收录特殊射击玩法、外观与单件套装。</p>
         <p>计算保留未取整的属性与倍率，页面四舍五入。角色 1 至 90 级按等级表，95、100 级反应值按 1,561.47 和 1,674.81 计算。</p>
         <div class="source-links">${links.map(([label, url]) => `<a href="${url}" rel="noopener" target="_blank">${label} ${ic('external', 14)}</a>`).join('')}</div>

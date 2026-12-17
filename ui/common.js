@@ -2,7 +2,7 @@
   'use strict';
   const N = globalThis.Nahida, D = globalThis.NahidaData;
   const U = globalThis.NahidaUI = {
-    page: 'calc', row: 0, slot: 0, tab: 'build', compare: 'saved', compareOptimized: true, saved: [], baseline: null,
+    page: 'calc', row: 0, actorSlot: 0, slot: 0, tab: 'build', compare: 'saved', compareOptimized: true, saved: [], baseline: null,
     selected: '', theme: 'forest', status: '', dialog: '', fromEditor: false, splitBonuses: true,
     state: N.defaultState(), result: null
   };
@@ -89,7 +89,9 @@
   }
   const state = () => U.state;
   const lead = () => U.state.builds[U.state.party[0]];
-  const current = () => U.result.rows[U.row] || U.result.rows[0];
+  const acting = () => U.state.builds[U.state.party[U.actorSlot]];
+  const scoreFor = (slot = U.actorSlot) => U.result.members.find(m => m.slot === slot);
+  const current = () => scoreFor().rows[U.row] || scoreFor().rows[0];
   const getMember = index => current().team.find(m => m.slot === index);
   const role = i => i ? '队友 ' + i : '主 C';
   const short = hit => hit.label.replace(/伤害$/, '') || hit.talent;
@@ -102,14 +104,15 @@
   function effectInput(m, option) {
     const path = `build:${m.slot}:options:${option.path}`;
     const changed = Object.hasOwn(m.settings, option.path);
+    const text = option.label.replaceAll('主 C', current().lead.display);
     const value = option.type === 'number' ? +option.value.toFixed(4) : option.value;
-    const control = option.type === 'checkbox' ? toggle(path, esc(option.label), value)
-      : option.type === 'select' ? choice(path, option.label, value, option.choices)
-      : number(path, option.label, value, option.step === 1 ? option : { ...option, step: 'any' });
+    const control = option.type === 'checkbox' ? toggle(path, esc(text), value)
+      : option.type === 'select' ? choice(path, text, value, option.choices)
+      : number(path, text, value, option.step === 1 ? option : { ...option, step: 'any' });
     const label = option.type === 'checkbox' ? (option.initial ? '开' : '关')
       : option.type === 'select' ? option.choices[option.initial] : fmt(option.initial, 4);
     const reset = changed ? btn('autoOpt:' + m.slot + ':' + option.path, '恢复自动', 'reset', 'auto-reset',
-      `title="自动值 ${esc(label)}" aria-label="${esc(option.label)}恢复自动"`) : '';
+      `title="自动值 ${esc(label)}" aria-label="${esc(text)}恢复自动"`) : '';
     return `<div class="effect-control${changed ? ' modified' : ''}">${control}${reset}</div>`;
   }
   const mainLabel = k => N.elements[k] ? N.elements[k] + '伤'
@@ -120,7 +123,7 @@
   const weaponName = w => w.name === '武器-长柄' ? w.name + ' #' + w.id : w.name;
   Object.assign(U, {
     $, ic, esc, fmt, pct, sign, diff, unit, icon, elIcon, avatar, title, btn, mini, hint, field, input,
-    number, option, select, choice, toggle, section, seg, stateOf: state, lead, current, getMember, role,
+    number, option, select, choice, toggle, section, seg, stateOf: state, lead, acting, scoreFor, current, getMember, role,
     short, statsInput, effectInput, badges, version, weaponName, mainLabel, subLabel
   });
 })();

@@ -8,7 +8,7 @@
   function cacheKey(state) {
     const members = state.party.map((id, i) => {
       if (!id) return null;
-      const { savedAxis, single, axis, mode, coefficient, optimize, sub, mains, otherGear, ...gear } = state.builds[id];
+      const { savedAxis, single, axis, mode, damageEnabled, optimize, sub, mains, otherGear, ...gear } = state.builds[id];
       return i === 0 ? [id, gear, optimize, mains, mode, mode === 'axis' ? axis : single] : [id, gear, mains, sub];
     });
     return JSON.stringify([members, state.enemy, state.combat, state.tweaks]);
@@ -120,18 +120,18 @@
   const better = (score, top) => score > top + Math.max(1, Math.abs(top)) * 1e-12;
   function search(state, build) {
     const budget = int(build.optimize.budget, 0, 45, 35);
-    const rows = [], history = {};
-    for (const item of N.editableRows(build)) {
-      const count = build.mode === 'axis' ? int(item.count, 0, 999, 1) : 1;
-      if (!count) continue;
-      const row = N.projectHit(state, item, count, history);
-      if (!row.hit.locked) rows.push(row);
+    const actions = N.mapActions(build, true, (item, count, history) =>
+      count ? N.projectHit(state, item, count, history) : null);
+    const weights = new Map();
+    for (const row of actions) {
+      if (row && !row.hit.locked) weights.set(row, (weights.get(row) || 0) + row.count);
     }
+    const rows = [...weights].map(([row, count]) => ({ ...row, count }));
     const useful = candidates(rows, build);
     const groups = groupsFor(rows, useful);
     const monotone = rows.every(r => !['atk', 'def', 'hp', 'em'].some(k =>
       r.hit.rates[k] < 0 || state.tweaks[k + 'Rate'] < 0 || r.hit.mods?.[k + 'Rate'] < 0 ||
-      state.party.some(id => id && state.builds[id].buffs[k + 'Rate'] < 0)));
+      build.buffs[k + 'Rate'] < 0 || state.party.slice(1).some(id => id && state.builds[id].mainBuffs[k + 'Rate'] < 0)));
     const choices = mainChoices(build, useful);
     let best = -1, bestMains, bestRolls;
     const results = rows.map(() => ({}));

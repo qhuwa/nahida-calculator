@@ -88,7 +88,13 @@ _ADDITIONAL = {
         ("A1+", "渡荒之雷·星偕", "other", {"atk": 200}, 3, "stellarConduct"),
     ],
     "可莉": [("C4", "一触即发·爆炸", "other", {"atk": 555}, 1, None)],
-    "八重神子": [("U", "杀生樱·额外落雷", "other", {"atk": 200}, 1, "stellarConduct")],
+    "八重神子": [
+        ("U", "杀生樱·额外落雷", "other", {"atk": 200}, 1, "stellarConduct"),
+        ("A1+", "三株杀生樱·额外雷击", "other", {"atk": 40}, 1, None,
+         {"id": "yae-a1", "note": "附近已有至少三株杀生樱时施放战技，按实际触发一次计算。"}),
+        ("A1+", "三株杀生樱·额外雷击（辉映）", "other", {"atk": 50}, 1, "stellarConduct",
+         {"id": "yae-a1-stellar", "note": "辉映·星超导时取代普通额外雷击，同一次施放只计一种。"}),
+    ],
     "梦见月瑞希": [
         ("U", "梦浮·星扩散", "other", {"em": 1000}, 1, "stellarSwirl"),
         ("C1+", "二十三夜待·追加风伤", "other", {"em": 1000}, 1, None),

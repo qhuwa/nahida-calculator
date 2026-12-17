@@ -3,4 +3,5 @@ __pycache__/
 node_modules/
 *.part
 dist/*.tmp
+dist/promo/
 .DS_Store

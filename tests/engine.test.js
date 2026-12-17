@@ -116,7 +116,7 @@ test('瓦雷莎特殊爆发按下落攻击结算，包含四命增伤和溢彩�
   near(full.lead.panel.cd - first.lead.panel.cd, 68);
   assert.equal(first.hit.kind, 'plunge');
   near(first.lead.panel.dmg, 100);
-  near(first.lead.panel.atkRate, 0);
+  near(first.lead.panel.atkRate, 180);
   for (const [sunrise, dusk, cd] of [[true, false, 28], [false, true, 40], [true, true, 68]]) {
     b.options = { 'w14519.active': sunrise, 'w14519.skillBurst': dusk };
     near(N.calculate(s).rows[0].lead.panel.cd - first.lead.panel.cd, cd);
@@ -262,7 +262,9 @@ test('命座追加伤害独立结算，降低命座后保留条目、伤害归�
   b.cons = 5;
   b.single.reaction = 'bloom';
   const locked = N.calculate(N.restore(N.snapshot(s)));
-  assert.equal(locked.total, 0);
+  assert.equal(locked.main, 0);
+  assert.ok(locked.support > 0);
+  assert.equal(locked.total, locked.support);
   assert.ok(locked.rows[0].hit.locked);
   assert.equal(locked.rows[0].hit.id, extra.id);
   assert.equal(locked.extra, 0);
@@ -309,7 +311,7 @@ test('纳西妲固定配装的实际基础面板、千夜浮梦、深林、精�
   const add = 1446.853 * 1.25 * (1 + 5 * em / (em + 1200));
   const bonus = 1 + 0.466 + 0.15 + 0.3 + (em - 200) * 0.001 + 0.75;
   const crit = 1 + (0.05 + 0.311 + 0.23 + (em - 200) * 0.0003) * 1.16;
-  near(a.total, (base + add) * bonus * 1.2 * 190 / 390 * crit);
+  near(a.main, (base + add) * bonus * 1.2 * 190 / 390 * crit);
   s.builds[s.party[0]].single.offField = true;
   near(N.calculate(s).rows[0].lead.panel.em, em / 1.25);
 });
@@ -344,22 +346,144 @@ test('共鸣须满队，同种套装减抗只取一份，支持 2+2', () => {
   s.builds['10000082'].artifacts = false;
   near(N.calculate(s).rows[0].lead.panel.DendroShred, 0);
 });
-test('主 C 和三位队友切换、系数按人保留、空位不贡献伤害或增益', () => {
+test('切换主 C 保留各人招式，空位不贡献伤害或增益', () => {
   const s = N.defaultState();
-  s.party.forEach((id, i) => { s.builds[id].coefficient = i / 10; });
   let a = N.calculate(s);
-  near(a.total, a.main * 1.6);
+  assert.equal(a.members.length, 4);
+  assert.ok(a.teammates.every(t => t.total > 0));
+  near(a.total, a.main + a.teammates.reduce((sum, t) => sum + t.rows[0].expected, 0));
+  const prev = a.members.map(m => m.rows[0].hit.id);
   N.setMember(s, 0, '10000052');
   assert.equal(s.party[1], '10000073');
-  near(N.calculate(s).factor, 1.5);
+  assert.deepEqual(N.calculate(s).members.map(m => m.rows[0].hit.id), [prev[1], prev[0], prev[2], prev[3]]);
   N.setMember(s, 3, '');
   a = N.calculate(s);
-  near(a.factor, 1.2);
+  assert.equal(a.teammates.length, 2);
+  near(a.support, a.teammates[0].total + a.teammates[1].total);
   near(a.rows[0].lead.panel.shred, 0);
   N.setMember(s, 1, '10000005-3');
   N.setMember(s, 2, '10000007-2');
   assert.equal(s.party.filter(id => N.identity(id) === 'traveller').length, 1);
 });
+test('队友使用自己的面板、反应与次数，主 C 为零且中间有空位时仍计入队伍', () => {
+  const s = team('10000016', '', '10000021');
+  const a = s.builds[s.party[0]], b = s.builds[s.party[2]];
+  s.enemy = { level: 90, res: 0, resists: {} };
+  a.artifacts = b.artifacts = false;
+  b.cons = 0;
+  N.setWeapon(b, '15101');
+  b.overrides = { atk: 2000, em: 0, cr: 50, cd: 100 };
+  b.single = { ...N.newRow(D.characters[s.party[2]], 'custom'), reaction: 'vaporize', hits: 2, procs: 1 };
+  N.selectMode(a, 'axis');
+  a.axis[0].count = 0;
+  N.selectMode(b, 'axis');
+  b.axis[0].count = 3;
+  const r = N.calculate(s), ally = r.members[1];
+  assert.deepEqual(r.members.map(x => x.slot), [0, 2]);
+  assert.equal(ally.rows[0].lead.slot, 2);
+  assert.equal(ally.rows[0].team[0].slot, 0);
+  assert.equal(ally.rows[0].lead.config.gearRole, 'support');
+  near(ally.total, 2000 * (1 + 1.5) * 0.5 * 1.5 * 3);
+  near(r.main, 0);
+  near(r.total, ally.total);
+  near(r.dps, ally.total / 18);
+  b.overrides.atk *= 2;
+  near(N.calculate(s).support, 2 * r.support);
+  a.axis[0].count = 6;
+  near(N.calculate(s).support, 2 * r.support);
+  s.combat.duration = 23;
+  const longer = N.calculate(s);
+  near(longer.dps, longer.total / 23);
+  near(longer.dps, longer.members.reduce((t, m) => t + m.dps, 0));
+});
+
+test('不计伤害的班尼特仍为前台出招者加攻，独立条件、后台和仅给主 C 的手调增益各自生效', () => {
+  const s = team('10000016', '10000032', '10000021');
+  const bennett = s.builds[s.party[1]], amber = s.builds[s.party[2]];
+  bennett.damageEnabled = false;
+  N.selectMode(amber, 'axis');
+  const row = amber.axis[0];
+  amber.axis.push({ ...N.copy(row), offField: true }, N.copy(row));
+  N.setIndependent(s, amber.axis[2], true);
+  N.optionStore(s, amber.axis[2], s.party[1])['char.burst'] = false;
+  const first = N.calculate(s), [front, back, outside] = first.members[2].rows;
+  const source = front.team[1];
+  const expected = source.panel.baseAtk * (N.parameters(source, 'Q', 4) + 0.2);
+  near(front.lead.panel.atk - back.lead.panel.atk, expected);
+  near(back.lead.panel.atk, outside.lead.panel.atk);
+  assert.equal(first.members[1].total, 0);
+  near(first.support, front.total + back.total + outside.total);
+  bennett.mainBuffs.dmg = 40;
+  const corrected = N.calculate(s);
+  assert.ok(corrected.main > first.main);
+  near(corrected.support, first.support);
+  bennett.damageEnabled = true;
+  const both = N.calculate(s);
+  near(both.main, corrected.main);
+  near(both.total - corrected.total, both.members[1].total);
+  assert.ok(both.members[1].total > 0);
+  amber.buffs.dmg = 25;
+  const own = N.calculate(s);
+  near(own.main, both.main);
+  near(own.members[1].total, both.members[1].total);
+  assert.ok(own.members[2].total > both.members[2].total);
+  near(N.calculate(N.restore(N.snapshot(s))).total, own.total);
+});
+
+test('队友轴的战技、反应历史按角色隔离，零次跳过，切换计伤保留原轴', () => {
+  const s = N.defaultState(), b = s.builds[s.party[1]], c = D.characters[s.party[1]];
+  const plain = { ...N.newRow(c, 'custom'), kind: 'normal' };
+  N.selectMode(b, 'axis');
+  b.axis = [plain, { ...N.copy(b.single), count: 0, reaction: 'overload' }, N.copy(plain)];
+  const result = () => N.calculateFixed(s);
+  const skipped = result().members[1];
+  assert.equal(skipped.rows[2].lead.conditions.skillHit, false);
+  assert.equal(skipped.rows[2].lead.conditions.overload, false);
+  b.axis[1].count = 2;
+  const r = result();
+  assert.equal(r.members[1].rows[2].lead.conditions.skillHit, true);
+  assert.equal(r.members[1].rows[2].lead.conditions.overload, true);
+  assert.ok(!r.members[1].rows[0].lead.conditions.spread);
+  assert.ok(!r.members[2].rows[0].lead.conditions.overload);
+  near(r.extra, r.members[1].rows[1].extra * 2);
+  near(r.total, r.extra + r.direct);
+  assert.equal(r.duration, 18);
+  b.damageEnabled = false;
+  const rest = result();
+  assert.equal(rest.duration, null);
+  near(rest.total, r.total - r.members[1].total);
+  const copy = N.restore(N.snapshot(s));
+  assert.equal(copy.builds[c.id].axis[1].count, 2);
+  assert.equal(N.calculateFixed(copy).total, rest.total);
+  copy.builds[c.id].damageEnabled = true;
+  near(N.calculateFixed(copy).total, r.total);
+});
+
+test('旧系数不参与结算，保留已存的技能、配装和独立条件，缺少动作时采用新队友默认单招', () => {
+  const s = N.defaultState(), b = s.builds[s.party[2]];
+  b.single = N.newRow(D.characters[s.party[2]], '10892-4-0-0');
+  b.mainBuffs.dmg = 22;
+  N.setIndependent(s, b.single, true);
+  b.single.localOptions[s.party[2]]['char.a4'] = false;
+  const previous = N.calculate(s);
+  const legacy = N.snapshot(s);
+  for (const [id, build] of Object.entries(legacy.builds)) {
+    if (id !== s.party[0]) build.buffs = build.mainBuffs;
+    delete build.mainBuffs;
+    delete build.damageEnabled;
+    build.coefficient = 82;
+  }
+  delete legacy.builds[s.party[1]].single;
+  const restored = N.restore(legacy);
+  const recalculated = N.calculate(restored);
+  assert.deepEqual(restored.builds[s.party[2]].mainBuffs, { dmg: 22 });
+  assert.deepEqual(restored.builds[s.party[2]].buffs, {});
+  assert.deepEqual(recalculated.members.map(m => m.total), previous.members.map(m => m.total));
+  assert.equal(restored.builds[s.party[2]].single.localOptions[s.party[2]]['char.a4'], false);
+  assert.ok(!JSON.stringify(N.snapshot(restored)).includes('coefficient'));
+  assert.ok(!('factor' in recalculated));
+});
+
 test('自定义轴从单招复制，次数与手动倍率独立，可保存、还原和往返序列化', () => {
   const s = N.defaultState(), b = s.builds[s.party[0]];
   const before = N.calculate(s);
