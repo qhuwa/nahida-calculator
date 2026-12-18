@@ -138,6 +138,8 @@
       ${passive}${conditions ? `<div class="effects-list">${conditions}</div>` : ''}
       ${m.notes['w' + w.id]?.map(t => `<p class="help">${esc(t)}</p>`).join('') || ''}
       ${section('descriptions' + m.id, '固有天赋与命座说明', `<p class="help">以下为资料文本，实际计入的数值可在「增益」和「伤害乘区」中核对。</p>
+        ${m.qixuan ? m.previewSkills.map(([name, desc]) =>
+          `<div class="description"><b>${esc(name)} · 启玄</b><p>${esc(desc)}</p></div>`).join('') : ''}
         ${[...m.passives, ...m.constellations].map(([name, desc, upgraded], i) =>
           `<div class="description"><b>${i >= m.passives.length ? (i - m.passives.length + 1) + ' 命 · ' : ''}${esc(name)}</b>
             <p>${esc(upgraded && m.unlocked ? upgraded : desc)}</p></div>`).join('')}`)}`;
@@ -244,13 +246,13 @@
   }
   function editor() {
     const m = getMember(U.slot);
-    const preview = [m.preview && '角色「' + m.display + '」', m.weapon.preview && '武器「' + weaponName(m.weapon) + '」']
+    const preview = [(m.preview || m.qixuan) && '角色「' + m.display + '」', m.weapon.preview && '武器「' + weaponName(m.weapon) + '」']
       .filter(Boolean).join('、');
     const independent = N.editableRows(U.acting())[U.row].independent;
     const top = `<div class="profile">
       <button type="button" class="profile-avatar" data-el="${m.element}" data-action="choose:${m.slot}" aria-label="更换${m.display}">${avatar(m)}${elIcon(m.element)}</button>
       <div><h3>${m.display} ${version(m)}</h3>
-      <span>${N.elements[m.element]}元素 · ${N.types[m.type]} · ${m.rank} 星${m.preview ? '' : ' · 正式服'}</span></div>
+      <span>${N.elements[m.element]}元素 · ${N.types[m.type]} · ${m.rank} 星${m.qixuan ? ' · 启玄 · ' + m.qixuan : m.preview ? '' : ' · 正式服'}</span></div>
       <div class="actions">${btn('choose:' + m.slot, '换人', 'swap')}
       ${m.slot ? btn('promote:' + m.slot, '设为主 C', 'crown', 'outline-btn') : ''}</div></div>`;
     const detail = { build: gear, artifacts, manual, conditions }[U.tab](m);
@@ -328,7 +330,7 @@
       const score = N.calculate(item.state);
       return `<div class="saved-line">
         ${avatar(D.characters[item.state.party[0]], 'mini-avatar')}
-        <div><b>${esc(item.name)}</b><small>${esc(item.date)} · ${score.duration ? score.duration + ' 秒 · DPS ' + fmt(score.dps) : '单招 ' + fmt(score.total)}</small>
+        <div><b>${esc(item.name)}</b><small>${esc(item.date)}${item.state.combat.liyue ? ' · 璃月加强' : ''} · ${score.duration ? score.duration + ' 秒 · DPS ' + fmt(score.dps) : '单招 ' + fmt(score.total)}</small>
           ${item.migrated ? '<small>旧方案已重算，请核对队友招式</small>' : ''}</div>
         ${btn('load:' + i, '载入', '', 'outline-btn')}${mini('export:' + i, 'download', '导出方案')}
         ${mini('delete:' + i, 'trash', '删除方案')}</div>`; }).join('') :

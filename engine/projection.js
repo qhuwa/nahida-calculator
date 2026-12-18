@@ -13,7 +13,10 @@
     const { sources } = trace;
     const steps = [];
     let trial = {};
-    sources[0].push({ stats: Object.fromEntries(attributes.map(k => [k, () => trial[k] || 0])) });
+    const overflow = lead.name === '胡桃' && lead.qixuan && lead.options['char.saved']?.value &&
+      N.accordFor(team).minor && lead.config.overrides.cd == null && lead.config.overrides.cr == null;
+    const inputs = overflow ? [...attributes, 'cr'] : attributes;
+    sources[0].push({ stats: Object.fromEntries(inputs.map(k => [k, () => trial[k] || 0])) });
 
     // Fold constant terms once per phase. Keep grouped bonuses (highest wins),
     // independent multipliers and combat stat overrides in the same order as
@@ -149,15 +152,16 @@
     const element = hit.element;
     const canCrit = lead.config.overrides.cr == null;
     const canDmg = lead.config.overrides.cd == null;
-    // Crit and elemental goblets only affect the last damage calculation.
+    // Hu Tao C6 needs crit rate before the final conversion phase.
     function score(input, trialResult) {
       trial = input;
       for (const step of steps) step();
       const cr = output.cr, cd = output.cd, bonus = output[element];
-      if (canCrit) output.cr += input.cr || 0;
+      if (canCrit && !overflow) output.cr += input.cr || 0;
       if (canDmg) output.cd += input.cd || 0;
       output[element] += input[element] || 0;
       const result = N.damage(hit, output, state.enemy, lead.level, trialResult);
+      if (trialResult) trialResult.overflow = overflow;
       output.cr = cr;
       output.cd = cd;
       output[element] = bonus;

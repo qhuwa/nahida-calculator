@@ -70,7 +70,9 @@
       group: 'P', kind: 'other', element: char.element, rates: { atk: [600] }, hits: 1
     };
     if (id === 'custom') return { ...customHit, element: char.element };
-    return char.hits.find(x => x.id === id) || char.hits.find(x => x.group === 'E') || char.hits[0];
+    // Keep preview-only rows intact even when their damage is switched off.
+    return char.hits.find(x => x.id === id) || D.liyue?.[char.id]?.extra.find(x => x.id === id)
+      || char.hits.find(x => x.group === 'E') || char.hits[0];
   }
   function newRow(char, id) {
     const skill = skillFor(char, id);
@@ -123,7 +125,8 @@
     const nahida = builds[initialParty[0]];
     nahida.single = { ...newRow(D.characters[initialParty[0]], '10732-2-0-0'), reaction: 'spread' };
     return { party: [...initialParty], builds, enemy: { level: 100, res: 10, resists: {} },
-      combat: { duration: N.defaultDuration, fullBuffs: false, resonance: true, cryo: null, geo: null, dendro1: null, dendro2: null, superconduct: null },
+      combat: { duration: N.defaultDuration, fullBuffs: false, resonance: true, cryo: null, geo: null,
+        dendro1: null, dendro2: null, superconduct: null, liyue: false, minorAccord: true, majorAccord: true },
       tweaks: {} };
   }
   function identity(id) {

@@ -180,7 +180,7 @@
     if (category === 'saved') {
       for (const [i, item] of U.saved.entries()) {
         const { main, support, total, duration, dps, mainDps } = N.calculate(item.state);
-        rows.push({ item, index: i, title: esc(item.name), subtitle: item.state.party.filter(Boolean).map(id => D.characters[id].display).join(' · '),
+        rows.push({ item, index: i, title: esc(item.name) + (item.state.combat.liyue ? ' · 璃月加强' : ''), subtitle: item.state.party.filter(Boolean).map(id => D.characters[id].display).join(' · '),
           score: { main, support, total, duration, dps, mainDps }, action: btn('load:' + i, '载入', '', 'outline-btn') });
       }
       return rows;
@@ -226,7 +226,7 @@
   }
   function compareDps(variants) {
     const axes = variants.filter(v => v.score.duration);
-    if (U.result.duration) axes.unshift({ title: '当前配置', index: -1, score: U.result });
+    if (U.result.duration) axes.unshift({ title: U.state.combat.liyue ? '当前配置 · 璃月加强' : '当前配置', index: -1, score: U.result });
     const base = axes.find(v => U.dpsBase && v.item === U.dpsBase) || axes[0];
     if (!base) return '<p class="help">切到「自定义轴」，填好整轮用时并保存方案，即可对比秒伤。</p>';
     const rows = axes.sort((a, b) => b.score.dps - a.score.dps).map(v => {
@@ -392,6 +392,7 @@
       </section>
       <section class="panel prose">${title('detail', '数据与来源')}
         <p>安娜丝塔夏、达妮卡及专武银昼、春潮使用 Nanoka ${D.live} 正式服数据。其余数据以 ${D.base} 正式版为基础，另有 ${characters.filter(c => c.preview).length} 个角色和 ${weapons.filter(w => w.preview).length} 把武器使用 ${D.preview} 数据，标为预览。</p>
+        <p>「队伍配置」中的「璃月加强」独立使用 ${D.preview} 测试服数据，默认关闭。启玄角色包括${Object.keys(D.liyue).map(id => D.characters[id].display).join('、')}。合仪按当前配队及手动条件判定，不自动推算技能时间或消耗层数。</p>
         <p>共 ${characters.length} 个角色与形态、${fmt(characters.reduce((n, c) => n + c.hits.length, 0))} 个可选伤害条目、${weapons.length} 把有面板的武器和 ${Object.keys(D.artifacts).length} 套两件或四件套。旅行者与奇偶的各元素形态分别列出。未收录特殊射击玩法、外观与单件套装。</p>
         <p>计算保留未取整的属性与倍率，页面四舍五入。角色 1 至 90 级按等级表，95、100 级反应值按 1,561.47 和 1,674.81 计算。</p>
         <div class="source-links">${links.map(([label, url]) => `<a href="${url}" rel="noopener" target="_blank">${label} ${ic('external', 14)}</a>`).join('')}</div>

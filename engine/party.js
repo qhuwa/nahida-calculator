@@ -32,7 +32,9 @@
   function member(state, id, slot, row) {
     const c = D.characters[id], config = state.builds[id];
     const settings = settingsFor(state, id, row);
-    const upgradeLabel = c.hexerei ? '已完成魔女的课业' :
+    const preview = state.combat.liyue && D.liyue?.[id];
+    const upgradeLabel = preview ? '已解锁' + preview.passives.at(-1)[0] + ' · ' + preview.side :
+      c.hexerei ? '已完成魔女的课业' :
       c.name === '旅行者' || c.constellations.some(a => a[2]) ? '已解锁' + c.passives.at(-1)[0] : '';
     const unlocked = !!upgradeLabel && settings['char.unlocked'] !== false;
     const level = N.characterLevel(config.level);
@@ -58,6 +60,10 @@
     }
     return {
       ...c, unlocked, upgradeLabel, a1, a4, hexerei: c.hexerei && unlocked,
+      ...(preview && { passives: preview.passives, constellations: preview.constellations,
+        hits: c.hits.concat(preview.extra), previewSkills: preview.skills }),
+      qixuan: preview && unlocked ? preview.side : '',
+      accordEnabled: state.combat.minorAccord !== false,
       config, settings, slot, level, asc, cons, weapon, gear, refine, sets, boosts, talents, talentMax,
       refinement: weapon.refinements[refine - 1], onField: false, panel: {},
       sources: [], applied: [], effects: {}, options: {}, notes: {}
@@ -158,7 +164,17 @@
 
   const hasHexerei = team => team.filter(m => m.hexerei).length >= 2;
 
+  function accordFor(team, major = true) {
+    const yang = team.filter(m => m.accordEnabled && m.qixuan?.includes('显阳'));
+    const yin = team.filter(m => m.accordEnabled && m.qixuan?.includes('洞阴'));
+    // A dual character has both traits. The second cast requires another actor.
+    const minor = yang.length > 0 && yin.length > 0;
+    return { minor, major: major && yang.some(a => yin.some(b => b !== a)) };
+  }
+
   function parameters(owner, group, index) {
+    if (owner.qixuan && group === 'Q' && D.liyue[owner.id].burst)
+      return D.liyue[owner.id].burst[owner.talents.Q - 1][index - 1] || 0;
     return D.characters[owner.id].talents[group].params[owner.talents[group] - 1][index - 1] || 0;
   }
 
@@ -235,7 +251,8 @@
       average: (max, secondsToFull, start = 0) => combat.fullBuffs
         ? max : N.averageBuff(max, secondsToFull, start, combat.duration),
       moonsign: Math.min(2, team.filter(m => m.moonsign).length),
-      hexerei: hasHexerei(team)
+      hexerei: hasHexerei(team), liyue: !!state.combat.liyue,
+      accord: accordFor(team, state.combat.majorAccord !== false)
     };
     for (const phase of ['base', 'convert', 'final']) {
       ctx.phase = phase;
@@ -258,5 +275,5 @@
     return ctx;
   }
 
-  Object.assign(N, { gearStats, getMainStats: mainStats, member, parameters, panelFor, moonBonus, hasHexerei, effectTargets });
+  Object.assign(N, { gearStats, getMainStats: mainStats, member, parameters, panelFor, moonBonus, hasHexerei, accordFor, effectTargets });
 })();

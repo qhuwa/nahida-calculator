@@ -136,8 +136,7 @@
     let best = -1, bestMains, bestRolls;
     const results = rows.map(() => ({}));
     let crBest = 0, cdBest = 0;
-    // The two crit stats do not feed any conversion back to the lead. For
-    // fixed non-crit stats enumerate the exact legal integer splits. Clipping
+    // For fixed non-crit stats enumerate the exact legal integer splits. Clipping
     // happens per hit, so different crit buffs in the axis are respected.
     function bestCrit(input, a, b, remaining, room, allowed) {
       const maxC = Math.min(a * 6, a + room), maxD = Math.min(b * 6, b + room);
@@ -155,8 +154,10 @@
         if (allowed && !allowed(c, d)) continue;
         let total = fixed;
         for (const r of results) {
-          total += r.raw * Math.max(0, Math.min(100, r.cr + c * unit.cr)) *
-            Math.max(0, r.cd + d * unit.cd) * 0.0001;
+          const cr = r.cr + c * unit.cr;
+          // The projection already includes conversion from the circlet.
+          const extra = r.overflow ? 1.5 * (N.clamp(cr, 100, 200) - N.clamp(r.cr, 100, 200)) : 0;
+          total += r.raw * Math.max(0, Math.min(100, cr)) * Math.max(0, r.cd + d * unit.cd + extra) * 0.0001;
         }
         if (total > top) { top = total; crBest = c; cdBest = d; }
       }

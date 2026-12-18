@@ -55,6 +55,21 @@
     </article>`;
   }
 
+  function liyueOptions() {
+    const { team, liyue, accord } = current();
+    const { minorAccord, majorAccord } = U.state.combat;
+    const active = team.filter(m => m.qixuan).map(m => m.display + ' · ' + m.qixuan);
+    const status = accord.major ? '小合仪＋大合仪' : accord.minor ? '小合仪' : '未触发合仪';
+    const controls = toggle('state:combat:liyue', '璃月加强（测试服 ' + D.preview + '）', liyue);
+    if (!liyue) return `<div class="axis-duration spaced">${controls}</div>`;
+    return `<div class="axis-duration spaced">${controls}<b>${status}</b>
+      <span>${active.join('　') || '当前队伍没有已解锁启玄的角色'}</span>
+      ${toggle('state:combat:minorAccord', '启用小合仪', minorAccord)}
+      ${minorAccord ? toggle('state:combat:majorAccord', '启用大合仪', majorAccord) : ''}
+      <span>小合仪需要显阳和洞阴，暂按钟离、萍末可独自满足计算。大合仪默认两名不同角色分别以显阳、洞阴在 8 秒内先后施放战技或爆发，持续 30 秒。可在角色配置中单独关闭启玄。</span>
+      <span>新增独立伤害请在「伤害条目」中选择，按实际触发次数加入技能轴。</span></div>`;
+  }
+
   function party() {
     const plan = U.result.plan, b = lead();
     const mains = (plan || b).mains.map((k, i) => U.mainLabel(k) + '沙杯冠'[i]).join(' · ');
@@ -68,10 +83,13 @@
       <button type="button" class="artifact-brief" data-action="edit:0:artifacts">
         ${ic('spark', 15)}<b>主 C 圣遗物</b><span>${b.artifacts ? mains : ''}</span><em>${active}</em>${ic('right', 14)}
       </button>
+      ${liyueOptions()}
       <div class="party-note">${ic('info', 14)}<span>每人按自己的面板和招式结算。点「技能」编辑队友的伤害或设为仅提供增益。</span></div>`;
   }
 
   function requirement(h) {
+    if (h.accord) return '璃月加强 · 小合仪' + (h.id === 'qx-bloom' ? ' + 双冰' : '')
+      + (h.requires === 'C6' ? ' + 6 命' : h.requires === 'A4' ? ' + 突破 4 阶' : '');
     if (h.provider) return h.talent;
     if (h.requires === 'U') return h.hexerei ? '魔导·秘仪' : '特殊强化';
     const text = h.requires[0] === 'C' ? h.requires.slice(1) + ' 命' : '突破 ' + h.requires.slice(1) + ' 阶';
@@ -79,18 +97,22 @@
   }
   function skillOptions(c, id, m) {
     const team = current().team;
-    const passive = c.hits.filter(h => h.group === 'P');
+    const list = m.hits.slice();
+    if (!current().liyue && id.startsWith('qx-')) list.push(N.skillFor(c, id));
+    const passive = list.filter(h => h.group === 'P');
     if (id === 'nicole-c1' || team.some(m => m.id === '10000131')) passive.push(N.skillFor(c, 'nicole-c1'));
     const extras = passive.length ? '<optgroup label="固有天赋与命座 · 独立伤害">' + passive.map(h => {
       const locked = N.locked(m, h, team);
       return option(h.id, id, requirement(h) + ' · ' + h.label + (locked ? '（未解锁）' : ''), locked);
     }).join('') + '</optgroup>' : '';
     return Object.entries(N.groups).map(([group, name]) => {
-      const hits = c.hits.filter(h => h.group === group);
+      const hits = list.filter(h => h.group === group);
       return `<optgroup label="${group} · ${name} · ${esc(c.talents[group].name)}">${hits.length
         ? hits.map(h => {
           const locked = N.locked(m, h, team);
-          return option(h.id, id, group + ' · ' + h.label + (locked ? '（需' + requirement(h) + '）' : ''), locked);
+          const label = h.id === '10373-0-0-0' && m.qixuan && team.filter(t => t.element === 'Cryo').length === 1
+            ? D.liyue[m.id].large.label : h.label;
+          return option(h.id, id, group + ' · ' + label + (locked ? '（需' + requirement(h) + '）' : ''), locked);
         }).join('')
         : option('', id, '该天赋无独立伤害', true)}</optgroup>`;
     }).join('') + extras + option('custom', id, '自定义伤害');

@@ -57,6 +57,8 @@
   }
 
   function locked(lead, skill, team = [lead]) {
+    if (skill.accord && (!lead.qixuan || !N.accordFor(team).minor)) return true;
+    if (skill.id === 'qx-bloom' && team.filter(m => m.element === 'Cryo').length < 2) return true;
     if (skill.provider) return !team.some(m => m.id === skill.provider && m.cons >= Number(skill.requires.slice(1)));
     if (skill.upgrade && !lead.unlocked) return true;
     if (skill.hexerei && !N.hasHexerei(team)) return true;
@@ -68,7 +70,10 @@
     return (skill.requires[0] === 'C' ? lead.cons : lead.asc) < needed;
   }
   function resolveHit(lead, row, team = [lead], history = lead.conditions || {}) {
-    const skill = N.skillFor(D.characters[lead.id], row.skill);
+    let skill = N.skillFor(D.characters[lead.id], row.skill);
+    if (lead.qixuan && skill.id === '10373-0-0-0' && team.filter(m => m.element === 'Cryo').length === 1) {
+      skill = { ...D.liyue[lead.id].large, id: skill.id };
+    }
     const level = lead.talents[skill.group] || 1;
     const factor = skill.factor;
     const multiplier = factor ? factor.values[lead.talents[factor.group] - 1] / 100 : 1;

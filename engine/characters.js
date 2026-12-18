@@ -39,6 +39,9 @@
     }
     run({
       ...hit, ...ctx, conditions, count, types, ramp, p: owner.panel, c: owner.cons,
+      qx: !!owner.qixuan, minor: !!(owner.qixuan && ctx.accord?.minor),
+      major: !!(owner.qixuan && ctx.accord?.major),
+      adepts: team.filter(m => m.qixuan),
       absorbedElement: swirlable[aura] ? aura : 'none',
       conduct: hit.reaction === 'stellarConduct' || !!(ctx.canStellar && hit.stellarField),
       a1: owner.a1 ?? (owner.asc >= 1), a4: owner.a4 ?? (owner.asc >= 4), field: lead.onField,
@@ -98,9 +101,21 @@
         add('血赤叶红', { dmg: p.em * 0.2 }, final)
     },
 
-    钟离({ add, opt, a4, self, group, basic }) {
-      if (opt('shield', '玉璋护盾覆盖敌人', true)) add('玉璋护盾', { shred: 20 }, leadBase)
-      if (a4 && self) add('炊金馔玉', { hpRate: basic ? 1.39 : group === 'Q' ? 33 : 1.9 })
+    钟离({ add, opt, a4, self, group, basic, qx, minor, c, id, p, field }) {
+      if (opt('shield', '玉璋护盾覆盖敌人', true)) {
+        add('玉璋护盾', { shred: 20 }, leadBase)
+        if (minor && c >= 2 && field) add('石者，八荒韫玉而明', { dmg: 50 }, leadBase)
+      }
+      if (a4 && self && id !== 'qx-pillar' && id !== 'qx-spear')
+        add('炊金馔玉', { hpRate: basic ? 1.39 : group === 'Q' ? 33 : 1.9 })
+      if (minor && opt('resonated', '天极共鸣命中后 6 秒内', true))
+        add('天极共鸣', { shred: cap(p.hp * 0.00025, 10) }, leadFinal)
+      if (minor && self && id === 'qx-pillar' && c >= 1 && opt('pillars', '至少两根岩脊影响', true))
+        add('岩者，六合引之为骨', { power: 30 })
+      if (qx && c >= 4) {
+        if (self && group === 'Q') add('天星', { burst: 200 })
+        if (opt('meteor', '施放天星后 15 秒内', true)) add('天星 · 生命提升', { hpPct: 50 })
+      }
     },
 
     纳西妲({ add, opt, Q, team, a1, a4, c, p, count, label, self, field, reaction, lead }) {
@@ -160,16 +175,20 @@
       }
     },
 
-    夜兰({ add, opt, c, field, types, a1, a4, self, group, label, ramp }) {
+    夜兰({ add, opt, c, field, types, a1, a4, self, group, label, ramp, qx, minor, major, id }) {
       if (a1) add('猜先有方', { hpPct: [0, 6, 12, 18, 30][types] })
-      const burst = field && (a4 || c >= 6) && opt('burst', '玄掷玲珑存在', !(self && group === 'Q' && /技能伤害/.test(label)))
+      const burst = (field || minor) && (a4 || c >= 6) && opt('burst', '玄掷玲珑存在', !(self && group === 'Q' && /技能伤害/.test(label)))
       if (a4 && burst) {
         const t = ramp('elapsed', '玄掷玲珑等效持续秒数', 14, 14)
-        add('妙转随心', { dmg: Math.min(50, 1 + 3.5 * t) }, leadBase)
+        const extra = minor && c >= 2 ? opt('arrows', '破局矢及玲珑破局矢命中次数', 10, 10) * 4 : 0
+        add('妙转随心', { dmg: (Math.min(50, 1 + 3.5 * t) + extra) * (field ? 1 : 0.6) }, leadBase)
       }
+      if (qx && c >= 1 && opt('marked', '萦络纵命索命中后 15 秒内', true)) add('与谋者，以局入局', { em: 80 }, all)
       if (c >= 4 && opt('skill', '络命丝已爆发', true))
-        add('诓惑者，接树移花', { hpPct: opt('marks', '络命丝已爆发标记数', 4, 4) * 10 }, all)
-      if (self && c >= 6 && burst && /破局矢/.test(label) && opt('mastermind', '运筹帷幄 · 特殊破局矢', true))
+        add('诓惑者，接树移花', { hpPct: opt('marks', '络命丝已爆发标记数', 4, 4) * (qx ? 15 : 10) }, all)
+      if (self && minor && (/破局矢/.test(label) || id === 'passive-C2-0'))
+        add('启玄·掷玉', { dmg: major ? 60 : 0, cd: c >= 6 ? 100 : 0 })
+      if (self && c >= 6 && field && burst && id !== 'qx-arrow' && /破局矢/.test(label) && opt('mastermind', '运筹帷幄 · 特殊破局矢', true))
         add('取胜者，大小通吃', { power: 56 })
     },
 
@@ -196,22 +215,34 @@
         add('永夜的祝福', { defRate: 300 })
     },
 
-    申鹤({ add, opt, pick, a1, a4, E, Q, c, direct, element, p, self, group, field, basic, label }) {
+    申鹤({ add, opt, pick, a1, a4, E, Q, c, direct, element, p, self, group, field, basic, label, qx, minor, major, lead, kind }) {
+      if (major) add('启玄·符言', { atkPct: 30 })
       const hold = basic || (self && group === 'E' && /长按/.test(label))
       const cast = pick('cast', '仰灵威召将役咒', hold ? 'hold' : 'tap', { off: '未施放', tap: '点按', hold: '长按', both: '两者均在持续' })
       if (cast !== 'off') {
-        if (direct && element === 'Cryo' && opt('quill', '冰翎有剩余次数', true))
+        const free = qx && c >= 6 && ['normal', 'charged'].includes(kind)
+        const eligible = element === 'Cryo' || (minor && lead.qixuan && element === 'Hydro')
+        if (direct && eligible && (free || opt('quill', '冰翎有剩余次数', true))) {
           add('冰翎', { flat: p.atk * E(3) }, leadFinal)
-        if (a4 && cast !== 'hold') add('缚灵通真法印 · 点按', { skill: 15, burst: 15 }, all)
-        if (a4 && cast !== 'tap') add('缚灵通真法印 · 长按', { normal: 15, charged: 15, plunge: 15 }, all)
+          if (minor && c >= 6) add('忘玄 · 冰翎', { cd: 70 }, leadBase)
+        }
+        if (a4 && qx) {
+          const bonus = minor && c >= 2 ? 60 : 15
+          add('缚灵通真法印', { normal: bonus, charged: bonus, plunge: bonus, skill: bonus, burst: bonus }, all)
+        } else if (a4) {
+          if (cast !== 'hold') add('缚灵通真法印 · 点按', { skill: 15, burst: 15 }, all)
+          if (cast !== 'tap') add('缚灵通真法印 · 长按', { normal: 15, charged: 15, plunge: 15 }, all)
+        }
       }
       if (opt('burst', '神女遣灵真诀领域', true)) {
         add('神女遣灵真诀', { CryoShred: Q(2) * 100, PhysicalShred: Q(2) * 100 }, leadBase)
         if (field && a1) add('大洞弥罗尊法', { Cryo: 15 }, leadBase)
         if (field && c >= 2 && element === 'Cryo') add('定蒙', { cd: 15 }, leadBase)
       }
-      if (self && c >= 4 && group === 'E')
-        add('洞观', { dmg: 5 * opt('stacks', '霜霄诀层数', 50, 50) })
+      if (self && c >= 4 && group === 'E') {
+        const layers = opt('stacks', '霜霄诀层数', 50, 50)
+        add('洞观', { dmg: 5 * layers, cr: qx && layers >= 10 ? 100 : 0 })
+      }
     },
 
     云堇({ add, opt, a4, c, types, kind, p, Q, conditions, reaction, self, count }) {
@@ -226,18 +257,40 @@
       if (c >= 2) add('诸般切末', { normal: 15 }, all)
     },
 
-    胡桃({ add, opt, c, p, E, a1, a4, self, field, group, label, element, note }) {
+    胡桃({ add, opt, c, p, E, a1, a4, self, field, group, label, element, note, qx, minor, major, kind, adepts }) {
       const active = self && field && opt('skill', '彼岸蝶舞', true)
       if (active) add('彼岸蝶舞', { atk: Math.min(p.hp * E(2), p.baseAtk * 4) }, convert)
       if (active && group === 'A' && element !== 'Pyro') note('彼岸蝶舞期间的普通攻击、重击和下落攻击应选择火元素。')
-      if (!active && a1 && opt('ended', '彼岸蝶舞结束后 8 秒内', !self))
+      if (active && a1 && qx) {
+        for (const target of adepts) add('蝶隐之时', { cr: 12 }, { target })
+      } else if (!active && a1 && opt('ended', '彼岸蝶舞结束后 8 秒内', !self))
         add('蝶隐之时', { cr: 12 }, others)
-      const low = self && group === 'Q' ? /低血量/.test(label) : a4 && self && opt('low', '胡桃生命值不超过 50%', true)
-      if (a4 && low)
-        add('血之灶火', { Pyro: 33 })
+      const low = self && group === 'Q' ? /低血量/.test(label) : (a4 || (minor && c >= 6)) && self && opt('low', '胡桃生命值不超过 50%', true)
+      if (a4 && self) {
+        if (qx && (low || opt('retained', '脱离低血量后 8 秒内', false))) add('血之灶火', { Pyro: 44 })
+        else if (low || (qx && opt('medium', '胡桃生命值不超过 75%', false))) add('血之灶火', { Pyro: 33 })
+      }
+      if (major) add('启玄·散花', { cd: 40 })
+      if (minor && active && ['normal', 'charged'].includes(kind)) {
+        const charged = kind === 'charged'
+        add('启玄·散花', { power: charged ? 10 : 75 })
+        if (c >= 1) {
+          add('赤团开时斜飞去', { dmg: 33 })
+          if (charged) {
+            const n = opt('butterflies', '本次消耗蝶影（前三次重击）', 4, 4)
+            add('蝶影', { flat: p.atk * (0.3 * n + (n === 4 ? 3.8 : 0)) }, final)
+          }
+        }
+        if (c >= 2 && opt('blossom', '目标处于血梅香影响下', true))
+          add('血梅香 · 普攻与重击', { flat: p.hp * (charged ? 0.0333 : 0.03) }, final)
+      }
+      if (qx && self && c >= 4 && group === 'Q') add('伴君眠花房 · 安神秘法', { flat: p.atk * 4.5 }, final)
       if (c >= 2 && self && /血梅香/.test(label)) add('最不安神晴又复雨', { hpRate: 10 })
       if (c >= 4 && opt('kill', '血梅香目标被击败', false)) add('伴君眠花房', { cr: 12 }, others)
-      if (c >= 6 && opt('saved', '已触发幽蝶能留一缕芳', false)) add('幽蝶能留一缕芳', { cr: 100 })
+      if (c >= 6 && opt('saved', '已触发幽蝶能留一缕芳', !!(minor && low))) {
+        add('幽蝶能留一缕芳', { cr: 100 })
+        if (minor) add('幽蝶能留一缕芳 · 溢出暴击', { cd: cap((p.cr - 100) * 1.5, 150) }, final)
+      }
     },
 
     那维莱特({ add, opt, c, a1, a4, self, label, types }) {
@@ -359,11 +412,29 @@
       }
     },
 
-    闲云({ add, opt, c, a1, a4, p, field, self, kind, label }) {
-      if (c >= 2 && opt('skill', '已施放步天梯', true)) add('鹤唳远人间', { atkPct: 20 })
+    闲云({ add, opt, pick, c, a1, a4, p, field, self, kind, label, qx, minor, major, lead, team, adepts, owner, id }) {
+      if (c >= 2 && opt('skill', '已施放步天梯', true)) {
+        add('鹤唳远人间', { atkPct: 20 })
+        if (minor) for (const target of adepts) {
+          if (target !== owner) add('鹤唳远人间 · 其他启玄角色', { atkPct: 50 }, { target })
+        }
+      }
+      if (major && opt('bamboo', '竹星命中后 4.5 秒内', true)) {
+        const active = field ? lead : team.find(m => m !== lead)
+        const el = pick('activeElement', '竹星命中时前台角色元素', active.element,
+          Object.fromEntries(team.map(m => [m.element, globalThis.Nahida.elements[m.element]])))
+        add('启玄·栖云', { [el + 'Shred']: 40 }, leadBase)
+      }
+      if (minor && c >= 6 && opt('wave', '闲云冲击波命中后 16 秒内', true))
+        add('知是留云僊', { defShred: 30 }, leadBase)
       if (kind !== 'plunge') return
-      if (a1) add('风翎', { cr: [0, 4, 6, 8, 10][opt('stacks', '风翎层数', 4, 4)] }, leadBase)
-      if (field && a4 && !/下坠期间|下落期间/.test(label) && opt('star', '本目标获得仙力助推', true))
+      if (a1) {
+        const extra = qx && c >= 1
+        const layers = opt('stacks', extra ? '风翎层数（不含一命）' : '风翎层数', 4, 4)
+        const n = extra && layers && opt('feather', '冲击波触发一命额外风翎', true) ? Math.min(4, layers + 1) : layers
+        add('风翎', { cr: [0, 4, 6, 8, 10][n], cd: qx ? [0, 28, 32, 36, 40][n] : 0 }, leadBase)
+      }
+      if (field && a4 && id !== 'qx-feather' && !/下坠期间|下落期间/.test(label) && opt('star', '本目标获得仙力助推', true))
         add('细想应是洞中仙', { flat: Math.min(p.atk, 4500) * (c >= 2 ? 4 : 2) }, leadFinal)
       if (self && c >= 6 && /闲云冲击波/.test(label)) {
         const steps = Number(label.match(/([123])次步天梯/)?.[1]) || opt('steps', '步天梯次数', 3, 3)
@@ -521,16 +592,19 @@
       }
     },
 
-    魈({ add, opt, c, Q, a1, a4, self, group, field, ramp }) {
+    魈({ add, opt, c, Q, a1, a4, self, group, field, ramp, qx, minor, label }) {
+      if (minor && self && /坠地冲击/.test(label)) add('启玄·青金', { power: 20 })
+      if (qx && c >= 2 && self && field) add('空劫·虚空华开敷变', { cd: 25 * opt('wounds', '受伤层数', 3, 3) })
       if (c >= 2 && (!self || !field)) add('空劫·虚空华开敷变', { er: 25 })
       if (c >= 4 && opt('low', '魈生命值低于 50%', false)) add('神通·诸苦灭尽', { defPct: 100 })
       if (self && field && opt('burst', '靖妖傩舞', true)) {
         const bonus = Q(1) * 100
         add('靖妖傩舞', { normal: bonus, charged: bonus, plunge: bonus })
-        if (a1) add('降魔·平妖大圣', { dmg: ramp('stacks', '平妖大圣层数，含初始层', 5, 12, 1) * 5 })
+        if (a1) add('降魔·平妖大圣', { dmg: (qx ? opt('stacks', '平妖大圣层数，含命中叠层', 5, 5)
+          : ramp('stacks', '平妖大圣层数，含初始层', 5, 12, 1)) * 5 })
       }
       if (self && a4 && group === 'E')
-        add('坏劫·国土碾尘', { skill: opt('dashes', '此前风轮两立次数', 3, 3) * 15 })
+        add('坏劫·国土碾尘', { skill: opt('dashes', '此前风轮两立次数', 3, 3) * 15, power: qx ? 50 : 0 })
     },
 
     神里绫人({ add, opt, c, E, Q, self, a1, field, label }) {
@@ -914,19 +988,36 @@
         add('起死回骸 · 洞玄', { specialFlat: p.atk * 6 }, leadFinal)
     },
 
-    重云({ add, opt, a4, c, basic, lead, field, conditions, label, self }) {
+    重云({ add, opt, a4, c, basic, lead, field, conditions, label, self, minor, major }) {
+      if (major && opt('domain', '重华叠霜领域持续中', true)) add('启玄·越衡', { skill: 100 })
+      if (minor && c >= 6 && opt('blades', '施放战技或爆发后 12 秒内', true)) add('四灵捧圣', { cd: 60 })
       if (field && basic && ['Sword', 'Claymore', 'Polearm'].includes(lead.type))
         opt('infusion', '重华叠霜领域附魔', !!conditions.skill)
       if (a4 && opt('sword', '追冰剑诀命中', self && /追冰剑诀/.test(label))) add('追冰剑诀', { CryoShred: 10 }, leadBase)
       if (c >= 6 && opt('low', '敌人生命值比例低于重云', true)) add('四灵捧圣', { burst: 15 })
     },
 
-    甘雨({ add, opt, a1, a4, c, self, field, label, ramp }) {
+    甘雨({ add, opt, a1, a4, c, self, field, label, ramp, qx, minor, major, adepts, count, Q, id }) {
       if (a1 && self && /霜华/.test(label) && opt('arrow', '近 5 秒已发射霜华矢', true)) add('唯此一心', { cr: 20 })
-      const burst = ((a4 && field) || c >= 4) && opt('burst', '降众天华领域生效', true)
-      if (a4 && field && burst) add('天地交泰', { Cryo: 20 }, leadBase)
+      const burst = (qx || (a4 && field) || c >= 4) && opt('burst', '降众天华领域生效', true)
+      if (a4 && burst) {
+        if (qx || field) add('天地交泰', { Cryo: 20 }, qx ? all : leadBase)
+        if (qx) for (const target of adepts) add('天地交泰 · 启玄', { elemental: 20 }, { target })
+      }
+      if (major) add('启玄·晓角', { cd: 40 })
+      if (minor && c >= 2 && opt('strategy', '策明 · 战技后 10 秒内', true)) add('策明', { atkPct: 50 })
+      if (self && qx) {
+        if (id === '10373-0-0-0' && count('Cryo') >= 2)
+          add('降众天华 · 冰棱', { dmg: Q(6) * 100 * ramp('icicles', '冰棱提升层数', 5, 15) })
+        if (/霜华绽发/.test(label)) {
+          if (minor && count('Cryo') === 1 && opt('lotus', '消耗一朵冰莲', true)) add('启玄·晓角', { power: 200 })
+          if (c >= 1 && burst) add('饮露 · 霜华绽发', { dmg: 60 })
+        }
+        if (minor && c >= 6 && /霜华/.test(label) && opt('first', '战技后首次霜华矢', true)) add('履虫', { cd: 60 })
+      }
       if (c >= 1 && opt('hit', '霜华矢或霜华绽发已命中', true)) add('饮露', { CryoShred: 15 }, leadBase)
-      if (c >= 4 && burst) add('西狩', { dmg: 5 * ramp('stacks', '西狩叠层，含初始层', 5, 12, 1) }, leadBase)
+      if (c >= 4 && burst) add('西狩', { dmg: qx ? ramp('hunt', '西狩增伤', 50, 9, 5)
+        : 5 * ramp('stacks', '西狩叠层，含初始层', 5, 12, 1) }, leadBase)
     },
 
     阿贝多({ add, opt, a1, a4, c, p, self, field, unlocked, hexerei, direct, group, kind, label, lead, reaction }) {
@@ -959,11 +1050,25 @@
       }
     },
 
-    刻晴({ add, opt, a1, a4, c, self, basic }) {
+    刻晴({ add, opt, a1, a4, c, self, basic, qx, minor, major, kind, adepts, team }) {
       if (self && a1 && basic) opt('infusion', '再次施放星斗归位后 5 秒内', true)
-      if (a4 && opt('burst', '施放天街巡游后 8 秒内', true)) add('玉衡之贵', { cr: 15, er: 15 })
+      if (a4 && opt('burst', '施放天街巡游后 8 秒内', true)) add('玉衡之贵', { cr: 15, er: 15, em: qx ? 80 : 0 })
+      if (major && self) {
+        if (['normal', 'charged'].includes(kind)) add('启玄·玉晨', { power: 15 })
+        if (['skill', 'burst'].includes(kind)) add('启玄·玉晨', { power: 25 })
+      }
+      if (minor && c >= 1 && opt('trace', '施加雷痕后 10 秒内', true)) {
+        add('雷厉', { Electro: 15 })
+        if (c >= 4 && team.length > 1 && opt('backstage', '后台角色命中雷痕目标', true)) {
+          add('调律', { normal: 20, charged: 20 })
+          for (const target of adepts) add('调律 · 启玄', { skill: 20, burst: 20 }, { target })
+        }
+      }
       if (c >= 4 && opt('reacted', '已触发雷元素相关反应', true)) add('调律', { atkPct: 25 })
-      if (c >= 6) add('廉贞', { Electro: opt('stacks', '廉贞层数', 4, 4) * 6 })
+      if (c >= 6) {
+        const bonus = opt('stacks', '廉贞层数', 4, 4) * 6
+        add('廉贞', { Electro: bonus, cd: qx ? bonus : 0 })
+      }
     },
 
     辛焱({ add, opt, a4, c, self, element, p, kind }) {
@@ -973,14 +1078,17 @@
       if (c >= 6 && self && kind === 'charged') add('地狱里摇摆', { atk: p.def / 2 }, convert)
     },
 
-    烟绯({ add, opt, a1, c, self, Q, kind, label }) {
+    烟绯({ add, opt, a1, c, self, Q, kind, label, major, minor, qx, group }) {
       if (!self) return
-      if (a1) {
-        const seals = label.match(/(\d)枚丹火印/)
-        const n = seals ? Number(seals[1]) : opt('seals', '消耗丹火印数', c >= 6 ? 4 : 3, c >= 6 ? 4 : 3)
-        add('关联条款', { Pyro: 5 * n })
-      }
+      const seals = label.match(/(\d)枚丹火印/)
+      const max = c >= 6 ? 4 : 3
+      const n = seals ? Number(seals[1]) : a1 || qx ? opt('seals', '消耗丹火印数', max, max) : 0
+      if (a1) add('关联条款', { Pyro: 5 * n })
+      if (major) add('启玄·启雾', { Pyro: 30 })
       if (kind !== 'charged') return
+      if (minor) add('启玄·启雾', { power: 140 })
+      if (group === 'A' && minor && n === max && opt('stamp', '盖印论定', true)) add('盖印论定', { Pyro: 20 })
+      if (group === 'A' && qx && c >= 6) add('是额外条款', { cr: n * 5 })
       if (opt('burst', '灼灼', true)) add('凭此结契', { charged: Q(2) * 100 })
       if (c >= 2 && opt('low', '目标生命值低于 50%', false)) add('最终解释权', { cr: 20 })
     },
@@ -1640,25 +1748,26 @@
       if (c >= 6) add('永不落幕的盛歌', { elevation: swirl ? 25 : 0, Hydro: 60, Cryo: 60 }, all)
     },
 
-    萍末({ add, opt, c, a4, self, team, p, E, basic, field, kind, note }) {
+    萍末({ add, opt, c, a4, self, team, p, E, basic, field, kind, note, liyue, minor, major, adepts, lead }) {
       const scenes = c >= 1 ? opt('manifest', '元虚显化的景色数', 3, 3) : 0
       if (scenes) add('浪迹浮尘步天歌', { atkPct: 10 * scenes })
-      if (a4 && opt('all', '存服真景生效', scenes === 3)) {
+      if (a4 && opt('all', '存服真景生效', scenes === 3 || !!liyue)) {
         if (c >= 1) add('存服真景 · 一命', { atkPct: 20 })
         add('御景照九隅', { elemental: cap(p.atk * 0.016, 40) }, { ...all, ...final })
       }
-      if (opt('major', '启玄 · 大合仪', false)) {
-        for (const target of team.filter(m => ['萍末', '青枰'].includes(m.name)))
+      if (liyue ? major : opt('major', '启玄 · 大合仪', false)) {
+        for (const target of liyue ? adepts : team.filter(m => ['萍末', '青枰'].includes(m.name)))
           add('直符避凶', { atkPct: 30 }, { target })
       }
-      if (opt('dust', '主 C 持有涤尘并满足生效条件', false)) {
+      const eligible = self || (minor && (c >= 2 || lead.qixuan))
+      if ((!liyue || eligible) && opt('dust', '主 C 持有涤尘并满足生效条件', !!liyue)) {
         const index = basic && field ? 3 : !field && ['skill', 'burst'].includes(kind) ? 4 : 0
         if (index) {
           const atk = Math.min(c >= 1 ? 3000 : E(7), p.atk)
           add('涤尘', { flat: atk * E(index) * (c >= 2 ? 1.5 : 1) }, leadFinal)
         }
         if (c >= 6) add('郁仪结璘照古今', { cd: 100 }, leadBase)
-        note('涤尘所属角色和是否消耗由手动条件指定。')
+        note('涤尘按本次攻击有剩余层数计算，可在独立条件中关闭。')
       }
       if (c >= 4 && opt('shred', '元虚显化后 6 秒内', true)) add('风起青萍水上沤', { defShred: 30 }, leadBase)
       if (c >= 6 && self && basic && opt('burst', '施放琴心三叠后 8 秒内', true) && kind === 'normal')
@@ -1682,17 +1791,20 @@
       if (c >= 6) add('不移的赤忱', { elevation: 20 })
     },
 
-    青枰({ add, opt, pick, c, a1, a4, team, self, E, label, note }) {
+    青枰({ add, opt, pick, c, a1, a4, team, self, E, label, note, liyue, minor, major, adepts, owner }) {
       if (a1) {
-        const mode = pick('mode', '启玄', 'off', { off: '未触发', minor: '小合仪', major: '大合仪' })
+        const mode = liyue ? (major ? 'major' : minor ? 'minor' : 'off')
+          : pick('mode', '启玄', 'off', { off: '未触发', minor: '小合仪', major: '大合仪' })
         const max = mode === 'off' ? 4 : 6
         const dmg = opt('dmg', '知几 · 增伤层数', max, max)
         const cr = opt('crit', '知几 · 暴击层数', max, max)
         const er = opt('energy', '知几 · 充能层数', max, max)
-        add('知几', { dmg: dmg * 4, cr: cr * 4, er: er * 4 })
+        const unit = liyue && c >= 6 ? 6 : 4
+        add('知几', { dmg: dmg * unit, cr: cr * unit, er: er * unit })
         if (mode === 'major') {
-          for (const target of team.filter(m => m.name === '萍末'))
-            add('咸临', { dmg: dmg * 3, cr: cr * 3, er: er * 3 }, { target })
+          const shared = unit * 0.75
+          for (const target of liyue ? adepts.filter(m => m !== owner) : team.filter(m => m.name === '萍末'))
+            add('咸临', { dmg: dmg * shared, cr: cr * shared, er: er * shared }, { target })
         }
       }
       if (a4 && self && /提子/.test(label) && opt('next', '凤翼势后的首次白子提子', false))
