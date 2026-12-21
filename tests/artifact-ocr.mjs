@@ -8,7 +8,8 @@ try {
   const issues = [];
   page.on('pageerror', err => issues.push(err.message));
   await page.setViewport({ width: 390, height: 844 });
-  await page.goto(process.argv[2] || pathToFileURL(resolve('index.html')).href, { waitUntil: 'load', timeout: 60000 });
+  // Wait for the browser's favicon request before monitoring OCR traffic.
+  await page.goto(process.argv[2] || pathToFileURL(resolve('index.html')).href, { waitUntil: 'networkidle0', timeout: 60000 });
   page.on('request', req => { if (/^https?:/.test(req.url())) issues.push(req.url()); });
   const click = name => page.click('[data-action="' + name + '"]');
   const read = () => page.evaluate(() => {
