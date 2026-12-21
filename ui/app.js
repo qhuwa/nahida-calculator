@@ -125,6 +125,7 @@
   }
 
   function open(name) {
+    if (name !== 'scan') U.scan = null;
     U.dialog = name;
     U.search = '';
     U.filter = '';
@@ -137,6 +138,7 @@
     dialog.querySelector('.dialog-body').scrollTop = 0;
   }
   function close() {
+    U.scan = null;
     U.dialog = '';
     U.fromEditor = false;
     dialog.close();
@@ -225,6 +227,55 @@
     else if ($('warning').querySelector('[data-action="dismiss"]')) $('warning').hidden = true;
     toast('已载入 ' + item.name);
   }
+  function startScan() {
+    const m = getMember(U.slot);
+    const plan = !m.slot && U.result.plan;
+    U.scan = { rows: [], busy: false, clear: false, message: '', mains: [...(plan || m.config).mains],
+      weights: { cr: true, cd: true, atk: true, hp: false, def: false, em: true, er: false } };
+    U.fromEditor = true;
+    open('scan');
+  }
+  async function scanFiles(files) {
+    const images = Array.from(files).filter(f => f.type.startsWith('image/'));
+    if (!images.length) return toast('请选择图片文件');
+    if (U.dialog !== 'scan') startScan();
+    const scan = U.scan;
+    if (scan.busy) return;
+    scan.busy = true;
+    render();
+    let failed = 0;
+    for (const file of images) {
+      try {
+        const rows = await U.recognize(file);
+        if (!rows.length) failed++;
+        scan.rows.push(...rows);
+      } catch { failed++; }
+      if (scan !== U.scan) return;
+    }
+    scan.busy = false;
+    scan.message = failed ? failed + ' 张图片未能识别，请尝试清晰原图或裁掉面板以外的内容。' : '';
+    render();
+  }
+  function canScan() {
+    return U.dialog === 'scan' || (U.dialog === 'edit' && U.tab === 'artifacts' && getMember(U.slot).config.artifacts);
+  }
+  dialog.addEventListener('paste', event => {
+    if (!canScan() || !event.clipboardData?.files.length) return;
+    event.preventDefault();
+    scanFiles(event.clipboardData.files);
+  });
+  dialog.addEventListener('dragover', event => {
+    if (canScan()) event.preventDefault();
+  });
+  dialog.addEventListener('drop', event => {
+    if (!canScan()) return;
+    event.preventDefault();
+    scanFiles(event.dataTransfer.files);
+  });
+  $('artifact-images').addEventListener('change', event => {
+    if (canScan() && event.target.files.length) scanFiles(event.target.files);
+    event.target.value = '';
+  });
   function onAction(name) {
     const [action, arg, tab] = name.split(':'), i = Number(arg);
     const s = U.state, b = acting(), rows = b.axis;
@@ -343,6 +394,26 @@
           U.state = next; U.baseline = null; U.actorSlot = U.row = 0; lastRows.clear(); update();
         });
       case 'clearArtifactTotals': getMember(U.slot).config.artifactTotals = {}; break;
+      case 'scan': return startScan();
+      case 'scanFiles': return $('artifact-images').click();
+      case 'applyScan': {
+        const m = getMember(U.slot), values = U.scanValues(U.scan.rows);
+        const plan = !m.slot && U.result.plan;
+        if (plan) {
+          m.config.mains = [...plan.mains];
+          m.config.sub = { ...plan.sub };
+          delete m.config.artifactTotals;
+        }
+        m.config.artifactTotals = { ...(U.scan.clear ? {} : N.artifactTotals(m)), ...values };
+        if (!m.slot) m.config.optimize.mode = 'manual';
+        U.fromEditor = false;
+        U.result = N.calculate(U.state);
+        open('edit');
+        render();
+        persist();
+        toast('已录入 ' + Object.keys(values).length + ' 项圣遗物加成');
+        return;
+      }
       case 'artifactMode': lead().optimize.mode = arg; break;
       case 'resetPlan': lead().optimize = { mode: 'auto', budget: 35, locks: ['', '', ''] }; break;
       case 'copyPlan':
@@ -412,6 +483,7 @@
     if (member && parts[0] === 'artifactTotals') obj.artifactTotals ??= N.artifactTotals(member);
     if (type === 'row') obj = N.editableRows(acting())[+parts.shift()];
     if (type === 'ui') obj = U;
+    if (type === 'scan') obj = U.scan;
     if (type === 'state') obj = U.state;
     const prop = parts.pop();
     let target = obj;
@@ -458,6 +530,7 @@
     if (!typing && type === 'row' && prop === 'hits' && obj.procs != null && N.reactions[obj.reaction].type !== 'transform') {
       obj.procs = Math.min(obj.procs, obj.hits ?? current().hit.defaultHits);
     }
+    if (type === 'scan') return render(typing ? el : null);
     if (type === 'ui') return render();
     update(typing ? el : null);
   }

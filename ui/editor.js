@@ -218,6 +218,7 @@
       <div class="fields two">${setButtons}</div>
       ${m.slot ? '' : `<div class="sub-title separated"><h3>主副词条</h3>
         ${seg({ auto: '自动分配', manual: '手动填写' }, b.optimize.mode, 'artifactMode', '圣遗物词条模式')}</div>`}
+      <div class="scan-entry">${btn('scan', '截图识别', 'upload', 'outline-btn')}<span>选择图片、粘贴或拖入圣遗物详情截图</span></div>
       ${!m.slot && U.result.plan ? distribution(m, U.result.plan) : manualArtifacts(m)}
       ${recommendation(m)}
       ${setEffects ? '<h3 class="subhead">套装说明与条件</h3>' + setEffects : ''}` :
@@ -359,6 +360,7 @@
   }
   function renderDialog() {
     switch (U.dialog) {
+      case 'scan': return scanDialog();
       case 'choose': case 'weapon': case 'set': return picker();
       case 'edit': return editor();
       case 'swap': return swap();
@@ -368,6 +370,38 @@
         btn('cancel', '取消', '', 'outline-btn') + btn('confirm', '确认', 'check', 'primary-btn'));
       default: return '';
     }
+  }
+  function scanDialog() {
+    const { rows, busy, message, mains, weights, clear } = U.scan;
+    const m = getMember(U.slot), names = U.artifactLabels;
+    const values = U.scanValues(rows), missing = N.artifactStats.filter(k => !Object.hasOwn(values, k));
+    const preview = rows.map(({ key, value, crop, unsure }, i) => {
+      const prefix = 'scan:rows:' + i + ':';
+      const duplicate = key && rows.some((r, j) => j > i && r.key === key && r.value != null);
+      return `<div class="scan-row"><img src="${crop}" alt="原图第 ${i + 1} 行">
+        ${select(prefix + 'key', '第 ' + (i + 1) + ' 行属性', key, { '': '忽略此行', ...names })}
+        ${input(prefix + 'value', '第 ' + (i + 1) + ' 行数值', value, { suffix: unit(key) })}
+        <small>${duplicate ? '后图覆盖' : !key || value == null ? '未采用' : unsure ? '请核对' : '已识别'}</small></div>`;
+    }).join('');
+    const controls = N.mains.map((keys, i) => choice('scan:mains:' + i, mainNames[i], mains[i],
+      keys.map(k => option(k, mains[i], mainValue(k))).join(''))).join('');
+    const stats = Object.keys(weights).map(k => toggle('scan:weights:' + k, N.statNames[k], weights[k])).join('');
+    const rolls = U.estimateRolls(values, mains, weights, m.panel);
+    const body = `<div class="scan-drop">${btn('scanFiles', rows.length ? '追加截图' : '选择截图', 'upload', 'outline-btn', busy ? 'disabled' : '')}
+      <p>也可拖入图片或按 Ctrl + V 粘贴</p>
+      <small>请截取中文圣遗物详情，保留左侧名称和右侧 + 数值。可多图补齐元素加成。图片只在本机处理。</small></div>
+      <p class="help" role="status">${busy ? '正在识别…' : esc(message)}</p>
+      ${rows.length ? `<div class="sub-title"><h3>核对识别结果</h3>${btn('scan', '重新识别', 'reset')}</div>
+        <p class="help">可修改属性和数值，或选择忽略。重复属性采用最后一条有效记录。</p>
+        ${preview}
+        <p class="help">未录入 · ${missing.map(k => N.statNames[k]).join('、') || '无'}</p>
+        ${toggle('scan:clear', '未录入的属性清零（默认保留当前值）', clear)}
+        <h3 class="subhead">有效副词条估算 · ${rolls == null ? '待核对' : '约 ' + rolls.toFixed(1) + ' 条'}</h3>
+        <p class="help">请核对沙杯冠和有效属性。按五星 +20 扣除主词条，固定生命、攻击和防御按白值折算。仅估算已识别项，设置不影响录入。</p>
+        <div class="fields three">${controls}</div><div class="scan-weights">${stats}</div>
+        ${rolls == null ? '<p class="help">所选主词条与录入数值不符，请核对。</p>' : ''}` : ''}`;
+    return shell('截图识别 · ' + m.display, body, btn('back', '取消', '', 'outline-btn') +
+      btn('applyScan', '应用到手动面板', 'check', 'primary-btn', busy || !Object.keys(values).length ? 'disabled' : ''), true);
   }
   Object.assign(U, { pickerList, renderDialog });
 })();

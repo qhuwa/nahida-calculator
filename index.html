@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#101c19">
   <title>纳西妲计算器 · 原神配队伤害</title>
   <link rel="icon" href="assets/leaf.svg">
-  <link rel="stylesheet" href="ui/style.css">
+  <link rel="stylesheet" href="ui/style.css?v=ocr1">
   <script defer src="data/catalog.js?v=7.3-3"></script>
   <script defer src="data/liyue.js?v=7.3.50-1"></script>
   <script defer src="data/presets.js"></script>
@@ -30,9 +30,10 @@
   <script defer src="data/anastasya.js?v=7.3-4"></script>
   <script defer src="ui/common.js?v=7.3.50-3"></script>
   <script defer src="ui/calculator.js?v=7.3.50-3"></script>
-  <script defer src="ui/editor.js?v=7.3.50-6"></script>
+  <script defer src="ui/artifact-ocr.js?v=1"></script>
+  <script defer src="ui/editor.js?v=7.3.50-7"></script>
   <script defer src="ui/reports.js?v=7.3.50-3"></script>
-  <script defer src="ui/app.js?v=7.3.50-6"></script>
+  <script defer src="ui/app.js?v=7.3.50-7"></script>
 </head>
 <body id="calc">
   <a class="skip" href="#main">跳到计算器</a>
@@ -77,5 +78,6 @@
   <a id="floating-score" href="#calc" hidden aria-label="返回顶部查看全队期望伤害"></a>
   <div id="toast" role="status" aria-live="polite" hidden></div>
   <input id="import-file" type="file" accept="application/json,.json" hidden>
+  <input id="artifact-images" type="file" accept="image/*" multiple hidden>
 </body>
 </html>

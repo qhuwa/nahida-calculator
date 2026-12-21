@@ -23,7 +23,7 @@ def bundle():
         return ""
 
     def stylesheet(match):
-        path = ROOT / match.group(1)
+        path = ROOT / match.group(1).partition("?")[0]
         css = path.read_text(encoding="utf-8")
         css = re.sub(r'url\("([^"]+)"\)', lambda url: 'url("' + data_url(path.parent / url.group(1)) + '")', css)
         return "<style>\n" + css + "\n</style>"

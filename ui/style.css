@@ -487,6 +487,14 @@ dialog[data-view="confirm"], dialog[data-view="swap"], dialog[data-view="save"] 
 .dialog-bar .icon-btn svg { width: 21px; height: 21px }
 .dialog-body { overflow: auto; padding: 20px 23px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; overscroll-behavior: contain }
 dialog[data-view="edit"] .dialog-body { scroll-padding-top: 50px }
+.scan-entry, .scan-weights { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 14px 0; font-size: 13px; color: var(--muted) }
+.scan-drop { text-align: center; padding: 16px; border: 1px dashed var(--accent); border-radius: 12px; background: var(--green-bg) }
+.scan-drop p { margin: 8px 0 4px }
+.scan-drop small { color: var(--muted) }
+.scan-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line) }
+.scan-row img { grid-column: 1 / -1; width: 100%; max-height: 48px; object-fit: contain; background: #122220; border-radius: 6px }
+.scan-row small { color: var(--gold); font-size: 12px }
+.scan-row select, .scan-row input { min-width: 0; padding-left: 6px }
 .dialog-foot { justify-content: flex-end; flex-wrap: wrap; border-top: 1px solid var(--line) }
 .dialog-foot > div { margin-right: auto; font-size: 13px; color: var(--muted) }
 .dialog-foot strong, .saved-party strong { margin-left: 5px; font-size: 19px; font-family: "Segoe UI",Arial,sans-serif; color: var(--gold) }
