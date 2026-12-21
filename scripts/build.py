@@ -171,8 +171,12 @@ class Snapshot:
 
     def artifact(self, key, raw):
         effects = list(raw["set"].values())
-        return {"name": effects[0]["name"]["zh"], "icon": self.items.include(raw["icon"]),
-                "effects": [clean(item["desc"]["zh"]) for item in effects]}
+        record = {"name": effects[0]["name"]["zh"], "icon": self.items.include(raw["icon"]),
+                  "effects": [clean(item["desc"]["zh"]) for item in effects]}
+        if key == "15050":
+            preview = json.loads((self.cache / f"gi/{PREVIEW}/artifact.json").read_bytes())
+            record["liyueEffects"] = [clean(item["desc"]["zh"]) for item in preview[key]["set"].values()]
+        return record
 
     def entries(self, kind):
         result = {}

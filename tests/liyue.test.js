@@ -22,6 +22,35 @@ const bonus = (r, name, key) => r.lead.applied.filter(x => x.label === name)
   .reduce((v, x) => v + (x.stats[key] || 0), 0);
 const near = (x, y) => assert.ok(Math.abs(x - y) < 1e-6, x + ' ≠ ' + y);
 
+test('遥天奉翠华引区分正式与加强，后台触发只增益启玄角色，同套不叠加', () => {
+  const s = party('魈', '闲云', '杜林', '珐露珊');
+  const set = D.artifacts['15050'];
+  assert.match(set.liyueEffects[1], /启玄角色.*30%/);
+  assert.doesNotMatch(set.effects[1], /启玄角色/);
+  build(s, 2).sets = [set.id, set.id];
+  build(s, 2).single.offField = true;
+  const gain = r => bonus(r, '四件套 · 启玄', 'elemental');
+  s.combat.liyue = false;
+  const live = row(s, null, 2);
+  const stats = live.lead.applied.filter(x => x.source.includes(set.name)).map(x => x.stats);
+  assert.deepEqual(stats, [{ er: 20 }, { skill: 25, burst: 25 }]);
+  assert.equal(gain(row(s)), 0);
+  s.combat.liyue = true;
+  s.combat.minorAccord = false;
+  assert.equal(gain(row(s)), 30);
+  assert.equal(gain(row(s, null, 1)), 30);
+  assert.equal(gain(row(s, null, 2)), 0);
+  assert.equal(gain(row(s, null, 3)), 0);
+  build(s, 2).options['set15050.active'] = false;
+  assert.equal(gain(row(s)), 0);
+  build(s, 2).options['set15050.active'] = true;
+  build(s, 1).sets = [set.id, set.id];
+  assert.equal(gain(row(s)), 30);
+  build(s).options['char.unlocked'] = false;
+  assert.equal(gain(row(s)), 0);
+  assert.equal(gain(row(N.restore(N.snapshot(s)), null, 1)), 30);
+});
+
 test('旧方案默认关闭，启玄随配队判定，独立条件可关闭单个角色', () => {
   const s = party('魈', '闲云');
   delete s.combat.liyue;

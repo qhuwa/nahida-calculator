@@ -18,7 +18,7 @@
     15036: { atkPct: 18 }, 15039: { plunge: 25 }, 15040: { Cryo: 15 },
     15041: { em: 80 }, 15042: { er: 20 }, 15043: { em: 80 },
     15044: { atkPct: 18 }, 15045: { er: 20 }, 15046: { atkPct: 18 },
-    15047: { atkPct: 18 }, 15048: { atkPct: 18 }
+    15047: { atkPct: 18 }, 15048: { atkPct: 18 }, 15049: { atkPct: 18 }, 15050: { er: 20 }
   };
   const aura = { Pyro: '火', Hydro: '水', Cryo: '冰', Electro: '雷' };
   const elements = { ...aura, Anemo: '风', Geo: '岩', Dendro: '草' };
@@ -268,6 +268,21 @@
         if (active('触发星烁或造成星烁伤害后 12 秒内', stellar && (isLead || reacted && ['Cryo', 'Electro', 'Anemo'].includes(owner.element)))) {
           self({ atkPct: 12 });
           if (stellar) party({ reaction: 50 });
+        }
+        break;
+      case 15049:
+        // Both sparks give the same bonus. Only the remaining duration changes.
+        if (active('仍持有星火（在场每 3 秒消耗一枚）') && isLead &&
+            !lunar && hit.element === 'Cryo') {
+          self({ cr: stellar ? 40 : 20 });
+        }
+        break;
+      case 15050:
+        self({ skill: 25, burst: 25 });
+        if (ctx.liyue && active('战技或爆发命中后 10 秒内（后台可触发）', skillHit || burstHit)) {
+          for (const target of team) {
+            if (target.qixuan) add('四件套 · 启玄', { elemental: 30 }, { target, unique: 'set-' + id });
+          }
         }
         break;
     }

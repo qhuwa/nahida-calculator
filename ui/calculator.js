@@ -72,7 +72,8 @@
 
   function party() {
     const plan = U.result.plan, b = lead();
-    const mains = (plan || b).mains.map((k, i) => U.mainLabel(k) + '沙杯冠'[i]).join(' · ');
+    const mains = !plan && b.artifactTotals ? '圣遗物加成合计' :
+      (plan || b).mains.map((k, i) => U.mainLabel(k) + '沙杯冠'[i]).join(' · ');
     const gearMode = plan ? `自动 · ${plan.used}${plan.used !== plan.budget ? '/' + plan.budget : ''} 词条` : '手动';
     const active = b.artifacts ? gearMode : '未计入';
     return title('users', '队伍配置', `<div class="actions">
@@ -127,14 +128,14 @@
         option(i, U.row, [i + 1, b.axis[i].skill !== 'custom' && b.axis[i].name, short(r.hit)].filter(Boolean).join(' · '))).join(''))}
       ${mini('row:' + (start + size), 'down', '下一页招式', start + size >= rows.length ? 'disabled' : '')}
     </div>`;
-    return `<p class="help">全队共用 ${duration} 秒轴长。每人按自己的出招顺序计算，单招模式在整轴计 1 次。</p>
+    return `<p class="help">当前角色耗时 ${fmt(N.castSeconds(b), 3)} 秒，全队轴长 ${duration} 秒。单次耗时乘以释放次数，多段技能只填一次，后台追加伤害填 0。可在「队伍增益」开启自动轴长。</p>
       ${nav}<div class="axis-rows">
       ${rows.slice(start, start + size).map((row, index) => {
         const i = start + index, note = b.axis[i].skill !== 'custom' && b.axis[i].name;
         return `<div class="axis-row ${i === U.row ? 'selected' : ''}">
         <button type="button" data-action="row:${i}" class="row-name" aria-pressed="${i === U.row}">
           <span>${String(i + 1).padStart(2, '0')}</span>${elIcon(row.hit.element)}
-          <span>${note ? '<small>' + esc(note) + '</small>' : ''}<b>${row.hit.requires ? requirement(row.hit) : row.hit.group} · ${esc(short(row.hit))}</b><small>${row.hit.locked ? '未解锁' : N.reactions[row.hit.reaction].name} · ${row.hit.hits} 段${b.axis[i].independent ? ' · 独立条件' : ''}</small></span>
+          <span>${note ? '<small>' + esc(note) + '</small>' : ''}<b>${row.hit.requires ? requirement(row.hit) : row.hit.group} · ${esc(short(row.hit))}</b><small>${row.hit.locked ? '未解锁' : N.reactions[row.hit.reaction].name} · ${row.hit.hits} 段 · ${fmt(b.axis[i].castTime || 0, 3)} 秒/次${b.axis[i].independent ? ' · 独立条件' : ''}</small></span>
         </button>
         <label class="count">${input(`row:${i}:count`, '第' + (i + 1) + '项次数', b.axis[i].count, { max: 999, step: 1 })} 次</label>
         <strong>${fmt(row.total)}</strong>
@@ -225,6 +226,7 @@
         <b>${factors(hit.rates)}</b>${hit.hits > 1 ? `<em>× ${hit.hits} 段</em>` : ''}
       </div>
       <div class="skill-controls">
+        <label class="inline-input">单次耗时${input(prefix + 'castTime', '单次耗时（秒）', row.castTime ?? 0, { max: 3600, suffix: '秒', cls: 'duration-input' })}</label>
         <label class="inline-input">命中段数${input(prefix + 'hits', '命中段数', hit.hits, { step: 1, min: 1, max: 999, cls: 'small-input' })}</label>
         ${procs ? `<label class="inline-input">反应次数${input(prefix + 'procs', '每次释放的反应次数', hit.procs, { step: 1, max: hit.maxProcs, cls: 'small-input' })}</label>` : ''}
         ${hit.reaction === 'swirl' ? choice(prefix + 'swirl', '扩散元素', hit.reactionElement, { Pyro: '火', Hydro: '水', Cryo: '冰', Electro: '雷' }) : ''}
@@ -273,9 +275,12 @@
         `<div class="actions">${btn('edit:' + m.slot + ':manual', m.slot ? '手动追加辅助增益' : '手动追加自身增益', 'plus')}
         ${btn('clearOpts:' + m.slot, '恢复触发条件', 'reset', 'text-btn subtle')}</div>`, m === r.lead, 'member-fold');
     }).join('');
+    const auto = U.state.combat.autoDuration, seconds = N.teamSeconds(U.state);
     return title('spark', '队伍增益', `<a class="text-btn" href="#breakdown">查看来源 ${ic('down', 14)}</a>`) +
-      `<div class="axis-duration"><label class="inline-input">全队轴长${input('state:combat:duration', '全队轴长', r.combat.duration, { min: 0.1, max: 3600, suffix: '秒', cls: 'duration-input', disabled: r.combat.fullBuffs && !U.result.duration })}</label>
+      `<div class="axis-duration"><label class="inline-input">全队轴长${input('state:combat:duration', '全队轴长', r.combat.duration, { min: 0.1, max: 3600, suffix: '秒', cls: 'duration-input', disabled: (auto && seconds > 0) || (r.combat.fullBuffs && !U.result.duration) })}</label>
+        ${toggle('state:combat:autoDuration', '自动轴长', auto)}
         ${toggle('state:combat:fullBuffs', '增益直接满层', r.combat.fullBuffs)}
+        <span>全队施放耗时合计 ${fmt(seconds, 3)} 秒，含仅提供增益的队友。单招按 1 次计。自动轴长在合计为 0 时沿用手填值。</span>
         <span>${r.combat.fullBuffs ? '全队自动增益直接取满值，仍检查触发条件并保留手动设置。' : '可提前准备的增益默认满层，随时间增长的效果按轴长加权。'}</span></div>
       <p class="help">${scope} 手动调整后可逐项恢复自动。</p>${rows}`;
   }

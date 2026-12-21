@@ -21,6 +21,7 @@
   for (const [key, name] of Object.entries(kinds)) statNames[key] = name + '增伤';
   const absolute = ['baseHp', 'baseAtk', 'baseDef', 'hp', 'atk', 'def', 'em', 'flat', 'specialFlat', 'transformFlat'];
   const subStats = ['cr', 'cd', 'em', 'er', 'atkPct', 'hpPct', 'defPct', 'atk', 'hp', 'def'];
+  const artifactStats = ['hp', 'atk', 'def', 'em', 'cr', 'cd', 'heal', 'er', ...Object.keys(elements)];
   const mainStats = {
     hp: 4780, atk: 311, atkPct: 46.6, hpPct: 46.6, defPct: 58.3, em: 187,
     cr: 31.1, cd: 62.2, heal: 35.9, er: 51.8, ...Object.fromEntries(Object.keys(elements).map(x => [x, x === 'Physical' ? 58.3 : 46.6]))
@@ -76,7 +77,7 @@
   }
   function newRow(char, id) {
     const skill = skillFor(char, id);
-    return { skill: skill.id, count: 1, reaction: skill.reaction || 'none', rates: {}, mods: {} };
+    return { skill: skill.id, count: 1, castTime: 0, reaction: skill.reaction || 'none', rates: {}, mods: {} };
   }
   function presetFor(id, role) {
     const c = D.characters[id];
@@ -125,7 +126,7 @@
     const nahida = builds[initialParty[0]];
     nahida.single = { ...newRow(D.characters[initialParty[0]], '10732-2-0-0'), reaction: 'spread' };
     return { party: [...initialParty], builds, enemy: { level: 100, res: 10, resists: {} },
-      combat: { duration: N.defaultDuration, fullBuffs: false, resonance: true, cryo: null, geo: null,
+      combat: { duration: N.defaultDuration, autoDuration: false, fullBuffs: false, resonance: true, cryo: null, geo: null,
         dendro1: null, dendro2: null, superconduct: null, liyue: false, minorAccord: true, majorAccord: true },
       tweaks: {} };
   }
@@ -137,7 +138,9 @@
   function selectGear(id, build, role) {
     if (build.gearRole === role) return;
     const gear = build.otherGear || newGear(id, role);
-    build.otherGear = Object.fromEntries(Object.keys(gear).map(k => [k, build[k]]));
+    build.otherGear = Object.fromEntries(Object.keys(gear).filter(k => k !== 'artifactTotals').map(k => [k, build[k]]));
+    if (build.artifactTotals) build.otherGear.artifactTotals = build.artifactTotals;
+    delete build.artifactTotals;
     Object.assign(build, gear, { gearRole: role });
   }
   function setMember(state, slot, id) {
@@ -168,8 +171,39 @@
     build.weaponLevel = wasMax ? max : Math.min(build.weaponLevel, max);
     if (build.weaponLevel === max) build.weaponBefore = false;
   }
+  // A role preset can recommend a stat stick or a team's buff weapon.
+  // The signature stays the same in both slots.
+  const signatureWeapons = {
+    神里绫华: 11509, 迪卢克: 12502, 温迪: 15515, 魈: 13505, 可莉: 14413, 钟离: 13504,
+    达达利亚: 15507, 甘雨: 15502, 阿贝多: 11415, 胡桃: 13501, 枫原万叶: 11503,
+    宵宫: 15509, 优菈: 12503, 雷电将军: 13509, 珊瑚宫心海: 14506, 荒泷一斗: 12510,
+    八重神子: 14509, 夜兰: 15508, 埃洛伊: 15415, 申鹤: 13507, 神里绫人: 11510,
+    提纳里: 15511, 妮露: 11511, 赛诺: 13511, 纳西妲: 14511, 流浪者: 14512,
+    艾尔海森: 11512, 迪希雅: 12511, 白术: 14505, 林尼: 15512, 莱欧斯利: 14513,
+    那维莱特: 14514, 芙宁娜: 11513, 娜维娅: 12512, 闲云: 14515, 千织: 11514,
+    希格雯: 15513, 阿蕾奇诺: 13512, 克洛琳德: 11515, 艾梅莉埃: 13513, 基尼奇: 12513,
+    玛拉妮: 14516, 希诺宁: 11516, 恰斯卡: 15514, 玛薇卡: 12514, 茜特菈莉: 14517,
+    梦见月瑞希: 14518, 瓦雷莎: 14519, 爱可菲: 13514, 丝柯克: 11517, 伊涅芙: 13515,
+    菈乌玛: 14520, 菲林斯: 13516, 奈芙尔: 14521, 杜林: 11518, 哥伦比娅: 14522,
+    兹白: 11519, 法尔伽: 12515, 洛恩: 13517, 莉奈娅: 15516, 尼可: 14523,
+    桑多涅: 12516, 米提亚: 14525, 沃雅妮莎: 14524, 萍末: 13518, 薇斯纳: 11522,
+    达妮卡: 12517, 安娜丝塔夏: 15517, 奥黛塔: 11520, 旅行者: 11521, 菲谢尔: 15412
+  };
+  function signatureFor(id) {
+    return D.weapons[signatureWeapons[D.characters[id].name]];
+  }
+  function maxBuild(id, build) {
+    const c = D.characters[id], weapon = signatureFor(id) || D.weapons[build.weaponId];
+    build.level = 100;
+    build.before = false;
+    build.cons = c.constellations.length;
+    setWeapon(build, weapon.id);
+    build.weaponLevel = maxWeaponLevel(weapon);
+    build.weaponBefore = false;
+    build.refinements[weapon.id] = weapon.refinements.length || 1;
+  }
   function selectSkill(row, char, id) {
-    const prev = { count: row.count, offField: !!row.offField };
+    const prev = { count: row.count, castTime: row.castTime ?? 0, offField: !!row.offField };
     if (row.odetteTransfers != null) prev.odetteTransfers = row.odetteTransfers;
     if (row.localOptions) Object.assign(prev, { independent: !!row.independent, localOptions: row.localOptions });
     for (const key of Object.keys(row)) delete row[key];
@@ -210,6 +244,7 @@
     const x = object(raw);
     const row = newRow(char, x.skill);
     row.count = int(x.count, 0, 999, 1);
+    row.castTime = clamp(num(x.castTime), 0, 3600);
     row.reaction = known(reactions, x.reaction, row.reaction);
     row.rates = numericMap(x.rates, ['atk', 'hp', 'def', 'em', 'flat']);
     row.mods = numericMap(x.mods, Object.keys(statNames));
@@ -244,10 +279,12 @@
     b.sets = [0, 1].map(i => known(D.artifacts, x.sets?.[i], ''));
     b.mains = mains.map((keys, i) => keys.includes(x.mains?.[i]) ? x.mains[i] : b.mains[i]);
     b.sub = numericMap(x.sub, subStats);
+    if (x.artifactTotals) b.artifactTotals = numericMap(x.artifactTotals, artifactStats);
     // Teams saved before automatic distribution used the recorded totals.
     b.optimize = {
       mode: x.optimize?.mode === 'auto' ? 'auto' : 'manual',
       budget: int(x.optimize?.budget, 0, 45, 35),
+      ...(x.optimize?.queenEnergy === false && { queenEnergy: false }),
       locks: mains.map((keys, i) => keys.includes(x.optimize?.locks?.[i]) ? x.optimize.locks[i] : '')
     };
     return b;
@@ -303,9 +340,9 @@
   }
 
   Object.assign(N, {
-    types, groups, statNames, absolute, subStats, mainStats, mains, customStats, finalStats, breakpoints,
+    types, groups, statNames, absolute, subStats, artifactStats, mainStats, mains, customStats, finalStats, breakpoints,
     int, copy, ascension, characterLevel, maxWeaponLevel, constellationFor, refinementFor,
-    skillFor, newRow, newBuild, defaultState, identity, presetFor,
+    skillFor, newRow, newBuild, defaultState, identity, presetFor, signatureFor, maxBuild,
     setMember, setWeapon, selectSkill, editableRows, selectMode, setIndependent, optionStore, restore, snapshot
   });
 })();

@@ -15,6 +15,7 @@ PREVIEW = "7.3.50"
 RELEASED = {
     "character": ("10000147", "10000149"),  # 达妮卡、安娜丝塔夏
     "weapon": ("12517", "15517"),  # 春潮、银昼
+    "artifact": ("15049", "15050"),  # 肇史之遗、遥天奉翠华引
 }
 ELEMENTS = {"Pyro": "火", "Hydro": "水", "Cryo": "冰", "Electro": "雷",
             "Dendro": "草", "Geo": "岩", "Anemo": "风"}
@@ -67,7 +68,7 @@ def catalog(root, kind):
 
 def download(root, icons):
     for version in [BASE, LIVE, PREVIEW]:
-        for kind in ["character", "weapon"] + (["artifact"] if version == BASE else []):
+        for kind in ["character", "weapon", "artifact"]:
             fetch(root, f"gi/{version}/{kind}.json")
     paths = {f"assets/gi/{name}.webp": name for name in ELEMENTS} if icons else {}
     for kind in ["character", "weapon", "artifact"]:

@@ -1851,31 +1851,44 @@
       if (reaction === 'stellarConduct') add('星赴险域', { reaction: 20 * n }, leadBase)
     },
 
-    安娜丝塔夏({ add, opt, pick, a1, a4, c, self, team, lead, p, label, kind, stellar, Q, note }) {
+    安娜丝塔夏({ add, opt, pick, a1, a4, c, self, team, lead, owner, p, label, kind, stellar, Q, note }) {
       const glory = self && (kind === 'normal' || /永夜将明|裁灭/.test(label))
-      const mode = pick('mode', '极星圣裁持有的加护', glory ? 'glory' : 'love',
+      const mode = pick('mode', '极星圣裁持有的加护', glory || (!self && !owner.slot) ? 'glory' : 'love',
         { none: '未施放', love: '慈爱', glory: '荣耀' })
+      const loveBurst = mode === 'love' && opt('burst', '致新世界持续中', true)
       if (a1 && mode !== 'none') {
-        const sealed = opt('sealed', '其他角色被封存人数', 0, team.length - 1)
-        const factor = team.length / (team.length - sealed) * (c >= 4 ? 1.3 : 1)
-        const stats = { cd: 12 * factor }
-        if (c >= 1) {
-          // 荣耀封存全队时，每份荣勋保留原持有者的元素类型。
-          if (self && mode === 'glory' && sealed === team.length - 1) {
-            const ice = team.filter(m => m.element === 'Cryo').length
-            stats.atkPct = 15 * ice * factor / team.length
-            stats.em = 60 * (team.length - ice) * factor / team.length
-          } else if (lead.element === 'Cryo') stats.atkPct = 15 * factor
-          else stats.em = 60 * factor
+        // Keep each donor's element. Only distributed shares are split.
+        const n = team.length - 1
+        const queenShares = n && loveBurst && opt('selfSealed', '女皇封存自身或解封后 8 秒内', !self || !lead.onField)
+        const allyShares = n && !self && mode === 'glory' && opt('shared', '本角色被封存或解封后 8 秒内', !owner.slot)
+        const donor = self ? queenShares : allyShares
+        let ice = +(lead.element === 'Cryo'), other = 1 - ice
+        if (donor && !c) ice = other = 0
+        if (queenShares && !self) ice += (c ? 3 : 1) / n
+        if (self && mode === 'glory' && n) {
+          const afterBurst = kind === 'normal' && owner.config.mode === 'axis'
+            ? owner.conditions.burst : glory
+          const sealed = opt('sealed', '分出荣勋的队友数（含解封后 8 秒）', afterBurst ? n : 0, n)
+          const cryo = team.filter(m => m !== owner && m.element === 'Cryo').length
+          const lo = Math.max(0, sealed - n + cryo), hi = Math.min(sealed, cryo)
+          const cold = c && lo < hi ? opt('sealedCryo', '其中冰元素队友数', hi, hi, lo) : hi
+          ice += cold / (team.length - sealed)
+          other += (sealed - cold) / (team.length - sealed)
         }
-        add('荣勋 · 含封存分配', stats, leadBase)
+        if (ice + other) {
+          const scale = c >= 4 ? 1.3 : 1
+          const stats = { cd: 12 * (ice + other) * scale }
+          if (c && ice) stats.atkPct = 15 * ice * scale
+          if (c && other) stats.em = 60 * other * scale
+          add('荣勋 · 含封存分配', stats, leadBase)
+        }
       }
       if (c >= 2 && glory && mode === 'glory') add('致严冬 · 荣耀', { power: 30 })
       if (!stellar) return
       add('星耀祝礼 · 无染复临', { specialBase: cap(p.atk * 0.007, 14) }, leadFinal)
       if (a4) note('未挽的悼亡未自动修改基础反应系数，可按情况调整星超导层数与自定义倍率提升。')
       if (mode === 'love') {
-        if (opt('burst', '致新世界持续中', true)) add('致新世界', { reaction: Q(2) * 100 }, all)
+        if (loveBurst) add('致新世界', { reaction: Q(2) * 100 }, all)
         if (c >= 2) add('致严冬 · 慈爱', { cd: 50 }, all)
       }
       if (c >= 2) add('致严冬 · 擢升', { elevation: 5 }, all)

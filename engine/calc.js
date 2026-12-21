@@ -162,7 +162,26 @@
     };
   }
 
+  // Count occupied time once per cast, even for a support whose damage is muted.
+  function castSeconds(build) {
+    return N.editableRows(build).reduce((sum, row) => sum + N.clamp(N.num(row.castTime), 0, 3600)
+      * (build.mode === 'axis' ? N.int(row.count, 0, 999, 1) : 1), 0);
+  }
+
+  function teamSeconds(state) {
+    const total = state.party.reduce((sum, id) => sum + (id ? castSeconds(state.builds[id]) : 0), 0);
+    return Math.round(total * 1000) / 1000;
+  }
+
+  function timedState(state) {
+    if (!state.combat.autoDuration) return state;
+    const duration = teamSeconds(state);
+    if (!duration) return state;
+    return { ...state, combat: { ...state.combat, duration: N.clamp(duration, 0.1, 3600) } };
+  }
+
   function calculateFixed(state, plan = null) {
+    state = timedState(state);
     const members = state.party.map((id, slot) => id && calculateMember(state, id, slot, plan)).filter(Boolean);
     const [primary, ...teammates] = members;
     const { rows, count, total: main } = primary;
@@ -185,5 +204,5 @@
     return calculateFixed(state, plan);
   }
 
-  Object.assign(N, { locked, resolveHit, evaluate, mapActions, calculateFixed, calculate });
+  Object.assign(N, { locked, resolveHit, evaluate, mapActions, castSeconds, teamSeconds, timedState, calculateFixed, calculate });
 })();

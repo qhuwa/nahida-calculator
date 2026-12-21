@@ -42,6 +42,26 @@
       });
       return esc(label) + '（' + parts.join('') + '）';
     }
+    function attack() {
+      const total = fmt(p.atk, 2);
+      if (!U.splitBonuses) return total;
+      if (m.config.overrides.atk != null) return term('锁定攻击力', total);
+      const groups = [];
+      for (const [key, label] of [['baseAtk', '白值'], ['atkPct', '百分比攻击'], ['atk', '固定攻击']]) {
+        const parts = [];
+        for (const { source, label: effect, stats } of m.applied) {
+          const value = stats[key];
+          if (!value) continue;
+          const name = effect === '武器面板' ? source : source === '圣遗物' || effect === '角色基础' ||
+            effect === '角色突破' ? effect : source + ' · ' + effect;
+          const amount = Math.abs(value);
+          const display = key === 'atkPct' ? pct(amount) + '（折合 ' + fmt(p.baseAtk * amount / 100, 2) + '）' : fmt(amount, 2);
+          parts.push((value < 0 ? ' − ' : parts.length ? ' + ' : '') + term(name, display));
+        }
+        if (parts.length) groups.push(`<div>${label}　${parts.join('')}</div>`);
+      }
+      return groups.join('') + term('最终攻击力', total);
+    }
     const step = (label, expression, result, op = '×') => {
       const resultText = op === '+' ? sign(result) : op + fmt(result, 5);
       lines.push(`<div class="factor-row"><strong>${esc(label)}</strong>
@@ -98,7 +118,8 @@
         const extra = p[key + 'Rate'];
         const rate = extra ? '（' + term('技能倍率', pct(N.num(h.rates[key]))) + ' + ' + bonus(key + 'Rate', '倍率加算') + '）'
           : pct(h.rates[key]);
-        step(N.statNames[key] + '倍率', fmt(p[key], 2) + ' × ' + rate, value, '+');
+        const panel = key === 'atk' ? attack() : fmt(p[key], 2);
+        step(N.statNames[key] + '倍率', panel + ' × ' + rate, value, '+');
       }
       if (h.rates.flat) step('固定基础值', '技能固定伤害', h.rates.flat, '+');
       if (f.power !== 1) {
@@ -214,7 +235,9 @@
       }
       rows.sort((a, b) => b.score.total - a.score.total);
     } else if (category === 'stats') {
-      for (const [key, value] of Object.entries(N.rollValues)) {
+      // 增伤杯与攻击杯的主属性数值相同，仅在对比时按一条攻击百分比折算。
+      const reference = { ...N.rollValues, dmg: N.rollValues.atkPct };
+      for (const [key, value] of Object.entries(reference)) {
         const original = b.buffs[key] || 0;
         b.buffs[key] = original + value;
         add(U.subLabel(key) + ' +' + value + unit(key), '');
@@ -260,7 +283,7 @@
       cons: '此表固定当前手法，只改变命座。瓦雷莎二命等会改变手法的命座，请分别配置并保存各自的轴，再到「已保存方案 → 跨轴 DPS」比较。',
       weapons: '保留套装，替换武器。四星武器默认满精炼，其他武器默认精炼 1 阶。手动设置的精炼和触发条件优先。',
       refine: '只改变已装备武器的精炼等级，层数和触发开关不变。',
-      stats: '只给所选角色增加一条参考词条，保持配装和锁定面板不变。全队期望包含由该属性换算的辅助增益。'
+      stats: '只给所选角色增加一条参考词条，保持配装和锁定面板不变。全队期望包含由该属性换算的辅助增益。通用增伤按一条攻击百分比等值折算，仅用于比较，不参与圣遗物分配。'
     };
     if (!U.state.party[U.compareSlot]) U.compareSlot = 0;
     const canOptimize = current.plan && ['cons', 'refine', 'weapons'].includes(U.compare);

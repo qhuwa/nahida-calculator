@@ -5,6 +5,43 @@ require('../ui/common.js');
 require('../ui/reports.js');
 const U = globalThis.NahidaUI;
 
+test('手填圣遗物合计含主词条，套装另算，主辅各自保存', () => {
+  const s = N.defaultState(), [id, other] = s.party, b = s.builds[id];
+  b.optimize.mode = 'manual';
+  const before = N.calculate(s);
+  for (const m of before.rows[0].team) m.config.artifactTotals = N.artifactTotals(m);
+  assert.ok(Math.abs(before.total - N.calculate(s).total) < 1e-5);
+  b.artifactTotals = {};
+  const empty = N.calculate(s).rows[0].lead.panel;
+  const stats = { hp: 7155, atk: 1734, def: 23, em: 128, cr: 69.6, cd: 69.9, er: 9.1, Dendro: 46.6 };
+  b.artifactTotals = stats;
+  const result = N.calculate(s).rows[0].lead;
+  assert.deepEqual(result.applied.filter(v => v.source === '圣遗物').map(v => v.stats), [stats]);
+  assert.ok(Math.abs(result.panel.atk - empty.atk - 1734) < 1e-6);
+  N.setMember(s, 0, other);
+  assert.equal(b.artifactTotals, undefined);
+  const loaded = N.restore(s);
+  N.setMember(loaded, 0, id);
+  assert.deepEqual(loaded.builds[id].artifactTotals, stats);
+});
+
+test('词条收益将通用增伤加进所选角色的增伤区，不改动配装或副词条池', () => {
+  const state = N.defaultState();
+  const build = state.builds[state.party[0]];
+  build.buffs.dmg = 25;
+  build.mode = 'axis';
+  build.axis = [{ ...build.single, count: 3 }];
+  const result = N.calculate(state);
+  Object.assign(U, { state, result, compare: 'stats', compareSlot: 0 });
+  const row = U.comparison().match(/<tr><td>通用增伤 \+4\.96%<\/td>([\s\S]*?)<\/tr>/);
+  assert.ok(row);
+  const expected = result.main * (1 + 0.0496 / result.rows[0].factors.bonus);
+  const cells = [...row[1].matchAll(/<td>([\d,]+)<\/td>/g)].map(m => m[1]);
+  assert.deepEqual(cells, [U.fmt(expected), U.fmt(result.support)]);
+  assert.equal(build.buffs.dmg, 25);
+  assert.equal(N.rollValues.dmg, undefined);
+});
+
 // Read the visible arithmetic, excluding the separate source and axis tables.
 function breakdown(state, split = true) {
   U.state = state;
@@ -17,6 +54,27 @@ function breakdown(state, split = true) {
   assert.doesNotMatch(text, /反应系数及专属提升|精通与反应增伤|面板 × 倍率|NaN|undefined/);
   return { text, labels, row: U.current() };
 }
+
+test('攻击力按白值、百分比折算和固定值拆分，锁定面板与合并模式使用最终值', () => {
+  const state = N.defaultState();
+  N.setMember(state, 1, '10000032');
+  const build = state.builds[state.party[0]];
+  Object.assign(build.buffs, { atk: 100, atkPct: -10 });
+  const { text, row } = breakdown(state);
+  const p = row.lead.panel;
+  assert.match(text, /白值 角色基础 .*角色突破 .*千夜浮梦 /);
+  assert.match(text, /百分比攻击 − 纳西妲 · 自定义增益 10%.*班尼特 · 昔日宗室之仪 · 四件套 20%/);
+  assert.ok(text.includes('20%（折合 ' + U.fmt(p.baseAtk * 0.2, 2) + '）'));
+  assert.match(text, /固定攻击 主词条 311.*自定义增益 100.*班尼特 · 美妙旅程/);
+  assert.ok(text.includes('最终攻击力 ' + U.fmt(p.atk, 2) + ' × '));
+  const merged = breakdown(state, false);
+  assert.doesNotMatch(merged.text, /白值|折合|固定攻击/);
+  assert.equal(merged.row.expected, row.expected);
+  build.overrides.atk = 2222;
+  const locked = breakdown(state);
+  assert.match(locked.text, /锁定攻击力 2,222 × /);
+  assert.doesNotMatch(locked.text, /白值|折合|固定攻击/);
+});
 
 test('蔓激化仅在加算行展开，按来源拆分与同类合并得到相同的乘数', () => {
   const state = N.defaultState();

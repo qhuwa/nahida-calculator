@@ -4,7 +4,7 @@
   const U = globalThis.NahidaUI = {
     page: 'calc', row: 0, actorSlot: 0, slot: 0, tab: 'build', compare: 'saved', compareOptimized: true, saved: [], baseline: null,
     selected: '', theme: 'forest', status: '', dialog: '', fromEditor: false, splitBonuses: true,
-    state: N.defaultState(), result: null
+    state: null, result: null
   };
   const paths = {
     users: '<circle cx="9" cy="7" r="3.5"/><path d="M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2m0-16a3.5 3.5 0 0 1 0 7m2 3q4 1 4 6"/>',

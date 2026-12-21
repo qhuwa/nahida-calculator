@@ -63,6 +63,24 @@ try {
   await page.setViewport({ width: 1440, height: 940 });
   await page.goto(url, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
+  const crowned = JSON.parse(await readFile('dist/anastasya-crowned.json', 'utf8')).state;
+  assert.deepEqual(await state(), crowned);
+  const initial = await read();
+  assert.equal(Math.round(initial.dps), 504935);
+  await visibleScreen();
+
+  // Exercise the single-hit editor with the existing Spread fixture as a
+  // previously saved session. Reloading must not replace it with the example.
+  async function loadSpreadFixture() {
+    await page.evaluate(() => {
+      const key = 'nahida-calculator.v1';
+      const saved = JSON.parse(localStorage.getItem(key)) || {};
+      saved.state = globalThis.Nahida.defaultState();
+      localStorage.setItem(key, JSON.stringify(saved));
+    });
+    await page.reload({ waitUntil: 'load' });
+  }
+  await loadSpreadFixture();
   const start = await read();
   assert.equal(start.id, '10000073');
   assert.equal(start.mode, 'single');
@@ -281,8 +299,10 @@ try {
   assert.equal((await read()).modal, 'edit');
   assert.deepEqual((await state()).builds['10000073'].sets, ['15026', '15025']);
   await action('artifactMode:manual');
-  await choose('build:0:mains:1', 'em');
-  await write('build:0:sub:em', 152);
+  await action('clearArtifactTotals');
+  await write('build:0:artifactTotals:atk', 1734);
+  await write('build:0:artifactTotals:em', 152);
+  assert.equal((await state()).builds['10000073'].artifactTotals.atk, 1734);
   await action('tab:manual');
   await write('build:0:overrides:em', 998);
   assert.equal((await read()).panel.em, 998);
@@ -360,9 +380,13 @@ try {
   await action('close');
   await action('resetTeam');
   await action('confirm');
-  assert.equal((await read()).total, start.total);
+  assert.equal((await read()).total, initial.total);
+  assert.deepEqual((await state()).party, crowned.party);
+  assert.equal((await read()).saved, 1);
+  assert.equal((await state()).builds['10000073'].savedAxis.length, 2);
   assert.equal((await state()).combat.fullBuffs, false);
-  assert.equal((await state()).combat.duration, 18);
+  assert.equal((await state()).combat.duration, 120);
+  await loadSpreadFixture();
   console.log('ok — talents, gear, bonuses, blank slots, enemy, save and reload');
 
   await click('[data-page="compare"]');
@@ -572,7 +596,7 @@ try {
   assert.equal((await read()).main, hurricane);
   await action('resetTeam');
   await action('confirm');
-  assert.equal((await read()).total, start.total);
+  assert.equal((await read()).total, initial.total);
   console.log('ok — constellation attacks, infusion overrides, Moonsign and special talents');
   for (const width of [1440, 1280, 1061, 1024, 931, 820, 741, 650, 520, 412, 390, 360, 320]) {
     await page.setViewport({ width, height: 810 });
@@ -659,13 +683,13 @@ try {
     await action('examples');
     await action('anastasya:' + i);
     const queen = await read();
-    assert.deepEqual(queen.members.map(m => m.count), [184, 140, 94, 123]);
+    assert.deepEqual(queen.members.map(m => m.count), [177, 145, 93, 128]);
     assert.equal(await page.$$eval('.team-card .preview', els => els.length), 0);
     await action('edit:1');
     await choose('build:1:cons', 2);
     const upgraded = await read();
-    assert.equal(upgraded.members[1].count, 146);
-    assert.equal(Math.round(upgraded.dps), i ? 661126 : 594425);
+    assert.equal(upgraded.members[1].count, 152);
+    assert.equal(Math.round(upgraded.dps), i ? 678386 : 611480);
     await choose('build:1:cons', 0);
     assert.equal((await read()).dps, queen.dps);
     await action('close');
@@ -676,8 +700,8 @@ try {
   await action('library');
   await page.select('#anastasya-round', '1');
   await action('anastasya:0');
-  assert.equal((await state()).combat.duration, 21.8);
-  assert.equal((await read()).rows, 30);
+  assert.equal((await state()).combat.duration, 20.4);
+  assert.equal((await read()).rows, 29);
   for (const [i, file] of ['varesa-c0-durin', 'varesa-c2-durin', 'varesa-c0-bennett'].entries()) {
     await action('library');
     await action('examples');

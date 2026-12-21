@@ -4,6 +4,7 @@
   const { $, btn, mini, lead, acting, scoreFor, getMember, fmt, current } = U;
   const dialog = $('dialog'), storageKey = 'nahida-calculator.v1';
   const lastRows = new Map();
+  const defaultTeam = () => N.anastasyaExample(0, true).state;
   const legacy = state => Object.values(state.builds).some(b => b && Object.hasOwn(b, 'coefficient'));
   const migration = '旧方案已按每人保存的技能重算，原队友系数不再生效。请核对各人的招式、次数和前后台。';
   let toastTimer;
@@ -248,7 +249,11 @@
       case 'varesaTeam': return loadTeam(N.varesaTeamExample(i, Number($('varesa-team-round').value)), true);
       case 'varesa': return loadTeam(N.varesaExample(i, Number($('varesa-round').value)), true);
       case 'wrio': return loadTeam(N.wriothesleyExample(Number($('wrio-round').value)), true);
-      case 'anastasya': return loadTeam(N.anastasyaExample(Number($('anastasya-round').value), i === 1), true);
+      case 'ganyu': return loadTeam(N.ganyuExample(), true);
+      case 'anastasya': {
+        const example = i >= 2 ? N.legacyAnastasyaExample : N.anastasyaExample;
+        return loadTeam(example(Number($('anastasya-round').value), i === 1 || i === 3), true);
+      }
       case 'export': return fileOut(i);
       case 'import': return $('import-file').click();
       case 'delete':
@@ -331,21 +336,28 @@
         break;
       }
       case 'resetTeam':
-        return confirmAction('恢复示例配置', '恢复初始四人队、装备、技能与战斗条件。手动保存的轴和方案仍保留。', () => {
-          const next = N.defaultState();
+        return confirmAction('恢复示例配置', '载入女皇星超导满天赋推算（完整六轮），替换当前队伍、装备、技能和战斗条件。手动保存的轴和方案仍保留。', () => {
+          const next = defaultTeam();
           for (const id of next.party) next.builds[id].savedAxis = s.builds[id]?.savedAxis || [];
           next.builds = { ...s.builds, ...next.builds };
           U.state = next; U.baseline = null; U.actorSlot = U.row = 0; lastRows.clear(); update();
         });
-      case 'clearSub': getMember(U.slot).config.sub = {}; break;
+      case 'clearArtifactTotals': getMember(U.slot).config.artifactTotals = {}; break;
       case 'artifactMode': lead().optimize.mode = arg; break;
       case 'resetPlan': lead().optimize = { mode: 'auto', budget: 35, locks: ['', '', ''] }; break;
       case 'copyPlan':
+        delete lead().artifactTotals;
         lead().mains = [...U.result.plan.mains];
         lead().sub = { ...U.result.plan.sub };
         lead().optimize.mode = 'manual';
         toast('已将本次分配复制到手动面板');
         break;
+      case 'maxBuild': {
+        const m = getMember(i);
+        N.maxBuild(m.id, m.config);
+        toast(m.display + '已满配 · ' + D.weapons[m.config.weaponId].name);
+        break;
+      }
       case 'applyPreset': {
         const m = getMember(i), preset = N.presetFor(m.id, i ? 'support' : 'lead');
         N.setWeapon(m.config, preset.weaponId);
@@ -397,6 +409,7 @@
     let obj;
     const member = type === 'build' ? getMember(+parts.shift()) : null;
     if (member) obj = member.config;
+    if (member && parts[0] === 'artifactTotals') obj.artifactTotals ??= N.artifactTotals(member);
     if (type === 'row') obj = N.editableRows(acting())[+parts.shift()];
     if (type === 'ui') obj = U;
     if (type === 'state') obj = U.state;
@@ -496,5 +509,6 @@
     $('floating-score').hidden = U.page !== 'calc' || entry.isIntersecting || entry.boundingClientRect.top > 0;
   }).observe($('hero'));
   load();
+  U.state ??= defaultTeam();
   page();
 })();

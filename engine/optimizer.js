@@ -128,7 +128,12 @@
     }
     const rows = [...weights].map(([row, count]) => ({ ...row, count }));
     const useful = candidates(rows, build);
+    // Silver Day restores flat energy. Credit the four-roll allowance once,
+    // without adding fictitious ER to the panel or exceeding the roll budget.
+    const reserve = state.party[0] === '10000149' && build.optimize.queenEnergy !== false &&
+      build.weaponId !== '15517' && build.optimize.locks[0] !== 'er' ? Math.min(4, budget) : 0;
     const groups = groupsFor(rows, useful);
+    if (reserve && !useful.has('er')) groups.push(['er']);
     const monotone = rows.every(r => !['atk', 'def', 'hp', 'em'].some(k =>
       r.hit.rates[k] < 0 || state.tweaks[k + 'Rate'] < 0 || r.hit.mods?.[k + 'Rate'] < 0 ||
       build.buffs[k + 'Rate'] < 0 || state.party.slice(1).some(id => id && state.builds[id].mainBuffs[k + 'Rate'] < 0)));
@@ -216,8 +221,8 @@
       // Split the widest interval until the bound is beaten or the box is a
       // single integer allocation. Never prune by that bound for signed rates.
       for (const g of axes) {
-        g.low = 0;
-        g.high = g.choices.length - 1;
+        g.low = g.k === 'er' ? reserve : 0;
+        g.high = g.k === 'er' && !useful.has('er') ? reserve : g.choices.length - 1;
         g.cost = g.choices.map(list => Math.min(...list.map(x => x.upgrades)));
       }
       function visit(remaining, room) {
@@ -249,13 +254,13 @@
         visit(remaining - (next - low), room - (split.cost[next] - split.cost[low]));
         split.low = low;
       }
-      visit(budget, 25);
+      visit(budget - reserve, 25);
     }
 
     // Do not count rolls with no marginal benefit (e.g. capped crit, pure
     // transformative damage or a locked combat stat) as effective rolls.
     for (const k of N.subStats) {
-      while (bestRolls[k] > 0) {
+      while (bestRolls[k] > (k === 'er' ? reserve : 0)) {
         bestRolls[k]--;
         const trial = totalStats(bestMains, amounts(bestRolls));
         const score = rows.reduce((sum, r) => sum + r.score(trial, {}) * r.count, 0);
@@ -270,6 +275,7 @@
   }
 
   function optimizeArtifacts(state) {
+    state = N.timedState(state);
     const key = cacheKey(state);
     if (plans.has(key)) return plans.get(key);
     const plan = search(state, state.builds[state.party[0]]);

@@ -1,0 +1,1789 @@
+{
+  "format": "nahida-1",
+  "name": "甘钟杜纳 · 燃融 20 秒五箭",
+  "state": {
+    "party": [
+      "10000037",
+      "10000123",
+      "10000073",
+      "10000030"
+    ],
+    "builds": {
+      "10000030": {
+        "level": 90,
+        "before": false,
+        "cons": 0,
+        "talents": {
+          "A": 10,
+          "E": 10,
+          "Q": 10
+        },
+        "gearRole": "support",
+        "weaponId": "13407",
+        "weaponLevel": 90,
+        "weaponBefore": false,
+        "refinements": {
+          "13407": 5
+        },
+        "artifacts": true,
+        "sets": [
+          "15017",
+          "15017"
+        ],
+        "mains": [
+          "hpPct",
+          "hpPct",
+          "cr"
+        ],
+        "sub": {
+          "hpPct": 49.6,
+          "cr": 33.1,
+          "cd": 66.2,
+          "er": 27.55
+        },
+        "optimize": {
+          "mode": "manual",
+          "budget": 35,
+          "locks": [
+            "",
+            "",
+            ""
+          ]
+        },
+        "overrides": {},
+        "buffs": {},
+        "mainBuffs": {},
+        "options": {},
+        "damageEnabled": true,
+        "mode": "axis",
+        "single": {
+          "skill": "10302-0-1-0",
+          "count": 1,
+          "castTime": 0,
+          "reaction": "none",
+          "rates": {},
+          "mods": {},
+          "offField": true
+        },
+        "axis": [
+          {
+            "skill": "10302-2-0-0",
+            "count": 1,
+            "castTime": 1.5,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "0s · 长E开盾",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": false,
+                "set15017.active": false
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": false,
+                "char.burst": false,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": false,
+                "char.marks": 1,
+                "set15050.active": false
+              },
+              "10000123": {
+                "char.trigger": "none",
+                "char.form": "none",
+                "set15007.active": false,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10302-0-0-0",
+            "count": 1,
+            "castTime": 0,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "生成岩脊",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": false,
+                "set15017.active": false
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": false,
+                "char.burst": false,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": false,
+                "char.marks": 1,
+                "set15050.active": false
+              },
+              "10000123": {
+                "char.trigger": "none",
+                "char.form": "none",
+                "set15007.active": false,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10302-0-1-0",
+            "count": 1,
+            "castTime": 0,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "2s 起 · 岩脊共鸣",
+            "offField": true,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": false,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": false,
+                "char.burst": false,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": false,
+                "char.marks": 1,
+                "set15050.active": false
+              },
+              "10000123": {
+                "char.trigger": "Geo",
+                "char.form": "none",
+                "set15007.active": false,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "qx-pillar",
+            "count": 1,
+            "castTime": 0,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "2s 起 · 天极共鸣",
+            "offField": true,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": false,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": false,
+                "char.burst": false,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": false,
+                "char.marks": 1,
+                "set15050.active": false
+              },
+              "10000123": {
+                "char.trigger": "Geo",
+                "char.form": "none",
+                "set15007.active": false,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10302-0-1-0",
+            "count": 1,
+            "castTime": 0,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "4s 起 · 岩脊共鸣",
+            "offField": true,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": false,
+                "char.burst": false,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": false,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Geo",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "qx-pillar",
+            "count": 1,
+            "castTime": 0,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "4s 起 · 天极共鸣",
+            "offField": true,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": false,
+                "char.burst": false,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": false,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Geo",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10302-0-1-0",
+            "count": 5,
+            "castTime": 0,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "6s 起 · 岩脊共鸣",
+            "offField": true,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": false,
+                "char.burst": false,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Geo",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "qx-pillar",
+            "count": 5,
+            "castTime": 0,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "6s 起 · 天极共鸣",
+            "offField": true,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": false,
+                "char.burst": false,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Geo",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10302-0-1-0",
+            "count": 2,
+            "castTime": 0,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "16s 起 · 岩脊共鸣",
+            "offField": true,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": true,
+                "char.hit": true,
+                "char.burst": true,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Geo",
+                "char.form": "white",
+                "set15007.active": false,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "qx-pillar",
+            "count": 2,
+            "castTime": 0,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "16s 起 · 天极共鸣",
+            "offField": true,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": true,
+                "char.hit": true,
+                "char.burst": true,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Geo",
+                "char.form": "white",
+                "set15007.active": false,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          }
+        ],
+        "savedAxis": []
+      },
+      "10000037": {
+        "level": 90,
+        "before": false,
+        "cons": 1,
+        "talents": {
+          "A": 10,
+          "E": 10,
+          "Q": 10
+        },
+        "gearRole": "lead",
+        "weaponId": "15507",
+        "weaponLevel": 90,
+        "weaponBefore": false,
+        "refinements": {
+          "15507": 1
+        },
+        "artifacts": true,
+        "sets": [
+          "15003",
+          "15003"
+        ],
+        "mains": [
+          "atkPct",
+          "Cryo",
+          "cd"
+        ],
+        "sub": {
+          "cr": 43.03,
+          "cd": 99.3,
+          "atkPct": 34.72
+        },
+        "optimize": {
+          "mode": "manual",
+          "budget": 35,
+          "locks": [
+            "",
+            "",
+            ""
+          ]
+        },
+        "overrides": {},
+        "buffs": {},
+        "mainBuffs": {},
+        "options": {},
+        "damageEnabled": true,
+        "mode": "axis",
+        "single": {
+          "skill": "10372-1-0-0",
+          "count": 1,
+          "castTime": 0,
+          "reaction": "none",
+          "rates": {},
+          "mods": {}
+        },
+        "axis": [
+          {
+            "skill": "10371-0-0-0",
+            "count": 1,
+            "castTime": 0.4,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "6s · 普攻叠冬极",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": false,
+                "char.burst": false,
+                "w15507.stacks": 0
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Dendro",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10373-0-0-0",
+            "count": 1,
+            "castTime": 1.75,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "6.4s · Q 巨大冰棱1",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": false,
+                "char.burst": true,
+                "w15507.stacks": 1
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "none",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10373-0-0-0",
+            "count": 1,
+            "castTime": 0,
+            "reaction": "melt",
+            "rates": {},
+            "mods": {},
+            "name": "巨大冰棱2",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": true,
+                "char.burst": true,
+                "w15507.stacks": 1
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "none",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10373-0-0-0",
+            "count": 1,
+            "castTime": 0,
+            "reaction": "melt",
+            "rates": {},
+            "mods": {},
+            "name": "巨大冰棱3",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": true,
+                "char.burst": true,
+                "w15507.stacks": 1
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "none",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10373-0-0-0",
+            "count": 1,
+            "castTime": 0,
+            "reaction": "melt",
+            "rates": {},
+            "mods": {},
+            "name": "巨大冰棱4",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": true,
+                "char.burst": true,
+                "w15507.stacks": 1
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "none",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10373-0-0-0",
+            "count": 1,
+            "castTime": 0,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "巨大冰棱5",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": true,
+                "char.burst": true,
+                "w15507.stacks": 1
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "none",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10372-1-0-0",
+            "count": 1,
+            "castTime": 0.5,
+            "reaction": "melt",
+            "rates": {},
+            "mods": {},
+            "name": "8.2s · 第一朵冰莲",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": false,
+                "char.burst": true,
+                "w15507.stacks": 1
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Dendro",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10371-8-0-0",
+            "count": 1,
+            "castTime": 2.17,
+            "reaction": "melt",
+            "rates": {},
+            "mods": {},
+            "name": "10.5s · 第1箭 · 命中",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": false,
+                "char.burst": true,
+                "w15507.stacks": 3
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Cryo",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10371-9-0-0",
+            "count": 1,
+            "castTime": 0,
+            "reaction": "melt",
+            "rates": {},
+            "mods": {},
+            "name": "10.5s · 第1箭 · 三倍绽发",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": true,
+                "char.burst": true,
+                "w15507.stacks": 4,
+                "char.lotus": true
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Cryo",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10371-8-0-0",
+            "count": 1,
+            "castTime": 2.17,
+            "reaction": "melt",
+            "rates": {},
+            "mods": {},
+            "name": "12.7s · 第2箭 · 命中",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": true,
+                "char.hit": true,
+                "char.burst": true,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Cryo",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10371-9-0-0",
+            "count": 1,
+            "castTime": 0,
+            "reaction": "melt",
+            "rates": {},
+            "mods": {},
+            "name": "12.7s · 第2箭 · 普通绽发",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": true,
+                "char.hit": true,
+                "char.burst": true,
+                "w15507.stacks": 4,
+                "char.lotus": false
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Cryo",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10371-8-0-0",
+            "count": 1,
+            "castTime": 2.17,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "14.9s · 第3箭 · 命中",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": true,
+                "char.hit": true,
+                "char.burst": true,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Cryo",
+                "char.form": "white",
+                "set15007.active": false,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10371-9-0-0",
+            "count": 1,
+            "castTime": 0,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "14.9s · 第3箭 · 普通绽发",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": true,
+                "char.hit": true,
+                "char.burst": true,
+                "w15507.stacks": 4,
+                "char.lotus": false
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Cryo",
+                "char.form": "white",
+                "set15007.active": false,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10372-1-0-0",
+            "count": 1,
+            "castTime": 0.5,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "15.3s · 第二朵冰莲",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": true,
+                "char.hit": true,
+                "char.burst": true,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Cryo",
+                "char.form": "white",
+                "set15007.active": false,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10371-8-0-0",
+            "count": 1,
+            "castTime": 2.17,
+            "reaction": "melt",
+            "rates": {},
+            "mods": {},
+            "name": "17.6s · 第4箭 · 命中",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": true,
+                "char.hit": true,
+                "char.burst": true,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Cryo",
+                "char.form": "white",
+                "set15007.active": false,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10371-9-0-0",
+            "count": 1,
+            "castTime": 0,
+            "reaction": "melt",
+            "rates": {},
+            "mods": {},
+            "name": "17.6s · 第4箭 · 三倍绽发",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": true,
+                "char.hit": true,
+                "char.burst": true,
+                "w15507.stacks": 4,
+                "char.lotus": true
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Cryo",
+                "char.form": "white",
+                "set15007.active": false,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10371-8-0-0",
+            "count": 1,
+            "castTime": 2.17,
+            "reaction": "melt",
+            "rates": {},
+            "mods": {},
+            "name": "19.8s · 第5箭 · 命中",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": true,
+                "char.hit": true,
+                "char.burst": true,
+                "w15507.stacks": 3
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Cryo",
+                "char.form": "white",
+                "set15007.active": false,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10371-9-0-0",
+            "count": 1,
+            "castTime": 0,
+            "reaction": "melt",
+            "rates": {},
+            "mods": {},
+            "name": "19.8s · 第5箭 · 普通绽发",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": true,
+                "char.hit": true,
+                "char.burst": true,
+                "w15507.stacks": 3,
+                "char.lotus": false
+              },
+              "10000073": {
+                "char.burst": false,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Cryo",
+                "char.form": "white",
+                "set15007.active": false,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          }
+        ],
+        "savedAxis": []
+      },
+      "10000073": {
+        "level": 90,
+        "before": false,
+        "cons": 6,
+        "talents": {
+          "A": 10,
+          "E": 10,
+          "Q": 10
+        },
+        "gearRole": "support",
+        "weaponId": "14511",
+        "weaponLevel": 90,
+        "weaponBefore": false,
+        "refinements": {
+          "14511": 5
+        },
+        "artifacts": true,
+        "sets": [
+          "15050",
+          "15050"
+        ],
+        "mains": [
+          "em",
+          "em",
+          "cr"
+        ],
+        "sub": {
+          "cr": 26.48,
+          "cd": 99.3,
+          "em": 158.56,
+          "atkPct": 19.84
+        },
+        "optimize": {
+          "mode": "manual",
+          "budget": 35,
+          "locks": [
+            "",
+            "",
+            ""
+          ]
+        },
+        "overrides": {},
+        "buffs": {},
+        "mainBuffs": {},
+        "options": {},
+        "damageEnabled": true,
+        "mode": "axis",
+        "single": {
+          "skill": "10732-2-0-0",
+          "count": 1,
+          "castTime": 0,
+          "reaction": "none",
+          "rates": {},
+          "mods": {},
+          "offField": true
+        },
+        "axis": [
+          {
+            "skill": "10732-0-0-0",
+            "count": 1,
+            "castTime": 2,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "4s · 点E接Q",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": false,
+                "char.burst": false,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": false,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "none",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10732-2-0-0",
+            "count": 1,
+            "castTime": 0,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "灭净三业第1次起",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": false,
+                "char.burst": false,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": false,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Dendro",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10732-2-0-0",
+            "count": 4,
+            "castTime": 0,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "灭净三业第2次起",
+            "offField": true,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": false,
+                "char.burst": false,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Dendro",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10732-2-0-0",
+            "count": 2,
+            "castTime": 0,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "灭净三业第6次起",
+            "offField": true,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": true,
+                "char.hit": true,
+                "char.burst": true,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Dendro",
+                "char.form": "white",
+                "set15007.active": false,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10732-2-0-0",
+            "count": 1,
+            "castTime": 0,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "灭净三业第8次起",
+            "offField": true,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": true,
+                "char.hit": true,
+                "char.burst": true,
+                "w15507.stacks": 3
+              },
+              "10000073": {
+                "char.burst": false,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Dendro",
+                "char.form": "white",
+                "set15007.active": false,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "10732-2-0-0",
+            "count": 1,
+            "castTime": 0,
+            "reaction": "burning",
+            "rates": {},
+            "mods": {},
+            "name": "仅燃烧 · 估算归属",
+            "offField": true,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": true,
+                "char.burst": true,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Dendro",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            },
+            "onlyReaction": true,
+            "procs": 20
+          }
+        ],
+        "savedAxis": []
+      },
+      "10000123": {
+        "level": 90,
+        "before": false,
+        "cons": 3,
+        "talents": {
+          "A": 10,
+          "E": 10,
+          "Q": 10
+        },
+        "gearRole": "support",
+        "weaponId": "11424",
+        "weaponLevel": 90,
+        "weaponBefore": false,
+        "refinements": {
+          "11424": 5
+        },
+        "artifacts": true,
+        "sets": [
+          "15007",
+          "15007"
+        ],
+        "mains": [
+          "atkPct",
+          "Pyro",
+          "cd"
+        ],
+        "sub": {
+          "cr": 33.1,
+          "cd": 79.44,
+          "atkPct": 14.88,
+          "er": 55.1
+        },
+        "optimize": {
+          "mode": "manual",
+          "budget": 35,
+          "locks": [
+            "",
+            "",
+            ""
+          ]
+        },
+        "overrides": {},
+        "buffs": {},
+        "mainBuffs": {},
+        "options": {},
+        "damageEnabled": true,
+        "mode": "axis",
+        "single": {
+          "skill": "11232-0-0-0",
+          "count": 1,
+          "castTime": 0,
+          "reaction": "none",
+          "rates": {},
+          "mods": {}
+        },
+        "axis": [
+          {
+            "skill": "11232-0-0-0",
+            "count": 1,
+            "castTime": 1,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "1.5s · EE 白化",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": false,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": false,
+                "char.burst": false,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": false,
+                "char.marks": 1,
+                "set15050.active": false
+              },
+              "10000123": {
+                "char.trigger": "none",
+                "char.form": "none",
+                "set15007.active": false,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            }
+          },
+          {
+            "skill": "11235-0-0-0",
+            "count": 1,
+            "castTime": 1.5,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "2.5s · Q 第1段",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": false,
+                "char.burst": false,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": false,
+                "char.marks": 1,
+                "set15050.active": false
+              },
+              "10000123": {
+                "char.trigger": "none",
+                "char.form": "none",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 0
+              }
+            }
+          },
+          {
+            "skill": "11235-0-0-1",
+            "count": 1,
+            "castTime": 0,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "2.5s · Q 第2段",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": false,
+                "char.burst": false,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": false,
+                "char.marks": 1,
+                "set15050.active": false
+              },
+              "10000123": {
+                "char.trigger": "none",
+                "char.form": "none",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 1
+              }
+            }
+          },
+          {
+            "skill": "11235-0-0-2",
+            "count": 1,
+            "castTime": 0,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "2.5s · Q 第3段",
+            "offField": false,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": false,
+                "char.burst": false,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": false,
+                "char.marks": 1,
+                "set15050.active": false
+              },
+              "10000123": {
+                "char.trigger": "none",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 2
+              }
+            }
+          },
+          {
+            "skill": "11235-2-0-0",
+            "count": 1,
+            "castTime": 0,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "白龙第1击起 · 肇象",
+            "offField": true,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": false,
+                "char.burst": false,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": false,
+                "char.marks": 1,
+                "set15050.active": false
+              },
+              "10000123": {
+                "char.trigger": "none",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3,
+                "char.melt": true
+              }
+            }
+          },
+          {
+            "skill": "11235-2-0-0",
+            "count": 9,
+            "castTime": 0,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "白龙第2击起 · 肇象",
+            "offField": true,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": false,
+                "char.burst": false,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Dendro",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3,
+                "char.melt": true
+              }
+            }
+          },
+          {
+            "skill": "11235-2-0-0",
+            "count": 1,
+            "castTime": 0,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "白龙第11击起 · 无肇象",
+            "offField": true,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": true,
+                "char.hit": true,
+                "char.burst": true,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Dendro",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3,
+                "char.melt": false
+              }
+            }
+          },
+          {
+            "skill": "11235-2-0-0",
+            "count": 9,
+            "castTime": 0,
+            "reaction": "none",
+            "rates": {},
+            "mods": {},
+            "name": "白龙第12击起 · 无肇象",
+            "offField": true,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": true,
+                "char.hit": true,
+                "char.burst": true,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Dendro",
+                "char.form": "white",
+                "set15007.active": false,
+                "w11424.skill": 0,
+                "w11424.burst": 3,
+                "char.melt": false
+              }
+            }
+          },
+          {
+            "skill": "11235-2-0-0",
+            "count": 1,
+            "castTime": 0,
+            "reaction": "burning",
+            "rates": {},
+            "mods": {},
+            "name": "仅燃烧 · 估算归属",
+            "offField": true,
+            "independent": true,
+            "localOptions": {
+              "10000030": {
+                "char.resonated": true,
+                "set15017.active": true
+              },
+              "10000037": {
+                "char.arrow": false,
+                "char.hit": true,
+                "char.burst": true,
+                "w15507.stacks": 4
+              },
+              "10000073": {
+                "char.burst": true,
+                "char.marks": 1,
+                "set15050.active": true
+              },
+              "10000123": {
+                "char.trigger": "Dendro",
+                "char.form": "white",
+                "set15007.active": true,
+                "w11424.skill": 0,
+                "w11424.burst": 3
+              }
+            },
+            "onlyReaction": true,
+            "procs": 20
+          }
+        ],
+        "savedAxis": []
+      }
+    },
+    "enemy": {
+      "level": 100,
+      "res": 10,
+      "resists": {}
+    },
+    "combat": {
+      "duration": 20,
+      "autoDuration": true,
+      "fullBuffs": false,
+      "resonance": true,
+      "cryo": null,
+      "geo": null,
+      "dendro1": null,
+      "dendro2": null,
+      "superconduct": null,
+      "liyue": true,
+      "minorAccord": true,
+      "majorAccord": true
+    },
+    "tweaks": {}
+  }
+}

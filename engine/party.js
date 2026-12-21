@@ -22,6 +22,18 @@
     return stats;
   }
 
+  // Existing builds retain their original scaling until the user edits the totals.
+  function artifactTotals(m) {
+    if (m.config.artifactTotals) return m.config.artifactTotals;
+    const main = mainStats(m.config), sub = m.config.sub;
+    const sum = key => (main[key] || 0) + (sub[key] || 0);
+    const totals = Object.fromEntries(N.artifactStats.map(key => [key, sum(key)]));
+    for (const [key, base] of [['hp', 'baseHp'], ['atk', 'baseAtk'], ['def', 'baseDef']]) {
+      totals[key] += m.panel[base] * sum(key + 'Pct') / 100;
+    }
+    return totals;
+  }
+
   function settingsFor(state, id, row) {
     return (row?.independent && row.localOptions?.[id]) || state.builds[id].options;
   }
@@ -124,6 +136,10 @@
     record(m, m.weapon.name, '武器面板', m.gear.stats);
     if (m.config.artifacts) {
       const gear = m.artifactPlan || m.config;
+      if (gear.artifactTotals) {
+        record(m, '圣遗物', '主副词条合计', gear.artifactTotals);
+        return;
+      }
       record(m, '圣遗物', '主词条', mainStats(gear));
       record(m, '圣遗物', '副词条', gear.sub);
     }
@@ -275,5 +291,5 @@
     return ctx;
   }
 
-  Object.assign(N, { gearStats, getMainStats: mainStats, member, parameters, panelFor, moonBonus, hasHexerei, accordFor, effectTargets });
+  Object.assign(N, { gearStats, getMainStats: mainStats, artifactTotals, member, parameters, panelFor, moonBonus, hasHexerei, accordFor, effectTargets });
 })();

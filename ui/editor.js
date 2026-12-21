@@ -10,6 +10,7 @@
       <div class="dialog-body">${body}</div>${foot ? `<div class="dialog-foot">${foot}</div>` : ''}`;
   }
   const normalize = value => value.normalize('NFKC').toLowerCase().replace(/[\s·・•‧「」]/g, '');
+  const setEffectsFor = set => U.state.combat.liyue && set.liyueEffects ? set.liyueEffects : set.effects;
   const aliases = {
     纳西妲: '草神 小草神 草王', 钟离: '岩神 帝君 老爷子 岩王爷', 芙宁娜: '水神 芙芙',
     雷电将军: '雷神 影 奶香一刀', 巴巴托斯: '风神', 温迪: '风神 巴巴托斯',
@@ -32,7 +33,7 @@
       if (character && U.filter && item.element !== U.filter) return false;
       if (weapon && U.filter && String(item.rank) !== U.filter) return false;
       const extras = character ? [item.display, N.types[item.type], N.elements[item.element], aliases[item.name],
-        item.name === '旅行者' ? N.elements[item.element] + '主' : ''] : weapon ? [N.types[item.type], ...Object.keys(item.sub.base || {}).map(k => N.statNames[k])] : item.effects;
+        item.name === '旅行者' ? N.elements[item.element] + '主' : ''] : weapon ? [N.types[item.type], ...Object.keys(item.sub.base || {}).map(k => N.statNames[k])] : setEffectsFor(item);
       const target = normalize([item.id, item.name, item.en, ...extras].filter(Boolean).join(' '));
       return target.includes(key);
     });
@@ -124,7 +125,13 @@
     const refine = w.refinements.length > 1 ? choice(pre + 'refinements:' + w.id, '精炼等级', m.refine,
       w.refinements.map((x, i) => option(i + 1, m.refine, '精炼 ' + (i + 1) + ' 阶')).join('')) : '';
     const conditions = Object.values(m.options).filter(o => o.key === 'w' + w.id).map(o => effectInput(m, o)).join('');
-    return `<div class="fields three">${levelFields(m)}
+    const signature = N.signatureFor(m.id);
+    const target = signature || w;
+    const maxLabel = ['100 级', m.constellations.length ? '满命' : '',
+      (signature ? esc(weaponName(target)) : '保留当前武器') + (target.refinements.length > 1 ? '满精' : '')].filter(Boolean).join(' · ');
+    return `<div class="sub-title"><span class="help">${maxLabel}</span>
+        ${btn('maxBuild:' + m.slot, '一键满配', 'crown', 'outline-btn')}</div>
+      <div class="fields three">${levelFields(m)}
         ${choice(pre + 'cons', '命之座', m.cons, option(0, m.cons, '0 命') + cons)}</div>
       <div class="fields three spaced">${talents}</div>
       <p class="help">天赋按突破阶段限制，额外等级已计入命座与队伍天赋。</p>
@@ -169,6 +176,8 @@
         ${btn('resetPlan', '恢复自动 35 条', 'reset')}
       </div>
       <div class="fields three">${selector}</div>
+      ${m.id === '10000149' ? `<div class="effects-list">${toggle('build:0:optimize:queenEnergy', '预留 4 条充能，银昼回能抵扣 4 条', settings.queenEnergy !== false)}</div>
+        <p class="help">仅调整自动分配的预算。银昼每次恢复 10 点能量，按节省 4 条充能估算，不额外增加充能面板。充能沙已满足预留。</p>` : ''}
       <p class="help">按${m.config.mode === 'axis' ? '整轴期望伤害选一套，所有招式共用' : '当前单招的期望伤害选配'}。选定某个主词条可锁定该部位。</p>
       <div class="roll-summary"><div class="sub-title"><h3>有效副词条 <span>${plan.used} / ${plan.budget} 条</span></h3>
         ${btn('copyPlan', '转为手动微调', 'edit')}</div>${rows}
@@ -179,14 +188,14 @@
   }
 
   function manualArtifacts(m) {
-    const b = m.config, pre = `build:${m.slot}:`;
-    return `<h3 class="subhead">主词条</h3>
-      <p class="help">按五星 +20 面板估算，生之花 +4,780 生命、死之羽 +311 攻击。低星套装请用面板修正。</p>
-      <div class="fields three">${N.mains.map((keys, i) => choice(pre + 'mains:' + i,
-        mainNames[i], b.mains[i], keys.map(k => option(k, b.mains[i], mainValue(k))).join(''))).join('')}</div>
-      <div class="sub-title separated"><h3>副词条合计</h3>${btn('clearSub', '清空副词条', 'reset')}</div>
-      <p class="help">输入五件副词条合计，百分比填百分点。${m.slot ? '队友面板单独保存，切换为主 C 后可自动分配词条。' : '切换为自动分配后仍保留此手动面板。'}</p>
-      ${statsInput(pre + 'sub', b.sub, N.subStats, false)}`;
+    const totals = N.artifactTotals(m);
+    return `<div class="sub-title separated"><h3>圣遗物加成合计</h3>${btn('clearArtifactTotals', '清空加成', 'reset')}</div>
+      <p class="help">照游戏「圣遗物 → 详细信息」填写五件合计，含主词条和副词条。攻击力 +1,734 填 1734，充能 +9.1% 填 9.1。套装效果另算。</p>
+      <div class="fields stats-fields">${N.artifactStats.map(key => number(
+        `build:${m.slot}:artifactTotals:${key}`, key === 'hp' ? '生命值上限' : N.statNames[key],
+        totals[key] == null ? '' : +totals[key].toFixed(2), { suffix: unit(key), placeholder: '0' }
+      )).join('')}</div>
+      <p class="help">手填后按固定合计计算。更换武器或升级角色后，请核对游戏中的生命、攻击和防御加成。</p>`;
   }
 
   function artifacts(m) {
@@ -200,7 +209,8 @@
     const setEffects = [...m.sets].map(([id, count]) => {
       const set = D.artifacts[id];
       const controls = Object.values(m.options).filter(o => o.key === 'set' + id).map(o => effectInput(m, o)).join('');
-      return `<div class="description"><b>${esc(set.name)} · ${count} 件</b><p>${esc(set.effects.slice(0, count / 2).join('\n'))}</p></div>
+      return `<div class="description"><b>${esc(set.name)} · ${count} 件</b><p>${esc(setEffectsFor(set).slice(0, count / 2).join('\n'))}</p></div>
+        ${set.liyueEffects && count === 4 ? '<p class="help">' + (U.state.combat.liyue ? '已启用璃月加强，额外增伤仅适用于已解锁启玄的角色。' : '在队伍配置开启「璃月加强」可计算测试服的启玄增伤。') + '</p>' : ''}
         ${controls ? `<div class="effects-list">${controls}</div>` : ''}`;
     }).join('');
     return `<div class="sub-title"><h3>套装效果</h3>${toggle(pre + 'artifacts', '计入圣遗物', b.artifacts)}</div>
@@ -288,19 +298,28 @@
     </select></label>`;
     const examples = `<h3 id="built-in-examples" tabindex="-1">内置示例</h3>
       <p class="help">载入会替换当前队伍和配装，请先保存改动。载入后在「角色技能」切换查看四人的轴。</p>
-      <h3>女皇星超导 · 六金冷启动</h3>
-      <p class="help">2 命安娜丝塔夏配精 1 银昼、0 命奥黛塔、0 命达妮卡和 6 命阿罗夏。<a href="https://www.bilibili.com/video/BV1CLmUzVEVP/" target="_blank" rel="noopener noreferrer">原视频</a> 120 秒实测 427,448 DPS。示例默认按双冰全覆盖计算暴击期望。按录像日志估算，双冰对女皇的有效覆盖约为 23.5%，仅看后五轮约为 18.6%。</p>
+      <h3>甘钟杜纳 · 燃融 20 秒五箭</h3>
+      <div class="saved-line"><div><strong>1 命冬极甘雨 · 璃月加强</strong>
+        <p class="help">0 命钟离长 E → 3 命杜林 EEQ → 6 命纳西妲 EQ → 甘雨 A Q E 三箭 E 两箭</p></div>
+        ${btn('ganyu', '载入示例', '', 'outline-btn', 'aria-label="载入甘钟杜纳"')}</div>
+      <p class="help">持续循环推算，不计回能。第 1、4 箭消耗冰莲，第 3 箭两段漏融，巨大冰棱按 5 次命中、3 次融化估算。可逐招修改反应和独立条件。</p>
+      <h3 class="subhead">女皇星超导 · 奥不开大</h3>
+      <p class="help">120 秒六轮，沿用<a href="https://www.bilibili.com/video/BV1CLmUzVEVP/" target="_blank" rel="noopener noreferrer">原示例</a>的装备和命座。2 命女皇精 1 银昼、0 命奥黛塔、0 命达妮卡、6 命阿罗夏。默认双冰全覆盖。</p>
       <p class="help">切换奥黛塔命座会重算华彩转移和共舞追击。二命的华彩加攻也计入达妮卡的爆发加成。</p>
       <details class="help"><summary>查看起手和每轮手法</summary>
-        <p>首轮达妮卡 E → 奥黛塔 E → 女皇接球 → 奥黛塔特殊 E → 达妮卡登场开盾 → 阿罗夏 EQ。</p>
-        <p>后续达妮卡登场开盾、Q → 奥黛塔 EE → 阿罗夏 QEA。</p>
-        <p>女皇长 E → 3A → Q → 三组 3A → 裁灭一段 → 3A → 裁灭二段 → 3A。连续打 3A 时用冲刺取消后摇。末轮补裁灭三段和一组 3A。</p>
+        <p>首轮先达妮卡 E。每轮奥黛塔 EE → 阿罗夏 EA → 达妮卡登场开盾接 Q → 阿罗夏 Q。</p>
+        <p>女皇长 E → 3A → Q → 三组 3A → 裁灭一段 → 3A → 裁灭二段 → 3A。末轮补裁灭三段、A1，切奥黛塔 EE 收尾。</p>
       </details>
       ${rounds('anastasya')}
       ${['录像天赋 · 1 / 7 / 9', '满天赋推算 · 1 / 10 / 10'].map((name, i) => `<div class="saved-line">
         ${avatar(D.characters['10000149'], 'mini-avatar')}
         <div><b>${name}</b><small>${i ? '只提升女皇战技和爆发，保持同轴同装备' : '女皇 95 级 · 幻灭四件套 · 银昼'}</small></div>
         ${btn('anastasya:' + i, '载入示例', '', 'outline-btn', `aria-label="载入女皇${name}"`)}</div>`).join('')}
+      <details class="help"><summary>旧轴对照 · 首轮女皇接球</summary>
+        <p>沿用上方轮次选择，旧轴首轮达妮卡不开大，末轮女皇打完最后一组 3A。</p>
+        ${btn('anastasya:2', '旧轴 · 1 / 7 / 9', '', 'outline-btn')}
+        ${btn('anastasya:3', '旧轴 · 1 / 10 / 10', '', 'outline-btn')}
+      </details>
       <h3 class="subhead">瓦雷莎超载 · 杜林或班尼特</h3>
       <p class="help">瓦雷莎精 1 溢彩心念，夏沃蕾和伊安珊均为 6 命。杜林用精 5 狼牙。推算轴沿用杜林队面板，两套录像按实际出招录入。</p>
       ${rounds('varesa-team')}

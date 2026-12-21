@@ -48,6 +48,20 @@ function run(id, params, {
 const set = (id, options) => run(id, null, options);
 const active = { active: true };
 
+test('肇史之遗按冰伤和星烁分配暴击，手动熄灭或两件套只保留攻击', () => {
+  const cryo = { element: 'Cryo', field: false };
+  assert.equal(set(15049, cryo).sum('atkPct'), 18);
+  assert.equal(set(15049, cryo).sum('cr'), 20);
+  assert.equal(set(15049, { ...cryo, reaction: 'stellarConduct' }).sum('cr'), 40);
+  assert.equal(set(15049, { ...cryo, reaction: 'stellarSwirl' }).sum('cr'), 40);
+  assert.equal(set(15049, { element: 'Electro', reaction: 'stellarConduct' }).sum('cr'), 0);
+  assert.equal(set(15049, { element: 'Electro', reaction: 'superconduct' }).sum('cr'), 0);
+  assert.equal(set(15049, { ...cryo, reaction: 'superconduct' }).sum('cr'), 20);
+  assert.equal(set(15049, { ...cryo, opts: { active: false } }).sum('cr'), 0);
+  assert.equal(set(15049, { ...cryo, pieces: 2 }).sum('cr'), 0);
+  assert.equal(set(15049, { ...cryo, index: 1 }).sum('cr'), 0);
+});
+
 test('千夜浮梦按其他角色人数计数，异色重复也逐人算，队友精通可叠加', () => {
   const p = [32, 0.1, 40];
   const r = run(14511, p, { elements: ['Dendro', 'Dendro', 'Hydro', 'Hydro'] });

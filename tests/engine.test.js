@@ -2,6 +2,34 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { N, D } = require('./load.cjs');
 
+test('施放耗时按次数合计，保留手填轴长并同步伤害、优化和增益加权', () => {
+  const s = N.defaultState(), [id, helper] = s.party, b = s.builds[id];
+  N.setWeapon(b, '14502');
+  N.selectMode(b, 'axis');
+  s.combat.duration = 20;
+  s.combat.autoDuration = true;
+  assert.equal(N.calculate(s).duration, 20);
+  Object.assign(b.axis[0], { castTime: 1.35, hits: 3, count: 4 });
+  b.axis.push({ ...b.axis[0], castTime: 0, offField: true }, { ...b.axis[0], count: 0 });
+  b.savedAxis = N.copy(b.axis);
+  s.builds[helper].damageEnabled = false;
+  s.builds[helper].single.castTime = 2.6;
+  const restored = N.restore(N.snapshot(s));
+  assert.equal(restored.builds[id].savedAxis[0].castTime, 1.35);
+  const r = N.calculate(restored);
+  assert.equal(r.duration, 8);
+  assert.equal(r.dps, r.total / 8);
+  assert.equal(r.rows[0].lead.options['w14502.stacks'].value, 1);
+  assert.equal(restored.combat.duration, 20);
+  restored.builds[helper].single.castTime = 14.6;
+  const longer = N.calculate(restored);
+  assert.equal(longer.duration, 20);
+  assert.notEqual(longer.plan.score, r.plan.score);
+  restored.combat.autoDuration = false;
+  restored.builds[helper].single.castTime = 0;
+  assert.equal(N.calculate(restored).dps, longer.dps);
+});
+
 function near(actual, expected, eps = 1e-7) {
   assert.ok(Math.abs(actual - expected) <= eps, `${actual} ≠ ${expected}`);
 }
