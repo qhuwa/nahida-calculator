@@ -426,8 +426,8 @@
       }
       case 13518: {
         const target = isLiyue(owner) ? 'team' : 'self';
-        if (active('仙音生效中', skill || burst)) buff({ atkPct: pct(0) }, target);
-        if (opt('melody', '仙律生效中', true)) buff({ elemental: pct(3) }, target);
+        if (active('依永生效中（20 秒）', skill || burst)) buff({ atkPct: pct(0) }, target);
+        if (opt('melody', '和声生效中（4 秒）', true)) buff({ elemental: pct(3) }, target);
         break;
       }
       case 13519:

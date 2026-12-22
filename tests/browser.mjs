@@ -463,9 +463,13 @@ try {
     await page.waitForFunction(() => window.scrollY === 0);
   }
   const legacy = join(downloads, 'legacy.json');
+  assert.equal((await state()).builds['10000073'].artifactTotals.em, 152);
   delete item.state.combat.fullBuffs;
   item.state.combat.duration = 15;
+  // Older exports stored EM in substats, before manual artifact totals existed.
+  item.state.builds['10000073'].sub.em = 152;
   for (const build of Object.values(item.state.builds)) {
+    delete build.artifactTotals;
     delete build.optimize;
     delete build.damageEnabled;
     delete build.mainBuffs;

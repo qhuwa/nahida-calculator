@@ -594,7 +594,7 @@
 
     魈({ add, opt, c, Q, a1, a4, self, group, field, ramp, qx, minor, label }) {
       if (minor && self && /坠地冲击/.test(label)) add('启玄·青金', { power: 20 })
-      if (qx && c >= 2 && self && field) add('空劫·虚空华开敷变', { cd: 25 * opt('wounds', '受伤层数', 3, 3) })
+      if (qx && c >= 2 && self && field) add('空劫·虚空华开敷变', { cd: 25 * opt('wounds', '损失生命值叠层（15 秒内）', 3, 3) })
       if (c >= 2 && (!self || !field)) add('空劫·虚空华开敷变', { er: 25 })
       if (c >= 4 && opt('low', '魈生命值低于 50%', false)) add('神通·诸苦灭尽', { defPct: 100 })
       if (self && field && opt('burst', '靖妖傩舞', true)) {
@@ -1791,7 +1791,7 @@
       if (c >= 6) add('不移的赤忱', { elevation: 20 })
     },
 
-    青枰({ add, opt, pick, c, a1, a4, team, self, E, label, note, liyue, minor, major, adepts, owner }) {
+    青枰({ add, opt, pick, c, a1, a4, team, self, label, note, liyue, minor, major, adepts, owner }) {
       if (a1) {
         const mode = liyue ? (major ? 'major' : minor ? 'minor' : 'off')
           : pick('mode', '启玄', 'off', { off: '未触发', minor: '小合仪', major: '大合仪' })
@@ -1808,7 +1808,7 @@
         }
       }
       if (a4 && self && /提子/.test(label) && opt('next', '凤翼势后的首次白子提子', false))
-        add('击蒙', { atkRate: 444 - E(2) * 100 })
+        add('击蒙', { atkRate: 444 })
       if (c >= 2) add('得算', { dmg: 25 * opt('stacks', '得算层数', 3, 3) })
       if (self && /提子/.test(label)) note('未自动追加黑子，需按招式单独设置。')
     },

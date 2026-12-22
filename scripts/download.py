@@ -11,7 +11,7 @@ import requests
 HOST = "https://static.nanoka.cc"
 BASE = "7.2"
 LIVE = "7.3"
-PREVIEW = "7.3.50"
+PREVIEW = "7.3.51"
 RELEASED = {
     "character": ("10000147", "10000149"),  # 达妮卡、安娜丝塔夏
     "weapon": ("12517", "15517"),  # 春潮、银昼

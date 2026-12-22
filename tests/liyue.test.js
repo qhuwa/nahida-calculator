@@ -183,6 +183,20 @@ test('重云、烟绯、刻晴与青枰按招式及不同合仪分别结算', ()
   assert.equal(bonus(row(s), '咸临', 'cr'), 0);
 });
 
+test('青枰击蒙在白子提子原倍率上增加 444%，不改动其他战技伤害', () => {
+  const s = party('青枰', '刻晴');
+  const b = build(s);
+  for (const cons of [0, 6]) {
+    b.cons = cons;
+    b.options['char.next'] = false;
+    const regular = row(s, '11442-1-0-0');
+    b.options['char.next'] = true;
+    const boosted = row(s, '11442-1-0-0');
+    near(boosted.factors.talent - regular.factors.talent, 4.44 * boosted.lead.panel.atk);
+    assert.equal(bonus(row(s, '11442-0-0-0'), '击蒙', 'atkRate'), 0);
+  }
+});
+
 test('胡桃六命溢出双暴转换与自动词条搜索一致', () => {
   const s = party('胡桃', '夜兰');
   build(s).cons = 6;
