@@ -301,6 +301,7 @@
       case 'varesa': return loadTeam(N.varesaExample(i, Number($('varesa-round').value)), true);
       case 'wrio': return loadTeam(N.wriothesleyExample(Number($('wrio-round').value)), true);
       case 'ganyu': return loadTeam(N.ganyuExample(), true);
+      case 'anastasyaDiona': return loadTeam(N.anastasyaDionaExample(Number($('anastasya-diona-round').value), i === 1), true);
       case 'anastasya': {
         const example = i >= 2 ? N.legacyAnastasyaExample : N.anastasyaExample;
         return loadTeam(example(Number($('anastasya-round').value), i === 1 || i === 3), true);

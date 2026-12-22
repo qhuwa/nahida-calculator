@@ -321,6 +321,18 @@
         ${btn('anastasya:2', '旧轴 · 1 / 7 / 9', '', 'outline-btn')}
         ${btn('anastasya:3', '旧轴 · 1 / 10 / 10', '', 'outline-btn')}
       </details>
+      <h3 class="subhead">女皇五金无奥 · 迪奥娜</h3>
+      <p class="help">2 命女皇精 1 银昼、0 命达妮卡、6 命阿罗夏、6 命迪奥娜。木桩 119.88 秒实测 369,407 DPS。配装和部分增益时点由录像反推，默认关闭双冰暴击加成。</p>
+      <details class="help"><summary>查看起手和每轮手法</summary>
+        <p>计时前达妮卡 E。首轮阿罗夏 E 两下普攻接 Q → 迪奥娜长 E → 女皇。首轮达妮卡和迪奥娜均不开大。</p>
+        <p>后五轮达妮卡登场开盾接 Q → 阿罗夏 EQ（第二轮 E 后补一下普攻）→ 迪奥娜长 E 接 Q。</p>
+        <p>女皇长 E → 3A → Q → 三组 3A → 裁灭一段 → 3A → 裁灭二段 → 3A → 裁灭三段 → 3A。末轮打到裁灭二段后补 A1。</p>
+      </details>
+      ${rounds('anastasya-diona')}
+      ${['录像推算 · 1 / 10 / 7', '女皇满天赋 · 1 / 10 / 10'].map((name, i) => `<div class="saved-line">
+        ${avatar(D.characters['10000039'], 'mini-avatar')}
+        <div><b>${name}</b><small>迪奥娜精 3 柔风 · 炉火四件套</small></div>
+        ${btn('anastasyaDiona:' + i, '载入示例', '', 'outline-btn', `aria-label="载入女皇无奥${name}"`)}</div>`).join('')}
       <h3 class="subhead">瓦雷莎超载 · 杜林或班尼特</h3>
       <p class="help">瓦雷莎精 1 溢彩心念，夏沃蕾和伊安珊均为 6 命。杜林用精 5 狼牙。推算轴沿用杜林队面板，两套录像按实际出招录入。</p>
       ${rounds('varesa-team')}
