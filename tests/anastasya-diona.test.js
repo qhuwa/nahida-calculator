@@ -55,6 +55,6 @@ for (const crowned of [false, true]) {
     assert.equal(full.duration, 119.88);
     assert.ok(Math.abs(seconds - full.duration) < 1e-8);
     full.members.forEach(m => assert.ok(Math.abs(m.total - sums[m.slot]) < .01));
-    assert.equal(Math.round(full.dps), crowned ? 374951 : 350930);
+    assert.equal(Math.round(full.dps), crowned ? 390122 : 364724);
   });
 }

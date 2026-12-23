@@ -224,7 +224,8 @@ for (const crowned of [false, true]) {
       const { axis, ...build } = example.state.builds[id];
       assert.deepEqual({ ...build, axis: old.builds[id].axis }, old.builds[id]);
     }
-    assert.deepEqual(r.members.map(m => m.count), [177, 145, 93, 128]);
+    assert.deepEqual(r.members.map(m => m.count), [177, 145, 89, 120]);
+    assert.equal(Math.round(r.dps), crowned ? 476602 : 427998);
     assert.equal(r.rows.at(-1).hit.id, '11492-9-0-0');
     assert.equal(r.rows.filter(v => v.hit.id === '11495-6-0-0').length, 7);
     assert.equal(r.members[1].rows.filter(v => v.hit.id === '11502-2-0-0').length, 7);

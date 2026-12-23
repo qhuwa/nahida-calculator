@@ -126,7 +126,7 @@
     dances: [
       [1.47, 2.88, [3.72, 5.61, 7.71, 9.60, 11.70, 13.62, 15.69, 17.58, 19.71]],
       [20.70, 22.11, [22.98, 24.84, 26.97, 28.86, 30.96, 32.85, 34.95, 36.81, 38.94]],
-      [39.84, 41.22, [42.06, 43.98, 46.08, 47.94, 50.10, 51.96, 54.09, 55.92, 58.08]],
+      [39.84, 41.22, [42.06, 43.95, 46.08, 47.94, 50.10, 51.96, 54.03, 55.92, 58.08]],
       [58.95, 60.33, [61.17, 63.06, 65.19, 67.05, 69.18, 71.07, 73.17, 75.03, 77.16]],
       [78.27, 79.65, [80.49, 82.38, 84.48, 86.37, 88.50, 90.39, 92.49, 94.35, 96.48]],
       [97.50, 98.88, [99.72, 101.58, 103.68, 105.54, 107.70, 109.53, 111.66, 113.52, 115.65, 117.51]],
@@ -136,16 +136,39 @@
     shields: [5.04, 24.27, 43.41, 62.55, 81.81, 101.04],
     strikes: [7.05, 26.28, 45.39, 64.53, 83.82, 103.05],
     lightning: [
-      [1.59, 3.78, 5.76, 9.24, 12.39, 14.07, 15.75, 17.43, 19.17],
-      [20.82, 22.65, 25.02, 28.41, 31.62, 33.06, 34.74, 36.42, 38.4],
-      [40.53, 42.09, 44.28, 47.52, 50.76, 52.53, 54.21, 55.77, 57.42],
-      [59.07, 61.02, 63.54, 66.78, 69.96, 71.49, 73.08, 74.73, 76.8],
-      [78.3, 80.22, 82.53, 85.89, 89.07, 90.6, 92.28, 93.96, 95.97],
-      [97.56, 99.69, 101.79, 105.27, 108.48, 110.22, 111.84, 113.52, 115.29, 117.66, 119.31]
+      [1.59, 3.78, 9.24, 12.33, 14.07, 15.75, 17.43, 19.17],
+      [20.82, 22.65, 28.41, 31.53, 33.06, 34.74, 36.42, 38.4],
+      [40.53, 42.09, 45.75, 47.52, 50.76, 52.53, 54.09, 55.77, 57.42],
+      [59.07, 61.02, 66.78, 69.96, 71.49, 73.08, 74.73, 76.77],
+      [78.36, 80.22, 85.89, 89.07, 90.6, 92.28, 93.96, 95.97],
+      [97.56, 99.69, 103.35, 105.27, 108.48, 110.22, 111.84, 113.52, 115.29, 117.66, 119.31]
     ],
     hunts: [3.63, 22.83, 42, 61.08, 80.37, 99.6],
     bursts: [7.95, 27.06, 46.32, 65.49, 84.69, 103.98],
-    pulses: [8.52, 27.66, 46.92, 66.09, 85.29, 104.58]
+    pulses: [8.52, 27.66, 46.92, 66.09, 85.29, 104.58],
+    // Alternating field and Tugarin hits. The next burst may clip either part.
+    pulseHits: [
+      [8.52,9.15,10.50,11.13,12.51,13.14,14.49,15.12,16.50,17.07,18.48,19.11,20.49,21.15,22.53,23.16,24.54,25.17],
+      [27.66,28.29,29.70,30.33,31.68,32.31,33.66,34.29,35.67,36.27,37.65,38.25,39.63,40.26,41.64,42.27,43.65,44.28,45.63],
+      [46.92,47.52,48.93,49.53,50.94,51.54,52.92,53.55,54.90,55.50,56.91,57.51,58.92,59.55,60.93,61.53,62.91,63.54],
+      [66.09,66.72,68.10,68.70,70.08,70.68,72.09,72.69,74.10,74.70,76.08,76.71,78.09,78.72,80.07,80.73,82.11,82.71],
+      [85.29,85.89,87.27,87.93,89.28,89.88,91.26,91.92,93.27,93.93,95.25,95.88,97.26,97.89,99.27,99.90,101.28,101.88,103.23],
+      [104.58,105.18,106.56,107.16,108.57,109.17,110.55,111.18,112.56,113.19,114.57,115.20,116.52,117.15,118.56,119.13]
+    ],
+    normalIce: [
+      [9.57,12.54,13.92,15.39,17.31,19.32], [28.71,31.74,33.21,34.59,36.54,38.52],
+      [47.94,50.94,52.38,53.70,55.59,57.60], [67.17,70.14,71.61,72.93,74.91,76.92],
+      [86.28,89.25,90.72,92.16,94.11,96.15], [105.69,108.66,110.04,111.45,113.37,115.41]
+    ],
+    execution: [
+      [16.26,16.35,16.47,16.56,16.65], [35.46,35.58,35.67,35.76,35.88],
+      [54.63,54.75,54.84,54.93,55.05], [73.80,73.95,74.04,74.13,74.22],
+      [93.03,93.12,93.24,93.33,93.45], [112.35,112.44,112.56,112.65,112.77]
+    ],
+    finale: [
+      [2.04,2.19,2.31], [21.27,21.39,21.54], [40.38,40.50,40.65], [59.49,59.64,59.79],
+      [78.81,78.93,79.05], [98.04,98.16,98.28], [119.16,119.28,119.40]
+    ]
   };
 
   function gear(slot, level, cons, weapon, refine, set, mains, sub, E, Q) {
@@ -162,7 +185,12 @@
     const start = round ? cuts[round - 1] : 0, end = round ? cuts[round] : 120;
     state.party = [...party];
     state.enemy.level = 110;
-    state.combat.cryo = true;
+    state.combat.cryo = local ? 'simulate' : true;
+    if (start) {
+      state.combat.auraStart = start;
+      state.combat.auraInitial = 'carry';
+      state.combat.auraSeed = N.simulateAura(buildExample(timeline, 0, crowned).state, start);
+    }
     state.combat.duration = +(end - start).toFixed(2);
     state.builds = {
       [queen]: gear(0, 95, 2, '15517', 1, '15046', ['atkPct', 'atkPct', 'cd'],
@@ -183,6 +211,15 @@
       if (t < start || t > end || (t === end && end < 120)) return;
       const index = Math.min(cuts.findLastIndex(bound => t >= bound), attacks.length - 1);
       const v = N.newRow(D.characters[id], skill);
+      v.hitTime = t;
+      if (local) {
+        // The training log also orders hits sharing the same clock tick.
+        if (id === danica && [113.52].includes(t)) v.hitOrder = -2;
+        if (id === odette && [77.16, 113.52].includes(t)) v.hitOrder = -1;
+        if (id === alyosha && [35.67, 38.25, 47.52, 50.94].includes(t)) v.hitOrder = -1;
+        if (skill === '11495-6-0-0' && t === 73.8) v.hitOrder = -1;
+        if (skill === '11475-0-1-0' || skill === '11475-2-1-0') v.hitOrder = -1;
+      }
       v.name = '第' + (index + 1) + '轮 · ' + t.toFixed(2) + 's · ' + label;
       v.offField = off;
       v.stacks = fields.findLast(([time]) => t >= time)[1];
@@ -220,9 +257,10 @@
     }
 
     attacks.forEach(([e, pre, q, n1, n2, n3, first, n4, second, n5], i) => {
+      let sequence = 0;
       const normal = (t, note) => {
         hit(queen, '11492-9-0-0', t, note + ' · A1');
-        const ice = hit(queen, '11492-5-0-0', t + .24, note + ' · A2 冰伤');
+        const ice = hit(queen, '11492-5-0-0', local ? recorded.normalIce[i][sequence++] : t + .24, note + ' · A2 冰伤');
         if (ice) ice.hits = 1;
         hit(queen, '11492-10-0-0', t + (local ? .51 : .47), note + ' · A2 星超导');
         hit(queen, '11492-11-0-0', t + (local ? .96 : .93), note + ' · A3');
@@ -231,7 +269,9 @@
       normal(pre, '开大前');
       hit(queen, '11495-4-0-0', q, 'Q 永夜将明');
       [n1, n2, n3].forEach((t, j) => normal(t, '第' + (j + 1) + '组'));
-      hit(queen, '11495-5-0-0', first.at(-1) - .4, '裁灭一段 · 五次冰伤');
+      const ticks = timeline.execution?.[i];
+      const execution = hit(queen, '11495-5-0-0', ticks?.[0] ?? first.at(-1) - .4, '裁灭一段 · 五次冰伤');
+      if (ticks && execution) execution.hitOffsets = ticks.map(t => +(t - ticks[0]).toFixed(2));
       first.forEach(t => hit(queen, '11495-6-0-0', t, '裁灭一段 · 星超导'));
       normal(n4, '裁灭一段后');
       hit(queen, '11495-7-0-0', second, '裁灭二段');
@@ -248,8 +288,10 @@
     });
     dances.forEach(([e, special, steps], i) => {
       hit(odette, '11502-0-0-0', e, local || i ? '幻灵夜舞' : 'E → 女皇接球 → 奥黛塔再 E');
-      const dot = hit(odette, '11502-1-0-0', special - .7, '破晓终奏 · 持续冰伤');
+      const ticks = timeline.finale?.[i];
+      const dot = hit(odette, '11502-1-0-0', ticks?.[0] ?? special - .7, '破晓终奏 · 持续冰伤');
       if (dot) dot.count = 3;
+      if (ticks && dot) dot.hitOffsets = ticks.map(t => +(t - ticks[0]).toFixed(2));
       hit(odette, '11502-2-0-0', special, '破晓终奏 · 星超导');
       hit(odette, encore, special, encoreName);
       steps.forEach((t, j) => {
@@ -261,8 +303,13 @@
     hit(danica, '11472-0-0-0', local ? .6 : .57, 'E 涤尘准锚');
     shields.forEach((t, i) => {
       hit(danica, '11472-1-0-0', t, '登场 · 护持之志');
-      if (local || i) ['0-0', '0-1', '1-0', '2-0', '2-1'].forEach((part, k) =>
-        hit(danica, '11475-' + part + '-0', strikes[i] + [0, 0, .42, 1.02, 1.02][k], 'Q 净世卫仪', k >= 3));
+      const end = [8.04, 27.33, 46.35, 65.55, 84.87, 104.10][i];
+      if (local || i) ['0-0', '0-1', '1-0', '2-0', '2-1'].forEach((part, k) => {
+        const time = local ? [strikes[i], strikes[i], strikes[i] + .12, end, end][k] :
+          strikes[i] + [0, 0, .42, 1.02, 1.02][k];
+        const v = hit(danica, '11475-' + part + '-0', time, 'Q 净世卫仪', k >= 3);
+        if (local && k === 2 && v) v.hitOffsets = [0, [.12, .15, .15, .12, .15, .12][i], .36];
+      });
       lightning[i].forEach(time => hit(danica, '11472-3-0-0', time, '准雷定锚协同', true));
     });
     hunts.forEach((t, i) => {
@@ -270,10 +317,12 @@
       if (local || i) hit(alyosha, '11481-0-0-0', t + (local ? [.54, .48, .48, .54, .51, .51][i] : .54), '普攻一段');
       for (let j = 0; j < 10; j++) {
         const pulse = pulses[i] + j * 2.01;
-        if (pulse >= (bursts[i + 1] ?? 120)) break;
+        if (!local && pulse >= (bursts[i + 1] ?? 120)) break;
         // Both parts retain the cast's offensive stats even after switching.
         for (const k of [0, 1]) {
-          const v = hit(alyosha, '11485-' + k + '-0-0', pulse + k * .63,
+          const at = local ? recorded.pulseHits[i][j * 2 + k] : pulse + k * .63;
+          if (at == null) continue;
+          const v = hit(alyosha, '11485-' + k + '-0-0', at,
             k ? '图加林' : '轰霆猎场', local || j > 0 || !i);
           if (!v) continue;
           const opts = v.localOptions;
@@ -292,6 +341,38 @@
       ' · ' + (round ? '第' + round + '轮' : '冷启动六轮'), state };
   }
   N.anastasyaExample = (round, crowned) => buildExample(recorded, round, crowned);
+  // Cold-start, six-round single-target comparison. Keep the video gear,
+  // changing only the specified constellations and final ER panels.
+  N.queenFastExample = firstBurst => {
+    const item = buildExample(recorded, 0, true);
+    const { newRotation, castAction: a, forConstellation } = N.queenActions;
+    const { state } = item, b = state.builds;
+    item.name = '六命女皇 · ' + (firstBurst ? '达妮卡首轮 Q' : '达妮卡不开 Q') + ' · 120 秒';
+    b[queen].cons = 6;
+    b[odette].cons = 2;
+    b[queen].overrides.er = 113.6;
+    b[danica].overrides.er = 205;
+    b[alyosha].overrides.er = 250;
+    const cfg = state.rotation = newRotation('odette');
+    Object.assign(cfg, { rounds: 6, favonius: alyosha, finish: firstBurst ? 2 : 3 });
+    const { opener, loop } = cfg;
+    opener.find(x => x.key === 'odetteE').seconds = 1.06;
+    opener.splice(opener.findIndex(x => x.key === 'odetteX'), 0, a('queenCatch'));
+    if (!firstBurst) {
+      opener.splice(opener.findIndex(x => x.key === 'danicaQ'), 1);
+      opener.find(x => x.key === 'danicaGuard').seconds = 1.05;
+    }
+    const close = () => a('queenX3', 1.44, 1, 1.02);
+    opener.push(close(), firstBurst ? a('queenN1', .45) : a('queenN2'));
+    cfg.loop = [a('danicaGuard', 1), ...loop.filter(x =>
+      !['alyoshaN1', 'danicaGuard', 'danicaQ'].includes(x.key)), close(), a('queenN1', .45)];
+    if (!firstBurst) {
+      // Extra time for the next Electro resonance particle before Alyosha Q.
+      const six = forConstellation(cfg, 6);
+      cfg.six = { opener: [...six.opener.slice(0, -1), a('queenN3', 1.52)] };
+    }
+    return item;
+  };
   N.legacyAnastasyaExample = (round, crowned) => buildExample(original, round, crowned);
   N.upgradeAnastasyaAxis = upgradeAnastasyaAxis;
 })();

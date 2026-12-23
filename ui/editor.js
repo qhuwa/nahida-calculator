@@ -259,7 +259,7 @@
     const m = getMember(U.slot);
     const preview = [(m.preview || m.qixuan) && '角色「' + m.display + '」', m.weapon.preview && '武器「' + weaponName(m.weapon) + '」']
       .filter(Boolean).join('、');
-    const independent = N.editableRows(U.acting())[U.row].independent;
+    const independent = !U.result.rotation && N.editableRows(U.acting())[U.row].independent;
     const top = `<div class="profile">
       <button type="button" class="profile-avatar" data-el="${m.element}" data-action="choose:${m.slot}" aria-label="更换${m.display}">${avatar(m)}${elIcon(m.element)}</button>
       <div><h3>${m.display} ${version(m)}</h3>
@@ -299,13 +299,21 @@
     </select></label>`;
     const examples = `<h3 id="built-in-examples" tabindex="-1">内置示例</h3>
       <p class="help">载入会替换当前队伍和配装，请先保存改动。载入后在「角色技能」切换查看四人的轴。</p>
-      <h3>甘钟杜纳 · 燃融 20 秒五箭</h3>
+      <h3>女皇主动技能轴</h3>
+      <p class="help">使用下方对应队伍的女皇满天赋配装。默认 3 轮，按动作生成命中，检查冷却和回能。可点「自动排轴 · 无视回能」比较不同手法。保留自己的装备请在「队伍配置」点「使用主动技能轴」。</p>
+      <div class="actions">${btn('castExample:odette', '奥黛塔队', 'clock', 'outline-btn')}
+        ${btn('castExample:diona', '迪奥娜队', 'clock', 'outline-btn')}</div>
+      <h3 class="subhead">六命女皇 · 强化裁三快速轴</h3>
+      <p class="help">120 秒冷启动 · 6 命精 1 女皇、2 命奥黛塔、0 命达妮卡、6 命西风阿罗夏。女皇、达妮卡和阿罗夏的充能分别设为 113.6%、205% 和 250%。首轮女皇切入接奥黛塔的冰微粒，后续达妮卡只触发护持。</p>
+      <div class="actions">${btn('castFast:first', '达妮卡仅首轮开 Q', 'clock', 'outline-btn')}
+        ${btn('castFast:skip', '达妮卡全程不开 Q', 'clock', 'outline-btn')}</div>
+      <h3 class="subhead">甘钟杜纳 · 燃融 20 秒五箭</h3>
       <div class="saved-line"><div><strong>1 命冬极甘雨 · 璃月加强</strong>
         <p class="help">0 命钟离长 E → 3 命杜林 EEQ → 6 命纳西妲 EQ → 甘雨 A Q E 三箭 E 两箭</p></div>
         ${btn('ganyu', '载入示例', '', 'outline-btn', 'aria-label="载入甘钟杜纳"')}</div>
       <p class="help">持续循环推算，不计回能。第 1、4 箭消耗冰莲，第 3 箭两段漏融，巨大冰棱按 5 次命中、3 次融化估算。可逐招修改反应和独立条件。</p>
       <h3 class="subhead">女皇星超导 · 奥不开大</h3>
-      <p class="help">120 秒六轮，沿用<a href="https://www.bilibili.com/video/BV1CLmUzVEVP/" target="_blank" rel="noopener noreferrer">原示例</a>的装备和命座。2 命女皇精 1 银昼、0 命奥黛塔、0 命达妮卡、6 命阿罗夏。默认双冰全覆盖。</p>
+      <p class="help">120 秒六轮，沿用<a href="https://www.bilibili.com/video/BV1CLmUzVEVP/" target="_blank" rel="noopener noreferrer">原示例</a>的装备和命座。2 命女皇精 1 银昼、0 命奥黛塔、0 命达妮卡、6 命阿罗夏。双冰按每次命中前的附着模拟。</p>
       <p class="help">切换奥黛塔命座会重算华彩转移和共舞追击。二命的华彩加攻也计入达妮卡的爆发加成。</p>
       <details class="help"><summary>查看起手和每轮手法</summary>
         <p>首轮先达妮卡 E。每轮奥黛塔 EE → 阿罗夏 EA → 达妮卡登场开盾接 Q → 阿罗夏 Q。</p>
@@ -322,7 +330,7 @@
         ${btn('anastasya:3', '旧轴 · 1 / 10 / 10', '', 'outline-btn')}
       </details>
       <h3 class="subhead">女皇五金无奥 · 迪奥娜</h3>
-      <p class="help">2 命女皇精 1 银昼、0 命达妮卡、6 命阿罗夏、6 命迪奥娜。木桩 119.88 秒实测 369,407 DPS。配装和部分增益时点由录像反推，默认关闭双冰暴击加成。</p>
+      <p class="help">2 命女皇精 1 银昼、0 命达妮卡、6 命阿罗夏、6 命迪奥娜。木桩 119.88 秒实测 369,407 DPS。配装和部分增益时点由录像反推，双冰按每次命中前的附着模拟。</p>
       <details class="help"><summary>查看起手和每轮手法</summary>
         <p>计时前达妮卡 E。首轮阿罗夏 E 两下普攻接 Q → 迪奥娜长 E → 女皇。首轮达妮卡和迪奥娜均不开大。</p>
         <p>后五轮达妮卡登场开盾接 Q → 阿罗夏 EQ（第二轮 E 后补一下普攻）→ 迪奥娜长 E 接 Q。</p>
@@ -363,6 +371,7 @@
       return `<div class="saved-line">
         ${avatar(D.characters[item.state.party[0]], 'mini-avatar')}
         <div><b>${esc(item.name)}</b><small>${esc(item.date)}${item.state.combat.liyue ? ' · 璃月加强' : ''} · ${score.duration ? score.duration + ' 秒 · DPS ' + fmt(score.dps) : '单招 ' + fmt(score.total)}</small>
+          ${U.rotationStatus(score.rotation, true)}
           ${item.migrated ? '<small>旧方案已重算，请核对队友招式</small>' : ''}</div>
         ${btn('load:' + i, '载入', '', 'outline-btn')}${mini('export:' + i, 'download', '导出方案')}
         ${mini('delete:' + i, 'trash', '删除方案')}</div>`; }).join('') :

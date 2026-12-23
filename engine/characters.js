@@ -1851,8 +1851,9 @@
       if (reaction === 'stellarConduct') add('星赴险域', { reaction: 20 * n }, leadBase)
     },
 
-    安娜丝塔夏({ add, opt, pick, a1, a4, c, self, team, lead, owner, p, label, kind, stellar, Q, note }) {
-      const glory = self && (kind === 'normal' || /永夜将明|裁灭/.test(label))
+    安娜丝塔夏({ add, opt, pick, a1, a4, c, self, team, lead, owner, p, label, kind, stellar, Q, note, queenSix }) {
+      const special = self && queenSix && c >= 6
+      const glory = self && (special || kind === 'normal' || /永夜将明|裁灭/.test(label))
       const mode = pick('mode', '极星圣裁持有的加护', glory || (!self && !owner.slot) ? 'glory' : 'love',
         { none: '未施放', love: '慈爱', glory: '荣耀' })
       const loveBurst = mode === 'love' && opt('burst', '致新世界持续中', true)
@@ -1868,7 +1869,7 @@
         if (self && mode === 'glory' && n) {
           const afterBurst = kind === 'normal' && owner.config.mode === 'axis'
             ? owner.conditions.burst : glory
-          const sealed = opt('sealed', '分出荣勋的队友数（含解封后 8 秒）', afterBurst ? n : 0, n)
+          const sealed = special ? n : opt('sealed', '分出荣勋的队友数（含解封后 8 秒）', afterBurst ? n : 0, n)
           const cryo = team.filter(m => m !== owner && m.element === 'Cryo').length
           const lo = Math.max(0, sealed - n + cryo), hi = Math.min(sealed, cryo)
           const cold = c && lo < hi ? opt('sealedCryo', '其中冰元素队友数', hi, hi, lo) : hi
@@ -1883,10 +1884,11 @@
           add('荣勋 · 含封存分配', stats, leadBase)
         }
       }
-      if (c >= 2 && glory && mode === 'glory') add('致严冬 · 荣耀', { power: 30 })
+      if (special) add('无垢的黎明 · 强化裁三', { power: 150 })
+      else if (c >= 2 && glory && mode === 'glory') add('致严冬 · 荣耀', { power: 30 })
       if (!stellar) return
       add('星耀祝礼 · 无染复临', { specialBase: cap(p.atk * 0.007, 14) }, leadFinal)
-      if (a4) note('未挽的悼亡未自动修改基础反应系数，可按情况调整星超导层数与自定义倍率提升。')
+      if (a4) note('未挽的悼亡在女皇主动轴中自动计入极星辉域层数。手录轴请填写含天赋的总层数，星扩散系数需手动调整。')
       if (mode === 'love') {
         if (loveBurst) add('致新世界', { reaction: Q(2) * 100 }, all)
         if (c >= 2) add('致严冬 · 慈爱', { cd: 50 }, all)

@@ -65,6 +65,11 @@
     return int(value, 1, max, weapon.rank === 4 ? max : 1);
   }
   function skillFor(char, id) {
+    const actions = N.queenActions;
+    if (actions && char.id === actions.actors.queen && id?.startsWith?.('queen-c6-')) {
+      const hit = actions.sixHits.find(h => h.id === id);
+      if (hit) return hit;
+    }
     // Nicole's C1 is attributed to the active attacker, with their element and ATK.
     if (id === 'nicole-c1') return {
       id, label: '奥迹造影·合一', talent: '尼可一命', provider: '10000131', requires: 'C1',
@@ -204,6 +209,8 @@
   }
   function selectSkill(row, char, id) {
     const prev = { count: row.count, castTime: row.castTime ?? 0, offField: !!row.offField };
+    if (row.hitTime != null) prev.hitTime = row.hitTime;
+    if (row.hitOrder != null) prev.hitOrder = row.hitOrder;
     if (row.odetteTransfers != null) prev.odetteTransfers = row.odetteTransfers;
     if (row.localOptions) Object.assign(prev, { independent: !!row.independent, localOptions: row.localOptions });
     for (const key of Object.keys(row)) delete row[key];
@@ -245,6 +252,15 @@
     const row = newRow(char, x.skill);
     row.count = int(x.count, 0, 999, 1);
     row.castTime = clamp(num(x.castTime), 0, 3600);
+    for (const key of ['hitTime', 'hitInterval', 'repeatInterval']) {
+      if (Number.isFinite(x[key])) row[key] = clamp(x[key], 0, 3600);
+    }
+    if (Array.isArray(x.hitOffsets) && x.hitOffsets.every(Number.isFinite))
+      row.hitOffsets = x.hitOffsets.map(v => clamp(v, 0, 3600));
+    if (Number.isFinite(x.hitOrder)) row.hitOrder = int(x.hitOrder, -99, 99, 0);
+    if ([0, 1, 2, 4].includes(x.gauge)) row.gauge = x.gauge;
+    if (Object.hasOwn(N.icdNames, x.icd)) row.icd = x.icd;
+    if (typeof x.icdGroup === 'string' && /^[\w-]{1,32}$/.test(x.icdGroup)) row.icdGroup = x.icdGroup;
     row.reaction = known(reactions, x.reaction, row.reaction);
     row.rates = numericMap(x.rates, ['atk', 'hp', 'def', 'em', 'flat']);
     row.mods = numericMap(x.mods, Object.keys(statNames));
@@ -331,7 +347,21 @@
       if (typeof x.combat?.[key] === 'boolean') state.combat[key] = x.combat[key];
     }
     state.combat.duration = clamp(num(x.combat?.duration, N.defaultDuration), 0.1, 3600);
+    const combat = x.combat || {};
+    if (combat.cryo === 'simulate') state.combat.cryo = 'simulate';
+    if (Number.isFinite(combat.auraStart)) state.combat.auraStart = clamp(combat.auraStart, 0, 3600);
+    if (['Cryo', 'Electro', 'empty', 'carry'].includes(combat.auraInitial)) state.combat.auraInitial = combat.auraInitial;
+    const seed = combat.auraSeed;
+    if (seed && ['', 'Cryo', 'Electro'].includes(seed.element) && Array.isArray(seed.clocks)) {
+      state.combat.auraSeed = {
+        element: seed.element, amount: clamp(num(seed.amount), 0, 3.2), rate: clamp(num(seed.rate), .01, 1),
+        clocks: seed.clocks.filter(entry => Array.isArray(entry) && typeof entry[0] === 'string' &&
+          Number.isFinite(entry[1]) && Number.isFinite(entry[2])).map(([k, t, n]) => [k, t, n])
+      };
+    }
     state.tweaks = numericMap(x.tweaks, Object.keys(statNames));
+    const rotation = N.queenActions.restoreRotation(x.rotation);
+    if (rotation) state.rotation = rotation;
     return state;
   }
   function snapshot(state) {

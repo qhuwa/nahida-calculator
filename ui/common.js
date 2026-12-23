@@ -89,11 +89,22 @@
   }
   const state = () => U.state;
   const lead = () => U.state.builds[U.state.party[0]];
-  const acting = () => U.state.builds[U.state.party[U.actorSlot]];
+  const acting = () => (U.result?.rotation?.state || U.state).builds[U.state.party[U.actorSlot]];
   const scoreFor = (slot = U.actorSlot) => U.result.members.find(m => m.slot === slot);
   const current = () => scoreFor().rows[U.row] || scoreFor().rows[0];
-  const getMember = index => current().team.find(m => m.slot === index);
+  const getMember = index => {
+    const m = current().team.find(m => m.slot === index);
+    // Gear edits always target the saved build, even with a compiled axis.
+    return m && U.result.rotation ? { ...m, config: U.state.builds[m.id] } : m;
+  };
   const role = i => i ? '队友 ' + i : '主 C';
+  function rotationStatus(plan, showRounds = false) {
+    if (!plan) return '';
+    const { config, feasible } = plan;
+    const mode = config.ignoreEnergy ? (feasible ? '无视回能' : '无视回能 · 动作有冲突')
+      : feasible ? '按假设可衔接' : '循环有缺口';
+    return `<small${feasible ? '' : ' class="negative"'}>主动轴 · ${showRounds ? config.rounds + ' 轮 · ' : ''}${mode}</small>`;
+  }
   const short = hit => hit.label.replace(/伤害$/, '') || hit.talent;
   function statsInput(prefix, object, keys, allowNegative = true) {
     return `<div class="fields stats-fields">${keys.map(key => {
@@ -103,7 +114,7 @@
   }
   function effectInput(m, option) {
     const path = `build:${m.slot}:options:${option.path}`;
-    const changed = Object.hasOwn(m.settings, option.path);
+    const changed = Object.hasOwn(U.result.rotation ? U.state.builds[m.id].options : m.settings, option.path);
     const text = option.label.replaceAll('主 C', current().lead.display);
     const value = option.type === 'number' ? +option.value.toFixed(4) : option.value;
     const control = option.type === 'checkbox' ? toggle(path, esc(text), value)
@@ -124,6 +135,6 @@
   Object.assign(U, {
     $, ic, esc, fmt, pct, sign, diff, unit, icon, elIcon, avatar, title, btn, mini, hint, field, input,
     number, option, select, choice, toggle, section, seg, stateOf: state, lead, acting, scoreFor, current, getMember, role,
-    short, statsInput, effectInput, badges, version, weaponName, mainLabel, subLabel
+    short, statsInput, effectInput, badges, version, weaponName, mainLabel, subLabel, rotationStatus
   });
 })();

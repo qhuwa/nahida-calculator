@@ -5,13 +5,15 @@
   const { rollValues: unit, mainStats, int } = N;
   const plans = new Map();
 
-  function cacheKey(state) {
+  function cacheKey(state, aura) {
     const members = state.party.map((id, i) => {
       if (!id) return null;
       const { savedAxis, single, axis, mode, damageEnabled, optimize, sub, mains, otherGear, ...gear } = state.builds[id];
       return i === 0 ? [id, gear, optimize, mains, mode, mode === 'axis' ? axis : single] : [id, gear, mains, sub];
     });
-    return JSON.stringify([members, state.enemy, state.combat, state.tweaks]);
+    // A teammate's timing or ICD can change the optimal crit distribution.
+    const coverage = aura?.rows && N.editableRows(state.builds[state.party[0]]).map(r => aura.rows.get(r)?.fraction);
+    return JSON.stringify([members, state.enemy, state.combat, state.tweaks, coverage]);
   }
 
   function totalStats(mains, sub) {
@@ -118,13 +120,18 @@
   }
 
   const better = (score, top) => score > top + Math.max(1, Math.abs(top)) * 1e-12;
-  function search(state, build) {
+  function search(state, build, aura) {
     const budget = int(build.optimize.budget, 0, 45, 35);
-    const actions = N.mapActions(build, true, (item, count, history) =>
-      count ? N.projectHit(state, item, count, history) : null);
+    const actions = N.mapActions(build, true, (item, count, history, cryo) =>
+      count ? N.projectHit(N.withCryo(state, cryo), item, count, history) : null,
+    aura, (dry, ice, info) => ({ dry, ice, fraction: info.fraction }));
     const weights = new Map();
-    for (const row of actions) {
-      if (row && !row.hit.locked) weights.set(row, (weights.get(row) || 0) + row.count);
+    const add = (row, f) => {
+      if (row && f && !row.hit.locked) weights.set(row, (weights.get(row) || 0) + row.count * f);
+    };
+    for (const action of actions) {
+      if (action?.ice) { add(action.ice, action.fraction); add(action.dry, 1 - action.fraction); }
+      else add(action, 1);
     }
     const rows = [...weights].map(([row, count]) => ({ ...row, count }));
     const useful = candidates(rows, build);
@@ -274,11 +281,13 @@
       pieces: N.splitRolls(bestMains, bestRolls), score: best };
   }
 
-  function optimizeArtifacts(state) {
+  function optimizeArtifacts(state, aura) {
+    if (N.enabledRotation(state)) return optimizeArtifacts(N.compileRotation(state).state);
     state = N.timedState(state);
-    const key = cacheKey(state);
+    if (aura === undefined) aura = N.prepareAura(state);
+    const key = cacheKey(state, aura);
     if (plans.has(key)) return plans.get(key);
-    const plan = search(state, state.builds[state.party[0]]);
+    const plan = search(state, state.builds[state.party[0]], aura);
     // Keep one comparison table, including the largest weapon class.
     if (plans.size >= 96) plans.delete(plans.keys().next().value);
     plans.set(key, plan);

@@ -133,30 +133,64 @@
   // A long rotation often repeats the same hits across several rounds. Reuse
   // only within this actor and calculation, including the action prefix in the
   // key. A custom name can affect a skill rule, a catalog hit's note cannot.
-  function mapActions(build, enabled, run) {
-    if (build.mode !== 'axis') return [run(build.single, enabled ? 1 : 0, {})];
+  function mapActions(build, enabled, run, aura, merge) {
     const history = {}, seen = new Map();
-    return build.axis.map(row => {
-      const key = JSON.stringify([history, row.skill === 'custom' ? row : { ...row, name: undefined }]);
-      const previous = seen.get(key);
-      if (previous) {
-        Object.assign(history, previous.after);
-        return previous.result;
+    return N.editableRows(build).map(row => {
+      const info = aura?.rows?.get(row);
+      const action = { ...row };
+      if (row.skill !== 'custom') delete action.name;
+      for (const field of N.timingKeys) delete action[field];
+      const key = JSON.stringify([history, action, !!info]);
+      let cached = seen.get(key);
+      if (!cached) {
+        const count = !enabled ? 0 : build.mode === 'axis' ? N.int(row.count, 0, 999, 1) : 1;
+        // Resolve the two endpoints with the same history. Reuse the panels
+        // across the axis, never the fraction of hits that had a Cryo aura.
+        const ice = info && run(row, count, { ...history }, true);
+        const result = run(row, count, history, info ? false : undefined);
+        cached = { result, ice, after: { ...history } };
+        seen.set(key, cached);
+      } else {
+        Object.assign(history, cached.after);
       }
-      const result = run(row, enabled ? N.int(row.count, 0, 999, 1) : 0, history);
-      seen.set(key, { result, after: { ...history } });
-      return result;
+      return info ? merge(cached.result, cached.ice, info) : cached.result;
     });
   }
 
-  function calculateMember(state, id, slot, plan) {
+  function withCryo(state, cryo) {
+    return cryo == null ? state : { ...state, combat: { ...state.combat, cryo } };
+  }
+
+  function mergeHits(dry, ice, info) {
+    const f = info.fraction, result = { ...(f === 1 ? ice : dry) };
+    if (f > 0 && f < 1) {
+      // Both branches have already applied crit caps and combat overrides.
+      const mix = (a, b) => a + (b - a) * f;
+      for (const k of ['expected', 'direct', 'extra', 'critical', 'nonCrit', 'total']) result[k] = mix(dry[k], ice[k]);
+      result.factors = { ...dry.factors, cr: mix(dry.factors.cr, ice.factors.cr), crit: mix(dry.factors.crit, ice.factors.crit) };
+    }
+    result.aura = { ...info, dryCr: dry.factors.cr, iceCr: ice.factors.cr,
+      gain: result.total - dry.total, possible: ice.total - dry.total };
+    return result;
+  }
+
+  function calculateMember(state, id, slot, plan, aura) {
     const build = state.builds[id];
     const enabled = slot === 0 || build.damageEnabled !== false;
-    const rows = mapActions(build, enabled, (row, count, history) =>
-      evaluate(state, row, count, plan, null, history, slot));
+    const rows = mapActions(build, enabled, (row, count, history, cryo) =>
+      evaluate(withCryo(state, cryo), row, count, plan, null, history, slot), aura, mergeHits);
     const sum = key => rows.reduce((total, row) => total + row[key] * row.count, 0);
+    let coverage;
+    if (aura?.rows) {
+      const sumAura = k => rows.reduce((total, row) => total + (row.aura?.[k] || 0), 0);
+      const weight = row => (row.critical - row.nonCrit) * row.count;
+      const total = rows.reduce((n, r) => n + weight(r), 0);
+      const weighted = rows.reduce((n, r) => n + weight(r) * (r.aura?.fraction || 0), 0);
+      coverage = { hits: sumAura('hits'), covered: sumAura('covered'), gain: sumAura('gain'),
+        possible: sumAura('possible'), weighted: total ? weighted / total : null };
+    }
     return {
-      id, slot, name: D.characters[id].display, enabled, mode: build.mode, rows, total: sum('expected'),
+      id, slot, name: D.characters[id].display, enabled, mode: build.mode, rows, coverage, total: sum('expected'),
       direct: sum('direct'), extra: sum('extra'), critical: sum('critical'), nonCrit: sum('nonCrit'),
       count: rows.reduce((sum, r) => sum + (r.hit.locked ? 0 : r.count), 0)
     };
@@ -180,9 +214,15 @@
     return { ...state, combat: { ...state.combat, duration: N.clamp(duration, 0.1, 3600) } };
   }
 
-  function calculateFixed(state, plan = null) {
+  function prepareAura(state) {
+    return state.combat.cryo === 'simulate' ? N.simulateAura(state) : null;
+  }
+
+  function calculateFixed(state, plan = null, aura) {
+    if (N.enabledRotation(state)) return N.scoreRotation(state, compiled => calculateFixed(compiled, plan));
     state = timedState(state);
-    const members = state.party.map((id, slot) => id && calculateMember(state, id, slot, plan)).filter(Boolean);
+    if (aura === undefined) aura = prepareAura(state);
+    const members = state.party.map((id, slot) => id && calculateMember(state, id, slot, plan, aura)).filter(Boolean);
     const [primary, ...teammates] = members;
     const { rows, count, total: main } = primary;
     const support = teammates.reduce((sum, m) => sum + m.total, 0);
@@ -192,17 +232,21 @@
     for (const m of members) m.dps = duration ? m.total / duration : null;
     const sum = key => members.reduce((value, m) => value + m[key], 0);
     return {
-      rows, count, main, teammates, members, plan, support, total, duration,
+      rows, count, main, teammates, members, plan, support, total, duration, aura,
       dps: duration ? total / duration : null, mainDps: primary.dps, teamCount: sum('count'),
       direct: sum('direct'), extra: sum('extra'), critical: sum('critical'), nonCrit: sum('nonCrit')
     };
   }
 
   function calculate(state) {
+    if (N.enabledRotation(state)) return N.scoreRotation(state, calculate);
+    state = timedState(state);
     const lead = state.builds[state.party[0]];
-    const plan = lead.artifacts && lead.optimize?.mode === 'auto' ? N.optimizeArtifacts(state) : null;
-    return calculateFixed(state, plan);
+    const aura = prepareAura(state);
+    const plan = lead.artifacts && lead.optimize?.mode === 'auto' ? N.optimizeArtifacts(state, aura) : null;
+    return calculateFixed(state, plan, aura);
   }
 
-  Object.assign(N, { locked, resolveHit, evaluate, mapActions, castSeconds, teamSeconds, timedState, calculateFixed, calculate });
+  Object.assign(N, { locked, resolveHit, evaluate, mapActions, withCryo, prepareAura,
+    castSeconds, teamSeconds, timedState, calculateFixed, calculate });
 })();

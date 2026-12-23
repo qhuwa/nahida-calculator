@@ -25,19 +25,48 @@
   const anchors = [
     1.14, 4.11, 5.88, 8.52, 9.99, 11.55, 13.14, 15, 17.28,
     21.78, 24.78, 26.64, 29.79, 31.47, 33.03, 34.71, 36.36, 38.67, 40.29,
-    43.23, 45.54, 47.37, 50.55, 52.26, 54.24, 56.10, 58.05, 60.03,
-    64.23, 66.24, 68.13, 71.22, 73.05, 74.64, 76.41, 78.06, 80.43, 82.05,
+    43.56, 45.54, 47.37, 50.55, 52.26, 54.24, 56.10, 58.05, 60.03,
+    64.32, 66.24, 68.13, 71.22, 73.05, 74.64, 76.41, 78.06, 80.43, 82.05,
     85.26, 87.15, 89.01, 92.37, 94.11, 95.79, 97.53, 99.27, 101.64,
     106.35, 108.21, 110.10, 113.28, 115.08, 117.09, 118.92
   ];
   const hunt = [1.05, 21.96, 43.47, 64.17, 85.17, 106.26];
   const pulses = [3.63, 24.21, 44.94, 65.67, 86.76, 107.76];
+  // The clock advances in ~30 ms steps. Across ten waves a fixed 2.01 s
+  // interval can put the last hit on the wrong side of a coordinated attack.
+  const pulseHits = [
+    [3.63,5.64,7.65,9.66,11.64,13.65,15.66,17.67,19.68,21.69],
+    [24.21,26.22,28.17,30.18,32.16,34.17,36.18,38.19,40.17,42.21],
+    [44.94,46.95,48.93,50.94,52.95,54.93,56.91,58.95,60.99,62.97],
+    [65.67,67.71,69.66,71.67,73.65,75.66,77.70,79.71,81.72,83.70],
+    [86.76,88.74,90.72,92.73,94.74,96.75,98.76,100.74,102.78,104.79],
+    [107.76,109.74,111.72,113.73,115.74,117.75,119.76]
+  ];
+  const normalIce = [
+    [5.73,8.76,10.11,11.43,13.32,15.18,18.00], [27.00,29.97,31.29,32.64,34.56,36.51,39.45],
+    [47.76,50.79,52.11,53.40,55.32,57.24,60.18], [68.52,71.55,72.93,74.25,76.23,78.24,81.18],
+    [89.40,92.58,93.93,95.40,97.41,99.42,102.30], [110.46,113.46,114.90,116.25,118.08]
+  ];
+  const execution = [
+    [12.27,12.36,12.45,12.54,12.66], [33.42,33.54,33.63,33.75,33.84],
+    [54.24,54.36,54.45,54.57,54.66], [75.15,75.24,75.33,75.42,75.51],
+    [96.30,96.39,96.48,96.57,96.66], [117.09,117.21,117.30,117.42,117.51]
+  ];
   const claws = [3.99, 24.66, 45.39, 66.12, 87.06, 108.09];
   const drinks = [null, 25.86, 46.59, 67.35, 88.26, 109.32];
+  const clawOffsets = [[0,0,.09,.09,.09], [0,.03,.09,.09,.09], [0,0,.03,.03,.03],
+    [0,0,.06,.06,.06], [0,.06,.06,.09,.09], [0,.06,.12,.12,.12]];
   const follow = [
-    [4.26, 8.94, 13.32, 18.15], [24.96, 30, 33.60, 38.31],
-    [45.63, 49.05, 53.55, 57.42], [66.39, 69.84, 74.43, 78.39],
-    [87.30, 90.90, 95.58, 99.69], [108.33, 111.90, 116.43]
+    [4.26, 8.88, 13.23, 18.09], [24.96, 29.97, 33.54, 38.28],
+    [45.63, 49.05, 53.55, 57.39], [66.39, 69.78, 74.40, 78.36],
+    [87.30, 90.87, 95.52, 99.66], [108.33, 111.87, 116.34]
+  ];
+  const pawDelay = [[.06,.06,.09,.06], [.03,.03,.06,.03], [.06,.03,0,.03],
+    [.03,.06,.03,.03], [.03,.03,.06,.03], [.09,.03,.09]];
+  const drinkHits = [[],
+    [27.87,29.85,31.83,33.84,35.85,37.86], [48.57,50.58,52.56,54.57,56.58,58.59],
+    [69.33,71.31,73.29,75.30,77.31,79.35], [90.27,92.28,94.29,96.27,98.25,100.29],
+    [111.30,113.31,115.29,117.30,119.34]
   ];
   // Estimate expiry from ATK changes and the same hit before/after each change.
   // Diona refreshes the set in round 2. Her weapon has a separate lockout.
@@ -56,7 +85,12 @@
     state.builds = {};
     state.enemy.level = 110;
     state.combat.duration = +(end - start).toFixed(2);
-    state.combat.cryo = false;
+    state.combat.cryo = 'simulate';
+    if (start) {
+      state.combat.auraStart = start;
+      state.combat.auraInitial = 'carry';
+      state.combat.auraSeed = N.simulateAura(N.anastasyaDionaExample(0, crowned).state, start);
+    }
     // Equivalent gear inferred from HUD stats. The recording has no gear showcase.
     function equip(id, level, cons, weaponId, refine, set, mains, E, Q, artifactTotals) {
       const b = N.newBuild(id, id === queen ? 'lead' : 'support');
@@ -80,6 +114,9 @@
       if (t < start || t > end || (t === end && end < cuts.at(-1))) return;
       const i = Math.min(5, cuts.findLastIndex(x => x <= t));
       const row = N.newRow(D.characters[id], skill);
+      row.hitTime = t;
+      if (id === diona && [29.97, 33.54, 87.06, 108.09, 99.66].includes(t)) row.hitOrder = -1;
+      if (skill === '11475-0-1-0' || skill === '11475-2-1-0' || id === danica && t === 8.52) row.hitOrder = -1;
       row.name = '第' + (i + 1) + '轮 · ' + t.toFixed(2) + 's · ' + label;
       row.offField = off;
       row.count = count;
@@ -105,9 +142,10 @@
     }
 
     attacks.forEach(([e, pre, q, n1, n2, n3, first, n4, second, n5, third, n6], i) => {
+      let sequence = 0;
       function normal(t, label) {
         hit(queen, '11492-9-0-0', t, label + ' · A1');
-        const ice = hit(queen, '11492-5-0-0', t + .27, label + ' · A2 冰伤');
+        const ice = hit(queen, '11492-5-0-0', normalIce[i][sequence++], label + ' · A2 冰伤');
         if (ice) ice.hits = 1;
         hit(queen, '11492-10-0-0', t + .51, label + ' · A2 星超导');
         hit(queen, '11492-11-0-0', t + .96, label + ' · A3');
@@ -116,7 +154,9 @@
       normal(pre, '开大前');
       hit(queen, '11495-4-0-0', q, 'Q 永夜将明');
       [n1, n2, n3].forEach((n, j) => normal(n, '第' + (j + 1) + '组'));
-      hit(queen, '11495-5-0-0', first - .45, '裁灭一段 · 五次冰伤');
+      const ticks = execution[i];
+      const ice = hit(queen, '11495-5-0-0', ticks[0], '裁灭一段 · 五次冰伤');
+      if (ice) ice.hitOffsets = ticks.map(t => +(t - ticks[0]).toFixed(2));
       hit(queen, '11495-6-0-0', first, '裁灭一段 · 星超导');
       normal(n4, '裁灭一段后');
       hit(queen, '11495-7-0-0', second, '裁灭二段');
@@ -128,15 +168,20 @@
 
       if (i) {
         hit(danica, '11472-1-0-0', shields[i], '登场 · 护持之志');
-        ['0-0', '0-1', '1-0', '2-0', '2-1'].forEach((part, k) =>
-          hit(danica, '11475-' + part + '-0', strikes[i] + [0, 0, .27, 1.02, 1.02][k], 'Q 净世卫仪', k >= 3));
+        const last = [0,22.53,43.98,64.68,85.71,106.86][i];
+        const middle = [null, [21.66,21.78,22.02], [43.08,43.23,43.44], [63.84,63.96,64.23],
+          [84.81,84.93,85.17], [105.99,106.14,106.32]][i];
+        ['0-0', '0-1', '1-0', '2-0', '2-1'].forEach((part, k) => {
+          const v = hit(danica, '11475-' + part + '-0', [strikes[i],strikes[i],middle[0],last,last][k], 'Q 净世卫仪', k >= 3);
+          if (k === 2 && v) v.hitOffsets = middle.map(t => +(t - middle[0]).toFixed(2));
+        });
       }
       hit(alyosha, '11482-0-0-0', hunt[i], '点按 E');
       if (i < 2) hit(alyosha, '11481-0-0-0', i ? 22.41 : 1.74, '普攻一段');
       if (!i) hit(alyosha, '11481-1-0-0', 2.13, '普攻二段');
-      for (let j = 0; j < 10; j++) {
+      for (const wave of pulseHits[i]) {
         for (const k of [0, 1]) {
-          const pulse = pulses[i] + j * 2.01 + k * .63;
+          const pulse = wave + k * .63;
           const v = hit(alyosha, '11485-' + k + '-0-0', pulse, k ? '图加林' : '轰霆猎场', true);
           if (!v) continue;
           v.localOptions[queen]['char.mode'] = i ? 'glory' : 'none';
@@ -148,11 +193,15 @@
           v.stacks = fieldAt(pulses[i]);
         }
       }
-      hit(diona, '10392-0-0-0', claws[i], '长按 E · 五枚猫爪', false, 5);
-      for (const t of follow[i]) hit(diona, '10392-0-0-0', t, '珍选秘藏 · 协同三爪', true, 3);
+      const paws = hit(diona, '10392-0-0-0', claws[i], '长按 E · 五枚猫爪', false, 5);
+      if (paws) paws.hitOffsets = clawOffsets[i];
+      follow[i].forEach((t, j) => {
+        const v = hit(diona, '10392-0-0-0', t, '珍选秘藏 · 协同三爪', true, 3);
+        if (v) v.hitOffsets = [0, pawDelay[i][j], pawDelay[i][j]];
+      });
       if (i) {
         hit(diona, '10395-0-0-0', drinks[i], 'Q 最烈特调');
-        for (let j = 1; j <= 6; j++) hit(diona, '10395-1-0-0', drinks[i] + j * 2.01, '最烈特调 · 领域持续伤害', true);
+        for (const t of drinkHits[i]) hit(diona, '10395-1-0-0', t, '最烈特调 · 领域持续伤害', true);
       }
     });
     for (const t of anchors) hit(danica, '11472-3-0-0', t, '准雷定锚协同', true);

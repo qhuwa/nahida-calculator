@@ -334,6 +334,112 @@ input:not([type="checkbox"]):hover, select:hover { border-color: var(--hint) }
 .actor-summary, .actor-summary > span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
 .actor-summary { justify-content: space-between; margin: 14px 0; font-size: 13px }
 .actor-summary b { color: var(--accent) }
+.aura-box {
+  --ice: color-mix(in srgb, var(--el) 67%, var(--tone));
+  background: color-mix(in srgb, var(--tone) 9%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--tone) 42%, var(--line));
+  border-radius: 12px; padding: 14px; margin-top: 14px; font-size: 13px;
+}
+:root[data-theme="day"] .aura-box { --ice: #296681 }
+.aura-top, .aura-nav, .aura-axis, .aura-bursts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.aura-top, .aura-axis { justify-content: space-between }
+.aura-top .select-wrap { width: auto; min-width: 130px; flex: none }
+.aura-top h3 { gap: 6px }
+.aura-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0 }
+.aura-stats > div { display: grid; gap: 2px }
+.aura-stats b { color: var(--fg); font-weight: 600; font-size: 18px; font-variant-numeric: tabular-nums }
+.aura-stats span, .aura-bursts, .aura-nav, .aura-head { color: var(--text); font-size: 12px }
+.aura-stats small, .aura-line small, .aura-axis { font-size: 11px; color: var(--muted) }
+.aura-stats > div:first-child b, .aura-box .icy { color: var(--ice) }
+.aura-track { position: relative; height: 10px; border-radius: 3px; overflow: hidden; background: var(--bar) }
+.aura-track i { position: absolute; height: 100%; background: var(--ice) }
+.aura-axis { margin-top: 4px }
+.aura-bursts { margin-top: 12px; gap: 6px }
+.aura-marker { font-size: 12px; padding: 3px 7px; border-radius: 6px; border: 1px solid var(--line-strong); color: var(--muted) }
+.aura-marker.icy { background: color-mix(in srgb, var(--tone) 18%, var(--surface)); border-color: var(--tone) }
+.aura-marker:hover, .aura-line:hover { background: var(--hover) }
+.aura-nav .select-wrap { width: 37%; margin-right: auto }
+.aura-line {
+  width: 100%; display: grid; align-items: center; grid-template-columns: 1fr 1.6fr 1.2fr .85fr;
+  gap: 6px; text-align: left; padding: 8px 2px; font-size: 12px; border-bottom: 1px solid var(--line);
+}
+.aura-line span { min-width: 0; overflow-wrap: anywhere }
+.aura-line[aria-pressed="true"] { background: var(--green-bg) }
+.aura-line small { display: block; margin-top: 3px }
+.aura-hits { color: var(--text); font-size: 13px; padding-left: 19px; margin: 0 0 8px }
+.cast-intro, .cast-top, .cast-tabs, .cast-health, .cast-tools {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px;
+}
+.cast-intro, .cast-box { margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 12px }
+.cast-intro small, .cast-item small { color: var(--muted); display: block; margin-top: 3px; font-size: 12px }
+.cast-box h3 { gap: 7px }
+.cast-top + .cast-top, .cast-tabs { margin-top: 10px }
+.cast-top .select-wrap { width: auto; min-width: 112px; flex: none }
+.planner-progress { display: block; width: 100%; height: 7px; accent-color: var(--accent); margin-top: 8px }
+#cast-planner .seg { min-width: min(100%, 260px) }
+.planner-field { color: var(--accent); font-size: 13px; margin: 6px 0; font-variant-numeric: tabular-nums }
+.planner-options { margin: 10px 0; padding: 0; list-style: none; display: grid; gap: 9px }
+.planner-option { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--input) }
+.planner-option.selected { border-color: var(--accent) }
+.planner-option .cast-top strong { margin-left: auto; font-size: 15px }
+.planner-option .help { margin: 5px 0 }
+.planner-option .fold-body p { font-size: 13px; line-height: 1.7; margin: 4px 0; overflow-wrap: anywhere }
+.planner-option .fold-body b { color: var(--accent); margin-right: 4px }
+.planner-option .actions { justify-content: flex-end; margin-top: 6px }
+.cast-layout { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); margin-top: 12px }
+.cast-list, .energy-log { max-height: 352px; overflow: auto; overscroll-behavior: contain }
+.cast-list { border: 1px solid var(--line); border-radius: 9px; background: var(--input) }
+.cast-item {
+  display: grid; width: 100%; align-items: center; text-align: left;
+  grid-template-columns: 53px 27px minmax(0,1fr) auto; gap: 7px;
+  padding: 8px; font-size: 13px; line-height: 1.4; border-bottom: 1px solid var(--line);
+}
+.cast-item > span:first-child, .cast-item b { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums }
+.cast-item .mini-avatar { width: 27px; height: 27px }
+.cast-item:hover { background: var(--hover) }
+.cast-item[aria-pressed="true"] { background: var(--green-bg); color: var(--accent); box-shadow: inset 3px 0 var(--accent) }
+.cast-tools b { margin-right: auto; font-size: 14px }
+.cast-editor { min-width: 0 }
+.cast-editor .field, .cast-editor .outline-btn { margin-top: 10px }
+.cast-editor .outline-btn { align-self: end; min-height: 40px }
+.cast-health { border-top: 1px solid var(--line); margin: 13px 0 9px; padding-top: 15px }
+.cast-issues { padding-left: 30px; line-height: 1.7 }
+.charge-row { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 4px; padding: 8px 0;
+  font-size: 13px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums }
+.charge-row > :first-child { text-align: left }
+.charge-head { color: var(--muted); font-size: 12px }
+.cast-box .fold-body .fold-body { min-width: 0 }
+.cast-box .table-scroll table { font-size: 12px; white-space: nowrap }
+.energy-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 8px; list-style: none; padding: 0; margin: 0; font-size: 12px; font-variant-numeric: tabular-nums }
+.energy-check { padding: 10px; border-radius: 9px; background: var(--input); min-width: 0 }
+.energy-check > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px 7px }
+.energy-check > div + div { margin-top: 7px }
+.energy-check .muted { color: var(--muted) }
+.energy-check > .energy-times { display: grid; grid-template-columns: repeat(3, 1fr); color: var(--muted) }
+.energy-times span:nth-child(2) { text-align: center }
+.energy-times span:last-child { text-align: right }
+.energy-times b { display: block; font-size: 13px; color: var(--text) }
+.energy-log { max-height: 24rem }
+.energy-log th { position: sticky; top: 0 }
+.energy-log td, .energy-log th { padding: 8px }
+@media (max-width: 780px) {
+  .cast-layout { grid-template-columns: minmax(0, 1fr); gap: 8px }
+  .cast-list { max-height: 234px }
+  .cast-editor { border-top: 1px solid var(--line); padding-top: 8px }
+  .cast-box { padding: 10px }
+  .cast-tabs .seg { display: flex; max-width: 100% }
+  .cast-tabs .seg button { padding-inline: 5px; white-space: normal }
+  .charge-row { font-size: 12px }
+}
+#hit-timing .fold { margin-bottom: 8px; border-bottom: 1px solid var(--line) }
+@media (max-width: 620px) {
+  .aura-box { padding: 10px }
+  .aura-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .aura-line { grid-template-columns: 1fr 1fr 1.1fr .95fr; gap: 4px }
+  .aura-top .select-wrap { min-width: 115px }
+  .aura-nav { gap: 4px }
+}
 .skill-fields { display: grid; gap: 12px; align-items: end; grid-template-columns: 2fr .8fr 1.2fr 1.3fr }
 .skill-fields.custom { grid-template-columns: 2fr 1fr 1.4fr }
 .level-input { min-width: 0 }
@@ -1524,6 +1630,11 @@ globalThis.NahidaPresetsNew = {
     return int(value, 1, max, weapon.rank === 4 ? max : 1);
   }
   function skillFor(char, id) {
+    const actions = N.queenActions;
+    if (actions && char.id === actions.actors.queen && id?.startsWith?.('queen-c6-')) {
+      const hit = actions.sixHits.find(h => h.id === id);
+      if (hit) return hit;
+    }
     // Nicole's C1 is attributed to the active attacker, with their element and ATK.
     if (id === 'nicole-c1') return {
       id, label: '奥迹造影·合一', talent: '尼可一命', provider: '10000131', requires: 'C1',
@@ -1663,6 +1774,8 @@ globalThis.NahidaPresetsNew = {
   }
   function selectSkill(row, char, id) {
     const prev = { count: row.count, castTime: row.castTime ?? 0, offField: !!row.offField };
+    if (row.hitTime != null) prev.hitTime = row.hitTime;
+    if (row.hitOrder != null) prev.hitOrder = row.hitOrder;
     if (row.odetteTransfers != null) prev.odetteTransfers = row.odetteTransfers;
     if (row.localOptions) Object.assign(prev, { independent: !!row.independent, localOptions: row.localOptions });
     for (const key of Object.keys(row)) delete row[key];
@@ -1704,6 +1817,15 @@ globalThis.NahidaPresetsNew = {
     const row = newRow(char, x.skill);
     row.count = int(x.count, 0, 999, 1);
     row.castTime = clamp(num(x.castTime), 0, 3600);
+    for (const key of ['hitTime', 'hitInterval', 'repeatInterval']) {
+      if (Number.isFinite(x[key])) row[key] = clamp(x[key], 0, 3600);
+    }
+    if (Array.isArray(x.hitOffsets) && x.hitOffsets.every(Number.isFinite))
+      row.hitOffsets = x.hitOffsets.map(v => clamp(v, 0, 3600));
+    if (Number.isFinite(x.hitOrder)) row.hitOrder = int(x.hitOrder, -99, 99, 0);
+    if ([0, 1, 2, 4].includes(x.gauge)) row.gauge = x.gauge;
+    if (Object.hasOwn(N.icdNames, x.icd)) row.icd = x.icd;
+    if (typeof x.icdGroup === 'string' && /^[\w-]{1,32}$/.test(x.icdGroup)) row.icdGroup = x.icdGroup;
     row.reaction = known(reactions, x.reaction, row.reaction);
     row.rates = numericMap(x.rates, ['atk', 'hp', 'def', 'em', 'flat']);
     row.mods = numericMap(x.mods, Object.keys(statNames));
@@ -1790,7 +1912,21 @@ globalThis.NahidaPresetsNew = {
       if (typeof x.combat?.[key] === 'boolean') state.combat[key] = x.combat[key];
     }
     state.combat.duration = clamp(num(x.combat?.duration, N.defaultDuration), 0.1, 3600);
+    const combat = x.combat || {};
+    if (combat.cryo === 'simulate') state.combat.cryo = 'simulate';
+    if (Number.isFinite(combat.auraStart)) state.combat.auraStart = clamp(combat.auraStart, 0, 3600);
+    if (['Cryo', 'Electro', 'empty', 'carry'].includes(combat.auraInitial)) state.combat.auraInitial = combat.auraInitial;
+    const seed = combat.auraSeed;
+    if (seed && ['', 'Cryo', 'Electro'].includes(seed.element) && Array.isArray(seed.clocks)) {
+      state.combat.auraSeed = {
+        element: seed.element, amount: clamp(num(seed.amount), 0, 3.2), rate: clamp(num(seed.rate), .01, 1),
+        clocks: seed.clocks.filter(entry => Array.isArray(entry) && typeof entry[0] === 'string' &&
+          Number.isFinite(entry[1]) && Number.isFinite(entry[2])).map(([k, t, n]) => [k, t, n])
+      };
+    }
     state.tweaks = numericMap(x.tweaks, Object.keys(statNames));
+    const rotation = N.queenActions.restoreRotation(x.rotation);
+    if (rotation) state.rotation = rotation;
     return state;
   }
   function snapshot(state) {
@@ -3759,8 +3895,9 @@ globalThis.NahidaPresetsNew = {
       if (reaction === 'stellarConduct') add('星赴险域', { reaction: 20 * n }, leadBase)
     },
 
-    安娜丝塔夏({ add, opt, pick, a1, a4, c, self, team, lead, owner, p, label, kind, stellar, Q, note }) {
-      const glory = self && (kind === 'normal' || /永夜将明|裁灭/.test(label))
+    安娜丝塔夏({ add, opt, pick, a1, a4, c, self, team, lead, owner, p, label, kind, stellar, Q, note, queenSix }) {
+      const special = self && queenSix && c >= 6
+      const glory = self && (special || kind === 'normal' || /永夜将明|裁灭/.test(label))
       const mode = pick('mode', '极星圣裁持有的加护', glory || (!self && !owner.slot) ? 'glory' : 'love',
         { none: '未施放', love: '慈爱', glory: '荣耀' })
       const loveBurst = mode === 'love' && opt('burst', '致新世界持续中', true)
@@ -3776,7 +3913,7 @@ globalThis.NahidaPresetsNew = {
         if (self && mode === 'glory' && n) {
           const afterBurst = kind === 'normal' && owner.config.mode === 'axis'
             ? owner.conditions.burst : glory
-          const sealed = opt('sealed', '分出荣勋的队友数（含解封后 8 秒）', afterBurst ? n : 0, n)
+          const sealed = special ? n : opt('sealed', '分出荣勋的队友数（含解封后 8 秒）', afterBurst ? n : 0, n)
           const cryo = team.filter(m => m !== owner && m.element === 'Cryo').length
           const lo = Math.max(0, sealed - n + cryo), hi = Math.min(sealed, cryo)
           const cold = c && lo < hi ? opt('sealedCryo', '其中冰元素队友数', hi, hi, lo) : hi
@@ -3791,10 +3928,11 @@ globalThis.NahidaPresetsNew = {
           add('荣勋 · 含封存分配', stats, leadBase)
         }
       }
-      if (c >= 2 && glory && mode === 'glory') add('致严冬 · 荣耀', { power: 30 })
+      if (special) add('无垢的黎明 · 强化裁三', { power: 150 })
+      else if (c >= 2 && glory && mode === 'glory') add('致严冬 · 荣耀', { power: 30 })
       if (!stellar) return
       add('星耀祝礼 · 无染复临', { specialBase: cap(p.atk * 0.007, 14) }, leadFinal)
-      if (a4) note('未挽的悼亡未自动修改基础反应系数，可按情况调整星超导层数与自定义倍率提升。')
+      if (a4) note('未挽的悼亡在女皇主动轴中自动计入极星辉域层数。手录轴请填写含天赋的总层数，星扩散系数需手动调整。')
       if (mode === 'love') {
         if (loveBurst) add('致新世界', { reaction: Q(2) * 100 }, all)
         if (c >= 2) add('致严冬 · 慈爱', { cd: 50 }, all)
@@ -5193,8 +5331,13 @@ globalThis.NahidaPresetsNew = {
       team, lead, hit, resonances, canStellar, combat,
       // Change only the automatic value. Eligibility and explicit overrides
       // still apply, and switching back never rewrites saved axis settings.
-      average: (max, secondsToFull, start = 0) => combat.fullBuffs
-        ? max : N.averageBuff(max, secondsToFull, start, combat.duration),
+      average(max, secondsToFull, start = 0) {
+        if (combat.fullBuffs) return max;
+        // Only these hits need a separate damage calculation for each
+        // duration when the rotation planner compares the same equipment.
+        ctx.usesDuration = true;
+        return N.averageBuff(max, secondsToFull, start, combat.duration);
+      },
       moonsign: Math.min(2, team.filter(m => m.moonsign).length),
       hexerei: hasHexerei(team), liyue: !!state.combat.liyue,
       accord: accordFor(team, state.combat.majorAccord !== false)
@@ -5341,7 +5484,7 @@ globalThis.NahidaPresetsNew = {
       fullBuffs: config.fullBuffs === true,
       resonance: config.resonance,
       geo: config.geo ?? !!(flags.shield || flags.lunarCrystallize),
-      cryo: config.cryo ?? (flags.aura === 'Cryo'),
+      cryo: config.cryo === 'simulate' ? false : config.cryo ?? (flags.aura === 'Cryo'),
       dendro1: config.dendro1 ?? !!(flags.burning || flags.bloom || catalyze || bloom),
       dendro2: config.dendro2 ?? !!(catalyze || bloom),
       superconduct: config.superconduct ?? !!flags.superconduct
@@ -5378,7 +5521,7 @@ globalThis.NahidaPresetsNew = {
     return { skill, burst, skillHit, burstHit, has, elementalHit, reacted, crystal,
       burning, nightsoul, bond, active, stacks, timed, canHeal: heals(owner), healing: team.some(heals) };
   }
-  Object.assign(N, { defaultDuration, setConditions, combatFor, averageBuff, equipmentConditions });
+  Object.assign(N, { defaultDuration, recordAction, setConditions, combatFor, averageBuff, equipmentConditions });
 })();
 
 </script>
@@ -5518,30 +5661,64 @@ globalThis.NahidaPresetsNew = {
   // A long rotation often repeats the same hits across several rounds. Reuse
   // only within this actor and calculation, including the action prefix in the
   // key. A custom name can affect a skill rule, a catalog hit's note cannot.
-  function mapActions(build, enabled, run) {
-    if (build.mode !== 'axis') return [run(build.single, enabled ? 1 : 0, {})];
+  function mapActions(build, enabled, run, aura, merge) {
     const history = {}, seen = new Map();
-    return build.axis.map(row => {
-      const key = JSON.stringify([history, row.skill === 'custom' ? row : { ...row, name: undefined }]);
-      const previous = seen.get(key);
-      if (previous) {
-        Object.assign(history, previous.after);
-        return previous.result;
+    return N.editableRows(build).map(row => {
+      const info = aura?.rows?.get(row);
+      const action = { ...row };
+      if (row.skill !== 'custom') delete action.name;
+      for (const field of N.timingKeys) delete action[field];
+      const key = JSON.stringify([history, action, !!info]);
+      let cached = seen.get(key);
+      if (!cached) {
+        const count = !enabled ? 0 : build.mode === 'axis' ? N.int(row.count, 0, 999, 1) : 1;
+        // Resolve the two endpoints with the same history. Reuse the panels
+        // across the axis, never the fraction of hits that had a Cryo aura.
+        const ice = info && run(row, count, { ...history }, true);
+        const result = run(row, count, history, info ? false : undefined);
+        cached = { result, ice, after: { ...history } };
+        seen.set(key, cached);
+      } else {
+        Object.assign(history, cached.after);
       }
-      const result = run(row, enabled ? N.int(row.count, 0, 999, 1) : 0, history);
-      seen.set(key, { result, after: { ...history } });
-      return result;
+      return info ? merge(cached.result, cached.ice, info) : cached.result;
     });
   }
 
-  function calculateMember(state, id, slot, plan) {
+  function withCryo(state, cryo) {
+    return cryo == null ? state : { ...state, combat: { ...state.combat, cryo } };
+  }
+
+  function mergeHits(dry, ice, info) {
+    const f = info.fraction, result = { ...(f === 1 ? ice : dry) };
+    if (f > 0 && f < 1) {
+      // Both branches have already applied crit caps and combat overrides.
+      const mix = (a, b) => a + (b - a) * f;
+      for (const k of ['expected', 'direct', 'extra', 'critical', 'nonCrit', 'total']) result[k] = mix(dry[k], ice[k]);
+      result.factors = { ...dry.factors, cr: mix(dry.factors.cr, ice.factors.cr), crit: mix(dry.factors.crit, ice.factors.crit) };
+    }
+    result.aura = { ...info, dryCr: dry.factors.cr, iceCr: ice.factors.cr,
+      gain: result.total - dry.total, possible: ice.total - dry.total };
+    return result;
+  }
+
+  function calculateMember(state, id, slot, plan, aura) {
     const build = state.builds[id];
     const enabled = slot === 0 || build.damageEnabled !== false;
-    const rows = mapActions(build, enabled, (row, count, history) =>
-      evaluate(state, row, count, plan, null, history, slot));
+    const rows = mapActions(build, enabled, (row, count, history, cryo) =>
+      evaluate(withCryo(state, cryo), row, count, plan, null, history, slot), aura, mergeHits);
     const sum = key => rows.reduce((total, row) => total + row[key] * row.count, 0);
+    let coverage;
+    if (aura?.rows) {
+      const sumAura = k => rows.reduce((total, row) => total + (row.aura?.[k] || 0), 0);
+      const weight = row => (row.critical - row.nonCrit) * row.count;
+      const total = rows.reduce((n, r) => n + weight(r), 0);
+      const weighted = rows.reduce((n, r) => n + weight(r) * (r.aura?.fraction || 0), 0);
+      coverage = { hits: sumAura('hits'), covered: sumAura('covered'), gain: sumAura('gain'),
+        possible: sumAura('possible'), weighted: total ? weighted / total : null };
+    }
     return {
-      id, slot, name: D.characters[id].display, enabled, mode: build.mode, rows, total: sum('expected'),
+      id, slot, name: D.characters[id].display, enabled, mode: build.mode, rows, coverage, total: sum('expected'),
       direct: sum('direct'), extra: sum('extra'), critical: sum('critical'), nonCrit: sum('nonCrit'),
       count: rows.reduce((sum, r) => sum + (r.hit.locked ? 0 : r.count), 0)
     };
@@ -5565,9 +5742,15 @@ globalThis.NahidaPresetsNew = {
     return { ...state, combat: { ...state.combat, duration: N.clamp(duration, 0.1, 3600) } };
   }
 
-  function calculateFixed(state, plan = null) {
+  function prepareAura(state) {
+    return state.combat.cryo === 'simulate' ? N.simulateAura(state) : null;
+  }
+
+  function calculateFixed(state, plan = null, aura) {
+    if (N.enabledRotation(state)) return N.scoreRotation(state, compiled => calculateFixed(compiled, plan));
     state = timedState(state);
-    const members = state.party.map((id, slot) => id && calculateMember(state, id, slot, plan)).filter(Boolean);
+    if (aura === undefined) aura = prepareAura(state);
+    const members = state.party.map((id, slot) => id && calculateMember(state, id, slot, plan, aura)).filter(Boolean);
     const [primary, ...teammates] = members;
     const { rows, count, total: main } = primary;
     const support = teammates.reduce((sum, m) => sum + m.total, 0);
@@ -5577,19 +5760,986 @@ globalThis.NahidaPresetsNew = {
     for (const m of members) m.dps = duration ? m.total / duration : null;
     const sum = key => members.reduce((value, m) => value + m[key], 0);
     return {
-      rows, count, main, teammates, members, plan, support, total, duration,
+      rows, count, main, teammates, members, plan, support, total, duration, aura,
       dps: duration ? total / duration : null, mainDps: primary.dps, teamCount: sum('count'),
       direct: sum('direct'), extra: sum('extra'), critical: sum('critical'), nonCrit: sum('nonCrit')
     };
   }
 
   function calculate(state) {
+    if (N.enabledRotation(state)) return N.scoreRotation(state, calculate);
+    state = timedState(state);
     const lead = state.builds[state.party[0]];
-    const plan = lead.artifacts && lead.optimize?.mode === 'auto' ? N.optimizeArtifacts(state) : null;
-    return calculateFixed(state, plan);
+    const aura = prepareAura(state);
+    const plan = lead.artifacts && lead.optimize?.mode === 'auto' ? N.optimizeArtifacts(state, aura) : null;
+    return calculateFixed(state, plan, aura);
   }
 
-  Object.assign(N, { locked, resolveHit, evaluate, mapActions, castSeconds, teamSeconds, timedState, calculateFixed, calculate });
+  Object.assign(N, { locked, resolveHit, evaluate, mapActions, withCryo, prepareAura,
+    castSeconds, teamSeconds, timedState, calculateFixed, calculate });
+})();
+
+</script>
+<script>
+// One target, Cryo/Electro. Keep the clock in milliseconds so equal timestamps
+// and an application exactly at the end of a cooldown are deterministic.
+(() => {
+  'use strict';
+  const N = globalThis.Nahida;
+  const ms = seconds => Math.round(seconds * 1000);
+  const elements = ['Cryo', 'Electro'];
+  const icdRules = {
+    every: [0, 1], standard: [2500, 3], pair: [2500, 2],
+    timer: [2500, Infinity], hunt: [1600, 2]
+  };
+  const icdNames = { every: '每击', standard: '2.5 秒或 3 击', pair: '2.5 秒或 2 击',
+    timer: '每 2.5 秒', hunt: '1.6 秒或 2 击', second: '仅第 2 段' };
+  const timingKeys = ['hitTime', 'hitInterval', 'repeatInterval', 'hitOffsets', 'hitOrder', 'gauge', 'icd', 'icdGroup'];
+
+  // Rules describe applications, never a desired aura or reaction outcome.
+  // The training log labels the elemental and Stellar parts separately.
+  function auraRule(hit) {
+    const id = hit.id;
+    const rule = (icd, group = id, gauge = 1, gap = 0, repeat = 0) =>
+      ({ icd, group, gauge, gap, repeat });
+    if (!elements.includes(hit.element) || N.reactions[hit.reaction]?.type === 'special' ||
+        hit.onlyReaction && N.reactions[hit.reaction]?.type === 'transform') return rule('every', id, 0);
+    if (/^11492-[4-8]-/.test(id)) return rule('pair', 'queen-normal', 1, .1);
+    if (id === '11495-5-0-0') return rule('standard', id, 1, .1);
+    if (/^11492-[01]-|^11495-0-|^11502-[035]-|^11472-[03]-|^11482-/.test(id)) return rule('every');
+    if (id === '11502-1-0-0') return rule('standard', id, 1, .12, .12);
+    if (id.startsWith('11485-')) return rule('hunt', 'alyosha-burst');
+    if (id === '10392-0-0-0') return rule('standard', 'paws', 1, .02, .02);
+    if (id.startsWith('10395-')) return rule('standard', 'diona-burst', 1, 2, 2);
+    if (id === '11475-1-0-0') return rule('second', id, 1, .15);
+    if (id.startsWith('11475-')) return rule('every');
+    if (hit.group === 'A' && hit.kind === 'charged') return rule('every');
+    return { ...rule('standard', hit.group === 'A' ? 'normal' : id, 1, .1), estimated: true };
+  }
+
+  function timingFor(row, hit, cursor = 0) {
+    const rule = auraRule(hit);
+    // Legacy exported axes stored absolute dummy times only in the label.
+    const stamp = /^第\d+轮 · (\d+(?:\.\d+)?)s · /.exec(row.name || '');
+    const start = row.hitTime ?? (stamp ? +stamp[1] : null);
+    const gap = row.hitInterval ?? rule.gap;
+    const repeat = row.repeatInterval ?? (row.castTime || rule.repeat || gap * hit.hits);
+    const offsets = row.hitInterval == null && row.repeatInterval == null ? row.hitOffsets : null;
+    return {
+      time: start ?? cursor, implicit: start == null, gap, repeat,
+      offsets,
+      order: row.hitOrder || 0, group: row.icdGroup || rule.group,
+      gauge: row.gauge ?? rule.gauge, icd: row.icd || rule.icd,
+      estimated: !!rule.estimated && row.icd == null && row.gauge !== 0
+    };
+  }
+
+  function schedule(state) {
+    const { combat } = state;
+    const start = combat.auraStart || 0, end = start + combat.duration;
+    const events = [], rows = new Map(), unsupported = new Set();
+    let implicit = 0, estimated = 0, outside = 0;
+    for (const [slot, id] of state.party.entries()) {
+      if (!id) continue;
+      const build = state.builds[id], history = {};
+      if (slot && !build.damageEnabled) continue;
+      let cursor = start;
+      for (const [index, row] of N.editableRows(build).entries()) {
+        const count = build.mode === 'axis' ? N.int(row.count, 0, 999, 1) : 1;
+        if (!count) continue;
+        const team = state.party.map((k, i) => k && N.member(state, k, i, row)).filter(Boolean);
+        const actor = team.find(m => m.slot === slot);
+        const hit = N.resolveHit(actor, row, team, history);
+        if (hit.locked) continue;
+        N.recordAction(history, hit, count);
+        const timing = timingFor(row, hit, cursor);
+        const { time, gap, repeat, gauge, order, group, icd, offsets } = timing;
+        if (timing.implicit) implicit++;
+        if (timing.estimated) estimated++;
+        if (!elements.includes(hit.element) && hit.element !== 'Physical' && row.gauge !== 0 &&
+            N.reactions[hit.reaction]?.type !== 'special') unsupported.add(hit.element);
+        if (events.length + hit.hits * count > 50000) return { error: '超过 5 万段命中，请分轮计算。' };
+        const info = { ...timing, events: [], covered: 0, hits: count * hit.hits };
+        rows.set(row, info);
+        for (let cast = 0; cast < count; cast++) {
+          for (let part = 0; part < hit.hits; part++) {
+            const offset = offsets?.[cast * hit.hits + part] ?? (cast * repeat + part * gap);
+            const at = ms(time + offset);
+            if (at < ms(start) || at > ms(end)) outside++;
+            const event = { at, time: at / 1000, slot, index, id, skill: hit.id, cast, part, order,
+              element: hit.element, gauge, icd, key: id + '/' + group };
+            events.push(event);
+            info.events.push(event);
+          }
+        }
+        cursor = Math.max(cursor, time + (count - 1) * repeat + (row.castTime || 0), info.events.at(-1).time);
+      }
+    }
+    if (unsupported.size) return { error: '轴中有' + [...unsupported].map(x => N.elements[x]).join('、') +
+      '元素伤害，暂不支持这些元素的消耗和共存。无附着的招式可把附着量设为 0。' };
+    events.sort((a, b) => a.at - b.at || a.order - b.order || a.slot - b.slot || a.index - b.index);
+    return { events, rows, start, end, implicit, estimated, outside };
+  }
+
+  function applies(event, clocks) {
+    if (!event.gauge || !elements.includes(event.element)) return false;
+    if (event.icd === 'second') return event.part === 1;
+    const [duration, hits] = icdRules[event.icd];
+    if (!duration) return true;
+    const prev = clocks.get(event.key);
+    // A hit-count reset leaves the timer intact. A timer reset resets both.
+    if (!prev || event.at - prev[0] >= duration) {
+      clocks.set(event.key, [event.at, 0]);
+      return true;
+    }
+    if (++prev[1] < hits) return false;
+    prev[1] = 0;
+    return true;
+  }
+
+  // The cast scheduler feeds this same clock incrementally so a reaction can
+  // schedule a later coordinated attack without replaying the entire prefix.
+  function auraClock({ auraInitial, auraSeed } = {}, start = 0, end = Infinity) {
+    const seed = auraInitial === 'carry' ? auraSeed : null;
+    const clocks = new Map((seed?.clocks || []).map(([k, t, n]) => [k, [t, n]]));
+    let element = seed?.element || (elements.includes(auraInitial) ? auraInitial : '');
+    let amount = seed?.amount ?? (element ? .8 : 0), rate = seed?.rate || .8 / 9.5;
+    let previous = ms(start), seconds = 0, reactions = 0;
+    const windows = [];
+    function decay(at) {
+      if (at <= previous) return;
+      const elapsed = (at - previous) / 1000;
+      if (element === 'Cryo') {
+        const from = previous / 1000, to = Math.min(end, from + Math.min(elapsed, amount / rate));
+        if (to > from) {
+          seconds += to - from;
+          if (Math.abs((windows.at(-1)?.[1] ?? -1) - from) < 1e-8) windows.at(-1)[1] = to;
+          else windows.push([from, to]);
+        }
+      }
+      amount = Math.max(0, amount - rate * elapsed);
+      if (amount < 1e-9) { element = ''; amount = 0; }
+      previous = at;
+    }
+    function apply(event) {
+      decay(event.at);
+      event.before = element;
+      event.beforeU = amount;
+      if (applies(event, clocks)) {
+        event.applied = event.gauge;
+        if (element && element !== event.element) {
+          // Superconduct consumes 1:1. Excess trigger gauge does not linger.
+          reactions++;
+          event.reacted = true;
+          amount = Math.max(0, amount - event.gauge);
+          if (amount < 1e-9) { element = ''; amount = 0; }
+        } else {
+          const incoming = .8 * event.gauge;
+          if (!element) rate = incoming / (7 + 2.5 * event.gauge);
+          element = event.element;
+          amount = Math.max(amount, incoming);
+        }
+      }
+      event.after = element;
+      event.afterU = amount;
+    }
+    function finish(until) {
+      decay(ms(until ?? end));
+      if (until != null) return { element, amount, rate,
+        clocks: [...clocks].filter(([, [t]]) => ms(until) - t < 2500).map(([key, pair]) => [key, ...pair]) };
+      return { windows, seconds, reactions };
+    }
+    return { apply, finish };
+  }
+
+  function simulateAura(state, until) {
+    const timeline = schedule(state);
+    if (timeline.error) return timeline;
+    const { events, rows, start, end } = timeline;
+    const clock = auraClock(state.combat, start, end);
+    for (const event of events) {
+      if (until != null && event.at >= ms(until)) break;
+      clock.apply(event);
+    }
+    if (until != null) return clock.finish(until);
+    for (const info of rows.values()) {
+      info.covered = info.events.filter(e => e.before === 'Cryo').length;
+      info.fraction = info.covered / info.hits;
+    }
+    return { ...timeline, ...clock.finish() };
+  }
+
+  Object.assign(N, { auraRule, timingFor, timingKeys, icdNames, auraClock, simulateAura });
+})();
+
+</script>
+<script>
+// Cast timing defaults (seconds) estimated from the two training-dummy runs.
+// Durations include the swap/cancel into the next action. Impacts are timed
+// from the button press and may outlast the actor's time on the field.
+(() => {
+  'use strict';
+  const N = globalThis.Nahida, D = globalThis.NahidaData;
+  const actors = { queen: '10000149', odette: '10000150', danica: '10000147', alyosha: '10000148', diona: '10000039' };
+  const { queen, odette, danica, alyosha, diona } = actors;
+  // Use the actual Q talent curve (including C3). The 250% multiplier is
+  // applied separately in characterEffects so the breakdown can show it.
+  const sixHits = ['11495-8-0-0', '11495-8-1-0'].map(id => {
+    const hit = D.characters[queen].hits.find(h => h.id === id);
+    return { ...hit, id: 'queen-c6-' + hit.reaction, label: '六命强化裁三 · ' +
+      (hit.reaction === 'stellarConduct' ? '星超导' : '星扩散'), requires: 'C6', queenSix: true };
+  });
+  const spec = (id, label, seconds, delay, cd = 0, burst = false) => ({
+    id, label, seconds, delay, cd, cost: burst ? D.characters[id].energy : 0
+  });
+  const skills = {
+    queenE: spec(queen, '长按 E', .63, .60, 15),
+    queenCatch: spec(queen, '切入接球', 1.03, 0),
+    queenSix: spec(queen, '点按 E · 六命强化裁三', 1.44, 1.02, 15),
+    queenN1: spec(queen, '普攻 1A', .43, .18),
+    queenN2: spec(queen, '普攻 2A', .89, .18),
+    queenN3: spec(queen, '普攻 3A', 1.41, .18),
+    // Neither dummy run contains a full 5A. Use the 3.2 s estimate paired
+    // with 1.4 s 3A in the guide linked in examples/queen-rotation.md.
+    queenN5: spec(queen, '普攻 5A', 3.20, .18),
+    queenQ: spec(queen, 'Q 永夜将明', 1.63, 1.69, 18, true),
+    queenX1: spec(queen, '裁灭一段', .72, .12),
+    queenX2: spec(queen, '裁灭二段', .60, .30),
+    queenX3: spec(queen, '裁灭三段', 1.37, .84),
+    odetteE: spec(odette, 'E 幻灵夜舞', .60, .37, 15),
+    odetteX: spec(odette, '特殊 E 破晓终奏', 1.57, .34, 15),
+    odetteQ: spec(odette, 'Q 苍羽一梦', 1.55, .50, 15, true),
+    danicaE: spec(danica, 'E 涤尘准锚', 1.10, .60, 18),
+    danicaGuard: spec(danica, '切入 · 护持之志', .96, .64, 16),
+    danicaQ: spec(danica, 'Q 净世卫仪', 1.74, 1.69, 18, true),
+    alyoshaE: spec(alyosha, '点按 E', .41, .36, 15),
+    alyoshaHold: spec(alyosha, '长按 E', 1.05, .93, 15),
+    alyoshaN1: spec(alyosha, '普攻 1A', .72, .49),
+    alyoshaN2: spec(alyosha, '普攻 2A', 1.25, .49),
+    alyoshaQ: spec(alyosha, 'Q 守猎进踞', 1.05, 1.05, 18, true),
+    dionaE: spec(diona, '长按 E', .95, .68, 15),
+    dionaTap: spec(diona, '点按 E', .52, .18, 6),
+    dionaQ: spec(diona, 'Q 最烈特调', 1.05, .96, 20, true),
+    wait: spec('', '等待 / 接球', .50, 0)
+  };
+
+  function rotationTeam(party) {
+    if (party[0] !== queen || !party.includes(alyosha) || !party.includes(danica)) return '';
+    return party.includes(odette) ? 'odette' : party.includes(diona) ? 'diona' : '';
+  }
+
+  function castAction(key, seconds, count = 1, delay) {
+    const spec = skills[key];
+    return { key, seconds: seconds ?? spec.seconds, count, delay: delay ?? spec.delay };
+  }
+
+  // With only two N3 strings the final impact is required for unsealing.
+  // The Diona recording cancels at 1.11 s, before the impact at 1.14 s.
+  // Reserve one frame after it only when deriving a new shortened combo.
+  function unsealN3(row) {
+    return { ...row, seconds: Math.max(row.seconds, Math.round(row.delay * 1000 + 960 + 17) / 1000) };
+  }
+
+  // Keep the original actions for comparisons and for switching back to C0–5.
+  // A custom C6 list (even one with the special removed) takes precedence.
+  function sixActions(rows) {
+    if (rows.some(r => r.key === 'queenSix')) return rows;
+    const out = [];
+    let armed = false;
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      out.push(r);
+      if (r.key === 'queenE') armed = true;
+      if (!armed || r.key !== 'queenQ') continue;
+      armed = false;
+      // Q → 3A × 3 becomes Q → 3A → tap E → 3A. Shorter combos
+      // need all their attacks for unsealing, so insert the tap before them.
+      const first = rows[i + 1], next = rows[i + 2];
+      if (first?.key === 'queenN3' && first.count >= 2 &&
+          (first.count >= 3 || next?.key === 'queenN3')) {
+        out.push({ ...first, count: 1 }, castAction('queenSix'));
+        if (first.count > 2) {
+          out.push(unsealN3({ ...first, count: first.count - 2 }));
+          i++;
+        } else {
+          out.push(unsealN3(next));
+          i += 2;
+        }
+      } else out.push(castAction('queenSix'));
+    }
+    return out.length <= 40 ? out : rows;
+  }
+  function forConstellation(config, cons) {
+    if (cons < 6) return config;
+    const result = { ...config };
+    for (const part of ['opener', 'second', 'loop']) {
+      result[part] = config.six?.[part] || sixActions(config[part]);
+    }
+    return result;
+  }
+
+  function newRotation(team) {
+    const a = castAction;
+    const attacks = (fast, repeating = false) => [
+      a('queenE'), a('queenN3', fast ? 1.37 : repeating ? 1.38 : 1.31), a('queenQ', fast ? 1.66 : 1.63),
+      a('queenN3', fast ? 1.35 : 1.41, 2), a('queenN3', fast ? 1.11 : 1.23),
+      a('queenX1'), a('queenN3'), a('queenX2', fast ? .45 : .60, 1, fast ? .18 : .30),
+      a('queenN3', repeating ? 1.52 : fast ? 1.40 : 1.53),
+      ...(fast ? [a('queenX3', 1.40, 1, 1.02), a('queenN3', repeating ? 1.63 : 1.34)] : [])
+    ];
+    const dance = repeating => [
+      repeating ? a('odetteE', .53, 1, .30) : a('odetteE'), a('odetteX'), a('alyoshaE'), a('alyoshaN1'),
+      a('danicaGuard'), a('danicaQ'),
+      repeating ? a('alyoshaQ', 1.33, 1, 1.42) : a('alyoshaQ', 1.42, 1, 1.42), ...attacks(false, repeating)
+    ];
+    const cat = team === 'diona';
+    // In the Diona run the second round has an extra A1. Its timings fall
+    // close to the 3.5 s coordinated-paw cooldown. Keep this round editable
+    // separately from the repeating loop instead of fixing the aura on Q.
+    const loop = cat
+      ? [a('danicaGuard', .96, 1, .66), a('danicaQ', 1.77, 1, 1.68), a('alyoshaE', .82),
+        a('alyoshaQ', .83), a('dionaE'), a('dionaQ'), ...attacks(true, true)]
+      : dance(true);
+    const second = cat
+      ? [a('danicaGuard', .96, 1, .66), a('danicaQ', 1.77, 1, 1.68), a('alyoshaE'),
+        a('alyoshaN1', .86, 1, .40), a('alyoshaQ', 1.11, 1, 1.29),
+        a('dionaE', .92, 1, .70), a('dionaQ'), ...attacks(true), a('wait', .18)]
+      : N.copy(loop);
+    // In 奥不开大, Alyosha's E hits at 22.83 on the dummy. Danica takes
+    // the field ~0.7 s later. Her Q fills during the guard animation, before
+    // guard damage at 24.27. Travel is an editable close-range estimate.
+    return {
+      team, enabled: true, rounds: 3, ignoreEnergy: false, initial: 0, favonius: 'one', travel: 1.05, cryo: 'simulate',
+      pawParticles: 4, preAnchor: cat, preParticles: cat, separateSecond: cat,
+      opener: cat
+        ? [a('alyoshaE', 1.25, 1, 1.05), a('alyoshaN2', 1.33), a('alyoshaQ', .73),
+          a('dionaE', 1.37), ...attacks(true)]
+        : [a('danicaE'), ...dance()],
+      second, loop
+    };
+  }
+
+  function restoreRotation(raw) {
+    if (!raw || !['odette', 'diona'].includes(raw.team)) return null;
+    const config = newRotation(raw.team);
+    const allowed = Object.values(actors).filter(id => id !== actors[raw.team === 'diona' ? 'odette' : 'diona']);
+    function restoreList(list) {
+      if (!Array.isArray(list)) return;
+      const rows = list.filter(r => Object.hasOwn(skills, r?.key) &&
+        (r.key === 'wait' || allowed.includes(skills[r.key].id)));
+      if (rows.length) return rows.slice(0, 40).map(r => castAction(r.key,
+        N.clamp(N.num(r.seconds, skills[r.key].seconds), .1, 30), N.int(r.count, 1, 6, 1),
+        N.clamp(N.num(r.delay, skills[r.key].delay), 0, 10)));
+    }
+    for (const part of ['opener', 'second', 'loop']) {
+      config[part] = restoreList(raw[part]) || config[part];
+      const edited = restoreList(raw.six?.[part]);
+      if (edited) (config.six ??= {})[part] = edited;
+    }
+    if ([2, 3].includes(raw.finish)) config.finish = raw.finish;
+    config.rounds = N.int(raw.rounds, 1, 6, config.rounds);
+    config.ignoreEnergy = raw.ignoreEnergy === true;
+    config.initial = N.clamp(N.num(raw.initial, config.initial), 0, 100);
+    config.pawParticles = N.clamp(N.num(raw.pawParticles, 4), 0, 5);
+    config.travel = N.clamp(N.num(raw.travel, config.travel), 0, 5);
+    if (['one', 'none', 'each', ...allowed].includes(raw.favonius)) config.favonius = raw.favonius;
+    if (typeof raw.preAnchor === 'boolean') config.preAnchor = raw.preAnchor;
+    if (typeof raw.preParticles === 'boolean') config.preParticles = raw.preParticles;
+    if (typeof raw.separateSecond === 'boolean') config.separateSecond = raw.separateSecond;
+    if (['simulate', true, false, null].includes(raw.cryo)) config.cryo = raw.cryo;
+    else config.cryo = 'simulate';
+    config.enabled = raw.enabled !== false;
+    return config;
+  }
+
+  N.queenActions = { actors, skills, sixHits, rotationTeam, castAction, newRotation, restoreRotation, forConstellation, unsealN3 };
+})();
+
+</script>
+<script>
+// Energy is checked against the requested casts. A failed cast is flagged,
+// then the next interval starts empty. Never borrow particles from a later Q.
+(() => {
+  'use strict';
+  const N = globalThis.Nahida, D = globalThis.NahidaData;
+
+  function particleEnergy(element, particle, onField, size = 4) {
+    const unit = particle === 'clear' ? 2 : particle === element ? 3 : 1;
+    return unit * (onField ? 1 : 1 - .1 * size);
+  }
+
+  function auditEnergy(score, rotation) {
+    const { casts, gains, swaps, limit, config } = rotation;
+    const requests = casts.filter(c => c.cost).map(c => ({ at: c.at, request: c }));
+    // At an exact tie the button must already be available to the player.
+    const events = requests.concat(gains).sort((a, b) => a.at - b.at || !!b.request - !!a.request);
+    const energy = [];
+    for (const m of score.members) {
+      const { id, name } = m;
+      const { energy: cap, element } = D.characters[id];
+      const er = Math.max(0, m.rows[0].lead.panel.er);
+      const checks = [], receipts = [];
+      let current = cap * config.initial / 100, opening = current;
+      let raw = 0, flat = 0, overflow = 0, required = 0, start = 0;
+      let active = '', entered = 0, next = 0, handoff;
+      let full = current === cap ? { at: 0, label: '开局满能量' } : null;
+      for (const event of events) {
+        const { at, request } = event;
+        while (swaps[next]?.at <= at) {
+          const swap = swaps[next++];
+          active = swap.id;
+          entered = swap.at;
+          if (active !== id) handoff = null;
+        }
+        if (request) {
+          if (request.id !== id) continue;
+          const missing = Math.max(0, request.cost - current);
+          const need = Math.max(0, request.cost - opening - flat);
+          const threshold = !need ? 0 : raw ? need * 100 / raw : Infinity;
+          required = Math.max(required, threshold);
+          const check = { at, start, round: request.round, forecast: at >= limit,
+            cost: request.cost, before: current, opening, missing, threshold, raw, flat, overflow, full };
+          if (active === id) check.entered = entered;
+          if (missing > 1e-7 && handoff && handoff.extra + 1e-7 >= missing) check.handoff = handoff;
+          checks.push(check);
+          request.energy = check;
+          start = at;
+          current = opening = raw = flat = overflow = 0;
+          full = null;
+          handoff = null;
+          continue;
+        }
+        if (event.target && event.target !== id) continue;
+        const base = event.particles ? event.particles *
+          particleEnergy(element, event.element, active === id, score.members.length) : 0;
+        const add = base * er / 100 + (event.flat || 0);
+        const excess = Math.max(0, current + add - cap);
+        raw += base;
+        flat += event.flat || 0;
+        overflow += excess;
+        current = Math.min(cap, current + add);
+        if (!full && current >= cap - 1e-7) {
+          full = { at, label: event.label, active: event.particles ? active : '' };
+        }
+        receipts.push({ at, created: event.created, label: event.label, particles: event.particles, element: event.element,
+          active, base, add, excess, after: current });
+        // A particle caught just before the swap can explain a shortfall.
+        // Report only the difference for this batch, without changing events.
+        const swap = swaps[next];
+        if (event.particles && active !== id && swap?.id === id && swap.at - at <= 500) {
+          const extra = (event.particles * particleEnergy(element, event.element, true) - base) * er / 100;
+          if (!handoff || extra > handoff.extra)
+            handoff = { label: event.label, active, early: swap.at - at, extra };
+        }
+        // Identify a near miss without moving the button press or counting
+        // the late particle a second time. A wait still needs a fresh run.
+        const prev = checks.at(-1);
+        if (prev?.missing > 1e-7 && !prev.late && event.particles && event.created < prev.at &&
+            at - prev.at <= 500 && add + 1e-7 >= prev.missing) {
+          prev.late = { at, label: event.label, add, delay: at - prev.at };
+        }
+      }
+      const worst = checks.reduce((max, c) => Math.max(max, c.missing), 0);
+      energy.push({ id, name, cap, er, required, worst, checks, receipts });
+    }
+    return energy;
+  }
+
+  Object.assign(N, { particleEnergy, auditEnergy });
+})();
+
+</script>
+<script>
+// Compile action lists into ordinary editable rows. One chronological queue is
+// shared by the four actors, including effects still active across a swap.
+(() => {
+  'use strict';
+  const N = globalThis.Nahida, D = globalThis.NahidaData;
+  const { actors, skills, rotationTeam, restoreRotation, forConstellation, castAction } = N.queenActions;
+  const { queen, odette, danica, alyosha, diona } = actors;
+  const ms = n => Math.round(n * 1000);
+  const ready = (timers, key, at, interval) => {
+    if (timers[key] > at) return false;
+    timers[key] = at + interval;
+    return true;
+  };
+  const enabledRotation = state => state.rotation?.enabled &&
+    rotationTeam(state.party) === state.rotation.team;
+
+  function planCasts(config) {
+    const casts = [], swaps = [], rounds = [], problems = [], cooldowns = {};
+    const report = (cast, text) => problems.push({ at: cast.at, key: cast.key, id: cast.id, round: cast.round, text });
+    let at = 0, current = '', limit = 0;
+    // The extra loop(s) check the next Q and recurring cooldowns. They are
+    // never included in damage, in uptime or in the DPS denominator.
+    const n = Math.max(config.separateSecond ? 4 : 3, config.rounds + 1);
+    for (let round = 1; round <= n; round++) {
+      const start = at, part = round === 1 ? 'opener' : round === 2 && config.separateSecond ? 'second' : 'loop';
+      let actions = config[part];
+      // The two 120 s dummy examples spend the last swap on normal attacks.
+      // Do not change an edited end combo or any following forecast loop.
+      const finish = round === 6 && config.rounds === 6 && config.finish &&
+        actions.at(-2)?.key === 'queenX3' && actions.at(-1)?.key === 'queenN1';
+      if (finish) actions = [...actions.slice(0, -1), castAction('queenN3', 1.52),
+        castAction('queenN3', 1.41, config.finish - 1)];
+      for (const [index, action] of actions.entries()) {
+        const { key, seconds, delay, count } = action, spec = skills[key];
+        for (let repeat = 0; repeat < count; repeat++) {
+          const id = spec.id || current;
+          const cast = { id, at, end: at + ms(seconds), hit: at + ms(delay), delay: ms(delay),
+            key, round, part, index, repeat, cost: spec.cost, swapped: id !== current };
+          if (cast.swapped) {
+            const last = swaps.at(-1);
+            if (last && swaps.length > 1 && cast.at < last.at + 1000)
+              report(cast, '切人冷却还差 ' + (last.at + 1000 - at) / 1000 + ' 秒');
+            swaps.push({ at, id });
+            current = id;
+          }
+          const cdKey = ({ dionaTap: 'dionaE', alyoshaHold: 'alyoshaE' })[key] || key;
+          if (spec.cd) {
+            const left = (cooldowns[cdKey] || 0) - at;
+            if (left > 0) report(cast, '技能冷却还差 ' + left / 1000 + ' 秒');
+            cooldowns[cdKey] = at + ms(spec.cd);
+          }
+          casts.push(cast);
+          at = cast.end;
+        }
+      }
+      rounds.push({ start, end: at, round, part });
+      if (round === config.rounds) {
+        limit = finish ? 120000 : at;
+        if (finish) at = Math.max(limit, at);
+      }
+    }
+    return { casts, rounds, swaps, limit, problems, report, config, gains: [] };
+  }
+
+  function compileRotation(source, cryoBefore) {
+    const config = forConstellation(restoreRotation(source.rotation), source.builds[queen].cons);
+    const plan = planCasts(config);
+    const { casts, report, limit, gains, swaps } = plan;
+    const state = { ...source, builds: { ...source.builds }, combat: { ...source.combat,
+      autoDuration: false, duration: limit / 1000, auraStart: 0, auraInitial: 'empty', cryo: config.cryo } };
+    delete state.rotation;
+    delete state.combat.auraSeed;
+    const members = {}, party = state.party;
+    for (const [i, id] of party.entries()) {
+      // This axis models actual casts by all four characters. A support's
+      // manual-axis "buffs only" setting is restored when leaving this mode.
+      state.builds[id] = { ...source.builds[id], mode: 'axis', axis: [], damageEnabled: true };
+      // The old single-hit editor can have its own talent switches. Use the
+      // same party-wide settings as the generated hits for all cast triggers.
+      members[id] = N.member(state, id, i);
+    }
+    const clock = N.auraClock(), timers = {};
+    const horizon = plan.rounds.at(-1).end;
+    const queue = casts.map(cast => ({ at: cast.at, cast }));
+    let index = 0, active = '', round = 1, last = -1, order = 0;
+    function enqueue(event) {
+      if (event.at >= horizon) return;
+      let lo = index, hi = queue.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1;
+        if (queue[mid].at <= event.at) lo = mid + 1;
+        else hi = mid;
+      }
+      queue.splice(lo, 0, event);
+    }
+    function emit(id, skill, at, label, more = {}) {
+      enqueue({ id, skill, at, label, ...more });
+    }
+    function particles(at, label, element, count) {
+      if (!config.ignoreEnergy && count)
+        gains.push({ at: at + ms(config.travel), created: at, label, element, particles: count });
+    }
+    function refund(at, label, target, flat) {
+      if (!config.ignoreEnergy) gains.push({ at, label, target, flat });
+    }
+    let anchor = config.preAnchor ? 24400 : 0, will = 0, guard = 0, danicaBuff = 0;
+    // The pre-cast in 女皇5金无奥 lands at the start of the challenge.
+    // Its damage is outside the log but the purple particles are in flight.
+    if (config.preAnchor && config.preParticles) {
+      timers['particles-' + danica] = 16000;
+      particles(0, '达妮卡 · 开场定锚', 'Electro', 5);
+    }
+    const song = {}, constellation = id => members[id]?.cons || 0;
+    const fillSong = () => { for (const id of party) song[id] = 10; };
+    if (anchor) fillSong();
+    let glory = 0, medal = 0, releaseAt = 0, execution = 0, progress = 0, sealTime = 0;
+    let sixArmedAt = null;
+    let shadow = 0, shadowStart = 0, special = 0, dance = 0, dream = 0;
+    let hunt = 0, marked = 0, hunter = 0, huntStacks = 0, snapshot;
+    let cat = 0, drink = 0, bow = 0, bowStacks = 0;
+    let field = 0, fieldTick = 0, stacks = 0, applications = 0;
+    let silver = 0, extensions = 0;
+    const feather = [], noblesse = {}, tenacity = {}, hearth = {};
+    const timedSets = [], overrides = [];
+    for (const id of party) {
+      const m = members[id];
+      if (m.sets.get('15007') === 4) timedSets.push([id, 'set15007.active', noblesse]);
+      if (m.sets.get('15017') === 4) timedSets.push([id, 'set15017.active', tenacity]);
+      if (m.sets.get('15048') === 4) timedSets.push([id, 'set15048.active', hearth]);
+      if (Object.keys(m.config.options).length) overrides.push([id, m.config.options]);
+    }
+    const bowOwners = party.filter(id => members[id].weapon.id === '15437');
+    const winterFeather = members[odette]?.weapon.id === '11520';
+    const addField = members[queen].a4 ? 1 : 0;
+    let offAt = null, transferred = 0;
+    const hunterStacks = at => at < hunter ? huntStacks : 0;
+    function transferAt(at) {
+      if (at >= shadow) return -1;
+      const elapsed = transferred + (offAt == null ? 0 : at - offAt);
+      return Math.min(4, Math.floor(elapsed / 1000));
+    }
+    function conditions(at, id, isHunter) {
+      const opts = {};
+      const share = releaseAt > 0 && at < releaseAt + 8000;
+      opts[queen] = { 'char.mode': at < medal ? 'glory' : 'none', 'char.sealed': share ? 3 : 0,
+        'char.shared': share, 'w15517.active': at < silver };
+      opts[danica] = { 'char.anchor': at < anchor, 'char.mode': at < guard ? 'guard' : 'none',
+        'char.glow': at < field, 'char.burst': at < danicaBuff, 'char.song': song[id] > 0 };
+      opts[alyosha] = { 'char.stacks': hunterStacks(at), 'char.snapshot': !!(isHunter && hunterStacks(at)) };
+      if (members[odette]) opts[odette] = { 'char.burst': at < dream,
+        'char.mode': at < shadow && at < field ? 'stellarConduct' : 'none' };
+      if (members[diona]) opts[diona] = { 'char.burst': at < drink, 'char.glow': at < field };
+      for (const [owner, key, times] of timedSets) opts[owner][key] = at < times[owner];
+      for (const owner of bowOwners) opts[owner]['w15437.active'] = at < bow;
+      for (const [owner, values] of overrides) Object.assign(opts[owner], values);
+      return opts;
+    }
+
+    function summon(at, refresh) {
+      const old = at < shadow && refresh;
+      shadow = at + 20000;
+      if (!old) {
+        shadowStart = at;
+        offAt = active === odette ? null : at;
+        transferred = 0;
+        dance = 0;
+        enqueue({ at: at + 2250, step: 0, shadowStart });
+      }
+    }
+    function rotate(c) {
+      const { id, key, at, hit } = c;
+      round = c.round;
+      if (key === 'wait') return;
+      if (c.swapped) {
+        if (active === odette && at < shadow) offAt = at;
+        if (id === odette && offAt != null) { transferred += at - offAt; offAt = null; }
+        if (active === queen) {
+          if (releaseAt > at) report(c, '队友尚未解封，还差 ' + (releaseAt - at) / 1000 + ' 秒');
+          glory = 0;
+        }
+        active = id;
+      }
+      if (c.cost) noblesse[id] = at + 12000;
+      if (id === queen && (key === 'queenE' || key === 'queenQ' || key.startsWith('queenX'))) {
+        silver = at + 6000;
+        extensions = 0;
+      }
+      if (key === 'danicaGuard' || (key === 'danicaQ' && c.swapped)) {
+        const available = (at < anchor && will >= 100) || (constellation(danica) >= 2 && !guard);
+        if (available && c.swapped && ready(timers, 'guard', at, 16000)) {
+          if (key === 'danicaQ') report(c, '切入会自动护持，请在 Q 前加入「切入 · 护持之志」以计入动作占场和接球时间');
+          will = 0;
+          anchor = guard = at + 25000;
+          fillSong();
+          emit(id, '11472-1-0-0', key === 'danicaGuard' ? hit : at + ms(skills.danicaGuard.delay), '护持之志', { particle: 5 });
+          if (constellation(id) && ready(timers, 'maid-c1', at, 14000)) refund(at, '达妮卡一命', id, 20);
+        } else if (key === 'danicaGuard') report(c, '护持需要有效定锚、100 心意和重新切入');
+      }
+      switch (key) {
+        case 'danicaE':
+          if (at >= anchor) { will = 0; anchor = at + 25000; fillSong(); }
+          emit(id, '11472-0-0-0', hit, '涤尘准锚', { particle: 5 });
+          break;
+        case 'danicaQ':
+          if (at >= guard) report(c, '施放 Q 时未进入御前护卫');
+          else danicaBuff = at + 20000;
+          for (const [part, dt, middle] of [['0-1',0], ['0-0',0], ['1-0',120,0], ['1-0',270,1],
+            ['1-0',480,2], ['2-1',1020], ['2-0',1020]]) {
+            emit(id, '11475-' + part + '-0', hit + dt, '净世卫仪', { middle, needsField: part.endsWith('-1') });
+          }
+          break;
+        case 'odetteE':
+          special = at + 6000;
+          enqueue({ at: hit, summon: true });
+          emit(id, '11502-0-0-0', hit, '幻灵夜舞', { particle: 5 });
+          break;
+        case 'odetteQ':
+          special = at + 6000;
+          enqueue({ at: hit, summon: true, refresh: true });
+          dream = at + 20000;
+          for (let j = 0; j < 3; j++) emit(id, '11505-0-0-0', hit + j * 160, '苍羽一梦 · 斩击');
+          emit(id, '11505-1-0-0', hit + 630, '苍羽一梦 · 终段');
+          break;
+        case 'odetteX':
+          if (at >= special || at >= shadow) { report(c, '特殊 E 需要在普通 E 或 Q 召唤倒影后 6 秒内施放'); break; }
+          special = 0;
+          dance = hit + 840;
+          for (const dt of [0, 120, 270]) emit(id, '11502-1-0-0', hit + dt, '破晓终奏 · 持续冰伤', { particle: 5 });
+          emit(id, '11502-2-0-0', dance, '破晓终奏 · 星超导');
+          if (constellation(id)) emit(id, 'passive-C1-0', dance, '共舞结束 · 一命追击');
+          break;
+        case 'alyoshaE': case 'alyoshaHold':
+          emit(id, key === 'alyoshaE' ? '11482-0-0-0' : '11482-1-0-0', hit, '伏袭霆击', { particle: 5, mark: true });
+          break;
+        case 'alyoshaN1': case 'alyoshaN2':
+          emit(id, '11481-0-0-0', hit, '普攻 A1');
+          if (key === 'alyoshaN2') emit(id, '11481-1-0-0', hit + 390, '普攻 A2');
+          break;
+        case 'alyoshaQ':
+          hunt++;
+          snapshot = { opts: conditions(at, id, true), stacks, transfers: transferAt(at) };
+          for (let j = 0; j < (constellation(id) >= 2 ? 10 : 7); j++) {
+            emit(id, '11485-0-0-0', hit + j * 2000, '轰霆猎场', { hunt });
+            emit(id, '11485-1-0-0', hit + j * 2000 + 630, '图加林', { hunt, bite: true });
+          }
+          break;
+        case 'dionaE': case 'dionaTap': {
+          cat = at + 20000;
+          const hold = key === 'dionaE';
+          const offsets = hold ? [0, 0, 60, 60, 60] : [0, 30];
+          offsets.forEach((dt, j) => emit(id, '10392-0-0-0', hit + dt, '冻冻猫猫爪',
+            { particle: j ? 0 : config.pawParticles * offsets.length / 5 }));
+          break;
+        }
+        case 'dionaQ':
+          drink = hit + 12000;
+          emit(id, '10395-0-0-0', hit, '最烈特调');
+          for (let j = 1; j <= 6; j++) emit(id, '10395-1-0-0', hit + j * 2000, '领域持续伤害');
+          if (constellation(id)) refund(at + 15180, '迪奥娜一命', id, 15);
+          break;
+        case 'queenE':
+          glory = at + 15000;
+          medal = at + 20000;
+          sixArmedAt = constellation(queen) >= 6 ? at : null;
+          emit(id, '11492-1-0-0', hit, '长按 E', { particle: 5 });
+          break;
+        case 'queenSix':
+          // This tap spends the C6 proc, never a normal execution stage.
+          if (sixArmedAt == null || at >= glory || (releaseAt && sealTime >= sixArmedAt && at >= releaseAt)) {
+            report(c, '六命强化裁三需在长按 E 后、队友解封前点按一次 E');
+            break;
+          }
+          sixArmedAt = null;
+          silver = at + 6000;
+          extensions = 0;
+          emit(id, 'queen-c6-stellarConduct', hit, '六命强化裁三');
+          break;
+        case 'queenQ':
+          if (at >= glory) report(c, '永夜将明需要先长按 E 进入荣耀');
+          sealTime = at;
+          progress = execution = 0;
+          releaseAt = at + 14000;
+          if (glory > at) glory += 14000;
+          emit(id, '11495-4-0-0', hit, 'Q 永夜将明');
+          break;
+        default:
+          if (key.startsWith('queenN')) {
+            if (at >= glory) report(c, '当前普攻未获得荣耀加护');
+            const count = Number(key.at(-1));
+            // Measured 3A, then approximate the two triple-hit attacks of
+            // 5A. Keep the last impact distinct from the recovery animation.
+            const offsets = [[0], [250, 500], [960], [1330, 1560, 1820], [2160, 2490, 2780]];
+            const endHit = hit + offsets[count - 1].at(-1);
+            if (endHit > c.end + 50) report(c, '普攻末段晚于下一动作 ' + (endHit - c.end) / 1000 + ' 秒，请检查占场或首击延迟');
+            for (let j = 0; j < count; j++) {
+              const parts = offsets[j];
+              parts.forEach((dt, p) => emit(id, '11492-' + (4 + j) + '-0-0', hit + dt, '普攻 A' + (j + 1),
+                { normal: j, last: p === parts.length - 1, source: c }));
+            }
+          } else if (key.startsWith('queenX')) {
+            const stage = Number(key.at(-1));
+            if (!releaseAt || at >= sealTime + 14000 || stage !== execution + 1) {
+              report(c, '需按 Q → 裁灭一段 → 二段 → 三段的顺序，且在 14 秒内完成');
+              break;
+            }
+            if (stage === 1 && at < releaseAt)
+              report(c, '解封进度不足 120，请先补普攻或等待 ' + (releaseAt - at) / 1000 + ' 秒');
+            execution = stage;
+            if (stage === 1) {
+              for (let j = 0; j < 5; j++) emit(id, '11495-5-0-0', hit + j * 100, '裁灭一段 · 冰伤');
+            }
+            emit(id, '11495-' + (5 + stage) + '-0-0', hit + (stage === 1 ? 480 : 0), skills[key].label);
+          }
+      }
+    }
+
+    function gainsOnHit(e, skill, star) {
+      const { id, at, reacted } = e, m = members[id];
+      const weapon = m.weapon.id, params = m.refinement?.params || [];
+      // The two signature weapons have damage effects on the same trigger
+      // as their refunds. Keep those effects even when skipping particles.
+      if (config.ignoreEnergy && weapon !== '11520' && weapon !== '15517') return;
+      if (e.particle) {
+        const icd = ({ [queen]: 14000, [odette]: 12000, [danica]: 16000 })[id] || 0;
+        if (ready(timers, 'particles-' + id, at, icd))
+          particles(at, m.display + ' · ' + e.label, m.element, e.particle);
+      }
+      if (reacted && state.combat.resonance && ready(timers, 'electro', at, 5000))
+        particles(at, '双雷共鸣', 'Electro', 1);
+      if (reacted && constellation(alyosha) && ready(timers, 'hunter-c1', at, 18000))
+        refund(at, '阿罗夏一命', alyosha, 15);
+      const fav = config.favonius;
+      if (id === active && (m.config.overrides.cr ?? 1) > 0 && ['11401', '12401', '13407', '15401'].includes(weapon) &&
+          (fav === 'one' || fav === 'each' || fav === id) &&
+          (fav !== 'one' || timers.favRound !== round) && ready(timers, 'fav-' + id, at, ms(params[1]))) {
+        timers.favRound = round;
+        particles(at, m.display + ' · 西风', 'clear', 3);
+      }
+      if (id === odette && weapon === '11520') {
+        while (feather[0] <= at) feather.shift();
+        if (skill.group === 'E' && ready(timers, 'feather', at, 100)) {
+          if (feather.length === 3) feather.shift();
+          feather.push(at + 8000);
+        }
+        if (feather.length === 3 && (star || reacted) && ready(timers, 'winter', at, 3500))
+          refund(at, '白湖冬羽', id, params[0]);
+      }
+      if (id === queen && weapon === '15517' && (star || reacted)) {
+        if (at < silver && extensions < 8 && ready(timers, 'silver-extension', at, 100)) {
+          silver += 3000;
+          extensions++;
+        }
+        if (ready(timers, 'silver', at, 18000)) refund(at, '银昼', id, params[5]);
+      }
+      if (star && id === active && at < guard && constellation(danica) >= 4 && ready(timers, 'guard-c4', at, 3500))
+        for (const k of party) if (k !== danica) refund(at, '达妮卡四命', k, 3);
+    }
+
+    function onImpact(e) {
+      const { at, id } = e;
+      if (e.hunt && e.hunt !== hunt || e.needsField && at >= field) return;
+      if (e.normal != null) {
+        if (active !== queen) {
+          if (!e.source.cancelled) report(e.source, '切人时普攻还没命中，已取消未命中的段数');
+          e.source.cancelled = true;
+          return;
+        }
+        if (at >= glory) {
+          if (!e.last) return;
+          e.skill = '11491-' + e.normal + '-0-0';
+        } else if (e.last && at < field) {
+          e.skill = '11492-' + (9 + e.normal) + '-0-0';
+          e.label += ' · 星超导';
+        } else e.label += ' · 冰伤';
+        // A multi-hit attack contributes once, after its last hit. Reaching
+        // 120 releases the team even when the player never uses execution.
+        if (e.last && at < releaseAt && at < glory && e.source.at >= sealTime) {
+          progress += [10, 20, 20, 30, 30][e.normal];
+          releaseAt = Math.max(at, Math.min(releaseAt, sealTime + (120 - progress) * 200));
+        }
+      }
+      const skill = N.skillFor(D.characters[id], e.skill);
+      const star = skill.reaction === 'stellarConduct';
+      const rule = N.auraRule(skill);
+      e.element = skill.element;
+      e.key = id + '/' + rule.group;
+      e.icd = e.middle == null ? rule.icd : 'every';
+      e.gauge = e.middle == null ? rule.gauge : +(e.middle === 1);
+      clock.apply(e);
+      if (at < limit) {
+        const v = N.newRow(D.characters[id], e.skill);
+        if (!cryoBefore)
+          v.name = '第' + round + '轮 · ' + (at / 1000).toFixed(3).replace(/0$/, '') + 's · ' + e.label;
+        v.hitTime = at / 1000;
+        // Candidate scoring can use the pre-hit aura from this very pass.
+        // The editable calculator also builds the complete timeline and log.
+        cryoBefore?.set(v, e.before === 'Cryo');
+        if (last === at) v.hitOrder = ++order;
+        else { last = at; order = 0; }
+        v.hits = 1;
+        if (e.middle != null) { v.gauge = e.gauge; v.icd = e.icd; }
+        v.offField = id !== active;
+        v.stellarField = at < field;
+        v.stacks = e.hunt ? snapshot.stacks : stacks;
+        v.odetteTransfers = e.hunt ? snapshot.transfers : transferAt(at);
+        v.independent = true;
+        // The search never edits per-hit options. Ordinary exported rows
+        // still get independent copies, including the weapon's live stacks.
+        v.localOptions = e.hunt ? (cryoBefore && !winterFeather ? snapshot.opts : N.copy(snapshot.opts))
+          : conditions(at, id, false);
+        if (winterFeather)
+          v.localOptions[odette]['w11520.stacks'] ??= feather.filter(end => end > at).length;
+        state.builds[id].axis.push(v);
+      }
+      gainsOnHit(e, skill, star);
+      if (e.reacted && !field) {
+        stacks = addField;
+        applications = 0;
+        fieldTick = at + 4000;
+      } else if (field && e.applied) applications++;
+      if (e.reacted) field = at + 6000;
+      if (star || e.reacted) hearth[id] = at + 12000;
+      if (skill.kind === 'skill' && ready(timers, 'tenacity-' + id, at, 500)) tenacity[id] = at + 3000;
+      if (members[id].weapon.id === '15437' && ['E', 'Q'].includes(skill.group) && at >= bow &&
+          ready(timers, 'bow', at, 30) && ++bowStacks === 3) {
+        bow = at + 12000;
+        bowStacks = 0;
+      }
+      if ((e.mark || e.bite) && (at < marked || e.bite && constellation(alyosha) >= 2)) {
+        huntStacks = Math.min(constellation(alyosha) >= 6 ? 2 : 1, hunterStacks(at) + 1);
+        hunter = at + 15000;
+        marked = 0;
+      } else if (e.mark) marked = at + 15000;
+      if (star && song[id]) song[id]--;
+      // Coordinated attacks are scheduled by their actual trigger, never by
+      // assuming a periodic stream when the player is idle or off the field.
+      if (id === active && id !== danica && at < anchor && ['Cryo', 'Electro'].includes(e.element)) {
+        if (ready(timers, 'will', at, 100)) will = Math.min(100, will + 50);
+        if (ready(timers, 'anchor', at, 1500)) emit(danica, '11472-3-0-0', at + 120, '准雷定锚协同');
+      }
+      if (e.reacted && at < cat && members[diona]?.unlocked && ready(timers, 'cat', at, 3500))
+        for (const dt of [240, 270, 270]) emit(diona, '10392-0-0-0', at + dt, '珍选秘藏 · 协同猫爪');
+      if (star && constellation(odette) >= 4 && ready(timers, 'dance-c4', at, 3500))
+        emit(odette, 'passive-C4-2', at + 120, '雪鹄之梦 · 四命协同');
+    }
+
+    while (index < queue.length) {
+      const e = queue[index++], { at } = e;
+      while (field && fieldTick <= at && fieldTick < field) {
+        stacks = Math.min(12, applications + addField);
+        fieldTick += 4000;
+        applications = 0;
+      }
+      if (at >= field) field = stacks = 0;
+      if (e.cast) rotate(e.cast);
+      else if (e.summon) summon(at, e.refresh);
+      else if (e.step != null) {
+        if (at >= shadow || e.shadowStart !== shadowStart) continue;
+        const part = e.step % 2 ? 5 : 3;
+        const name = (part === 3 ? '拂羽' : '旋翼') + (e.step + 1);
+        emit(odette, '11502-' + part + '-0-0', at, name + ' · 冰伤');
+        if (dance && at >= dance && at < field) emit(odette, '11502-' + (part + 1) + '-0-0', at, name + ' · 星超导');
+        // Alternating cadence from the dummy log. The tenth hit is just
+        // inside the 20 s lifetime if the shadow is allowed to finish.
+        enqueue({ at: at + (part === 3 ? 1870 : 2090), step: e.step + 1, shadowStart });
+      } else onImpact(e);
+    }
+    for (const id of party) {
+      const b = state.builds[id];
+      // The editor always needs a selectable row, including an idle support.
+      if (!b.axis.length) b.axis.push({ ...N.newRow(D.characters[id]), count: 0, name: '本轴未命中' });
+    }
+    gains.sort((a, b) => a.at - b.at);
+    plan.problems.sort((a, b) => a.at - b.at);
+    delete plan.report;
+    plan.state = state;
+    return plan;
+  }
+
+  function scoreRotation(state, calculate) {
+    const plan = compileRotation(state);
+    const result = calculate(plan.state);
+    // Keep the same cast times, weapon effects and damage. Only the energy
+    // requirement for a burst is optional, even in the extra loop.
+    plan.energy = plan.config.ignoreEnergy ? [] : N.auditEnergy(result, plan);
+    plan.feasible = plan.problems.length === 0 && plan.energy.every(m => m.worst < 1e-7);
+    result.rotation = plan;
+    return result;
+  }
+  Object.assign(N, { enabledRotation, compileRotation, scoreRotation });
 })();
 
 </script>
@@ -5778,13 +6928,15 @@ globalThis.NahidaPresetsNew = {
   const { rollValues: unit, mainStats, int } = N;
   const plans = new Map();
 
-  function cacheKey(state) {
+  function cacheKey(state, aura) {
     const members = state.party.map((id, i) => {
       if (!id) return null;
       const { savedAxis, single, axis, mode, damageEnabled, optimize, sub, mains, otherGear, ...gear } = state.builds[id];
       return i === 0 ? [id, gear, optimize, mains, mode, mode === 'axis' ? axis : single] : [id, gear, mains, sub];
     });
-    return JSON.stringify([members, state.enemy, state.combat, state.tweaks]);
+    // A teammate's timing or ICD can change the optimal crit distribution.
+    const coverage = aura?.rows && N.editableRows(state.builds[state.party[0]]).map(r => aura.rows.get(r)?.fraction);
+    return JSON.stringify([members, state.enemy, state.combat, state.tweaks, coverage]);
   }
 
   function totalStats(mains, sub) {
@@ -5891,13 +7043,18 @@ globalThis.NahidaPresetsNew = {
   }
 
   const better = (score, top) => score > top + Math.max(1, Math.abs(top)) * 1e-12;
-  function search(state, build) {
+  function search(state, build, aura) {
     const budget = int(build.optimize.budget, 0, 45, 35);
-    const actions = N.mapActions(build, true, (item, count, history) =>
-      count ? N.projectHit(state, item, count, history) : null);
+    const actions = N.mapActions(build, true, (item, count, history, cryo) =>
+      count ? N.projectHit(N.withCryo(state, cryo), item, count, history) : null,
+    aura, (dry, ice, info) => ({ dry, ice, fraction: info.fraction }));
     const weights = new Map();
-    for (const row of actions) {
-      if (row && !row.hit.locked) weights.set(row, (weights.get(row) || 0) + row.count);
+    const add = (row, f) => {
+      if (row && f && !row.hit.locked) weights.set(row, (weights.get(row) || 0) + row.count * f);
+    };
+    for (const action of actions) {
+      if (action?.ice) { add(action.ice, action.fraction); add(action.dry, 1 - action.fraction); }
+      else add(action, 1);
     }
     const rows = [...weights].map(([row, count]) => ({ ...row, count }));
     const useful = candidates(rows, build);
@@ -6047,17 +7204,268 @@ globalThis.NahidaPresetsNew = {
       pieces: N.splitRolls(bestMains, bestRolls), score: best };
   }
 
-  function optimizeArtifacts(state) {
+  function optimizeArtifacts(state, aura) {
+    if (N.enabledRotation(state)) return optimizeArtifacts(N.compileRotation(state).state);
     state = N.timedState(state);
-    const key = cacheKey(state);
+    if (aura === undefined) aura = N.prepareAura(state);
+    const key = cacheKey(state, aura);
     if (plans.has(key)) return plans.get(key);
-    const plan = search(state, state.builds[state.party[0]]);
+    const plan = search(state, state.builds[state.party[0]], aura);
     // Keep one comparison table, including the largest weapon class.
     if (plans.size >= 96) plans.delete(plans.keys().next().value);
     plans.set(key, plan);
     return plan;
   }
   Object.assign(N, { optimizeArtifacts });
+})();
+
+</script>
+<script>
+// Common queen teams. Each candidate runs the same timeline, aura and
+// damage rules as an edited rotation. Search never modifies the user's axis.
+(() => {
+  'use strict';
+  const N = globalThis.Nahida;
+  const { skills, castAction: action, newRotation, forConstellation, actors } = N.queenActions;
+  const ms = seconds => Math.round(seconds * 1000);
+
+  // Match the successive 3A groups in the recorded loop. A hand-edited
+  // duration/delay follows that action, without turning its count into a
+  // multiplier on every generated combo.
+  function timings(config) {
+    const preset = newRotation(config.team);
+    const find = (rows, key, after, i) => {
+      if (!after) return rows.find(a => a.key === key);
+      const start = rows.findIndex(a => a.key === after);
+      if (start < 0) return;
+      for (let j = start + 1; j < rows.length; j++) {
+        if (rows[j].key === 'queenSix') continue;
+        if (!rows[j].key.startsWith('queenN')) break;
+        if (rows[j].key === key && i-- === 0) return rows[j];
+      }
+    };
+    return (key, after, i = 0, count = 1) => {
+      const part = key === 'danicaE' ? 'opener' : 'loop';
+      const t = find(config[part], key, after, i) || find(preset[part], key, after, i) || skills[key];
+      return action(key, t.seconds, count, t.delay);
+    };
+  }
+
+  // A = Alyosha, D = Danica, C = the other Cryo teammate.
+  // B denotes the second visit when Alyosha splits EA and Q.
+  function* supports(team, cast) {
+    const orders = ['ADC', 'ACD', 'DAC', 'DCA', 'CAD', 'CDA'];
+    const split = ['ADBC', 'ACBD', 'ADCB', 'ACDB', 'DACB', 'CADB'];
+    const e = cast('alyoshaE'), q = cast('alyoshaQ'), ea = [e, cast('alyoshaN1')];
+    const ally = team === 'odette'
+      ? [[cast('odetteE'), cast('odetteX')], [cast('odetteQ'), cast('odetteX')]]
+      : [[cast('dionaE'), cast('dionaQ')], [cast('dionaE')]];
+    for (const C of ally) {
+      for (const D of [[cast('danicaGuard'), cast('danicaQ')], [cast('danicaGuard')]]) {
+        for (const sequence of orders) {
+          for (const A of [[e, q], [q, e], [q], ea]) yield { sequence, blocks: { A, C, D } };
+        }
+        for (const sequence of split) yield { sequence, blocks: { A: ea, B: [q], C, D } };
+      }
+    }
+  }
+
+  function* combos(cast) {
+    const two = cast('queenN3', 'queenQ', 0, 2);
+    const five = cast('queenN5', 'queenQ'), afterX1 = cast('queenN3', 'queenX1');
+    const pairs = [
+      [[two, cast('queenN3', 'queenQ', 1)], afterX1], [[two], afterX1],
+      [[five], afterX1], [[five], cast('queenN5', 'queenX1')]
+    ];
+    for (const before of [[cast('queenN3', 'queenE')], []]) {
+      for (const [unseal, follow] of pairs) {
+        const main = [cast('queenE'), ...before, cast('queenQ'), ...unseal,
+          cast('queenX1'), follow, cast('queenX2'), cast('queenN3', 'queenX2')];
+        yield main;
+        yield [...main, cast('queenX3')];
+        yield [...main, cast('queenX3'), cast('queenN3', 'queenX3')];
+      }
+    }
+  }
+
+  const duration = rows => rows.reduce((sum, a) => sum + ms(a.seconds) * a.count, 0);
+  // Wait explicitly when necessary. A sub-0.1s remainder is shorter than an
+  // editable wait, so leave that much additional recovery on the last cast.
+  function pad(rows, gap) {
+    if (gap <= 0) return rows;
+    const last = rows.at(-1);
+    if (gap >= 100) return [...rows, action('wait', gap / 1000)];
+    return [...rows.slice(0, -1), { ...last, seconds: (ms(last.seconds) + gap) / 1000 }];
+  }
+
+  function supportActions(sequence, blocks) {
+    return [...sequence].flatMap(key => pad(blocks[key], 1000 - duration(blocks[key])));
+  }
+
+  // Find the earliest next round for the selected order, including cooldowns
+  // whose buttons move earlier in round 2. Check the final result again via
+  // compileRotation (switch locks, anchors, seal progress, forecast, etc.).
+  function connect(rows, next) {
+    const ready = new Map();
+    let end = 0, start = 0;
+    for (const a of rows) {
+      const cd = skills[a.key].cd;
+      if (cd) ready.set(a.key, end + ms(cd));
+      end += ms(a.seconds) * a.count;
+    }
+    let gap = 0;
+    for (const a of next) {
+      gap = Math.max(gap, (ready.get(a.key) || 0) - end - start);
+      start += ms(a.seconds) * a.count;
+    }
+    return pad(rows, gap);
+  }
+
+  function* sixCombos(base, tap) {
+    const q = base.findIndex(a => a.key === 'queenQ');
+    if (base[q - 1].key === 'queenN3') yield [...base.slice(0, q - 1), tap, ...base.slice(q)];
+    const head = base.slice(0, q + 1), tail = base.slice(q + 1);
+    if (tail[0].key === 'queenN3' && tail[1].key === 'queenN3') {
+      // Trade one N3 string for the tap, retaining two for unsealing.
+      const one = { ...tail[0], count: 1 };
+      const rest = [N.queenActions.unsealN3(tail[1]), ...tail.slice(2)];
+      yield [...head, one, tap, ...rest];
+      yield [...head, tap, one, ...rest];
+    } else yield [...head, tap, ...tail];
+  }
+
+  function* candidates(config, cons = 0) {
+    const cast = timings(forConstellation(config, cons)), attacks = [...combos(cast)];
+    const base = { ...config, enabled: true, ignoreEnergy: true, separateSecond: false };
+    delete base.six;
+    delete base.finish;
+    const anchor = config.preAnchor ? [] : [cast('danicaE')];
+    for (const { sequence, blocks } of supports(config.team, cast)) {
+      const team = supportActions(sequence, blocks);
+      // Before the very first action there is no will from the previous
+      // rotation. Move guard behind the other supports on a cold start.
+      const order = sequence.startsWith('D') || sequence.startsWith('AD')
+        ? sequence.replace('D', '') + 'D' : sequence;
+      const first = [...anchor, ...supportActions(order, blocks)];
+      for (const attack of attacks) {
+        const repeat = [...team, ...attack];
+        const loop = connect(repeat, repeat);
+        const opener = connect([...first, ...attack], loop);
+        if (cons < 6) yield { ...base, opener, loop };
+        else for (const variant of sixCombos(attack, cast('queenSix'))) {
+          const repeatSix = [...team, ...variant];
+          const loopSix = connect(repeatSix, repeatSix);
+          const openerSix = connect([...first, ...variant], loopSix);
+          yield { ...base, opener, loop, six: { opener: openerSix, loop: loopSix } };
+        }
+      }
+    }
+  }
+
+  // A search has one fixed team, enemy and artifact allocation. Reuse the
+  // damage of identical hits across candidates. History, aura, snapshot
+  // modifiers and the actor's position all affect the hit.
+  function makeScorer(source, artifacts) {
+    const cache = new Map();
+    return rotation => {
+      const ice = new Map();
+      const plan = N.compileRotation({ ...source, rotation }, ice);
+      if (plan.problems.length) return null;
+      const { state, config } = plan;
+      const { duration, cryo } = state.combat;
+      const endpoints = [N.withCryo(state, false), N.withCryo(state, true)];
+      const total = state.party.reduce((sum, id, slot) => {
+        let history = {}, damage = 0;
+        for (const row of state.builds[id].axis) {
+          if (!row.count) continue;
+          const covered = cryo === 'simulate' && ice.get(row);
+          // Stellar Conduct applies field stacks inside damage(), after the
+          // panel is built. Ordinary Cryo/Electro hits need separate panels.
+          const star = row.reaction === 'stellarConduct';
+          const key = JSON.stringify([slot, row.skill, row.offField, row.stellarField, star ? null : row.stacks,
+            row.odetteTransfers, row.localOptions, history, cryo, covered]);
+          let entry = cache.get(key);
+          if (!entry || entry.duration && entry.duration !== duration) {
+            const context = cryo === 'simulate' ? endpoints[+covered] : state;
+            const result = N.evaluate(context, row, 1, artifacts, null, history, slot);
+            entry = { damage: result.total, after: { ...history }, duration: result.usesDuration && duration };
+            if (star) {
+              entry.byStack = { [row.stacks]: result.total };
+              entry.hit = result.hit;
+              entry.panel = result.lead.panel;
+              entry.level = result.lead.level;
+            }
+            cache.set(key, entry);
+          } else history = { ...entry.after };
+          if (star) {
+            entry.byStack[row.stacks] ??= N.damage({ ...entry.hit, stacks: row.stacks },
+              entry.panel, state.enemy, entry.level).expected;
+            damage += entry.byStack[row.stacks];
+          } else damage += entry.damage;
+        }
+        return sum + damage;
+      }, 0);
+      return { config, total, duration, dps: total / duration };
+    };
+  }
+
+  const compare = (a, b) => b.dps - a.dps || a.duration - b.duration;
+  const teamBursts = config => (config.rounds === 1 ? config.opener : config.loop)
+    .filter(a => skills[a.key].cost && a.key !== 'queenQ').map(a => a.key).sort();
+
+  // Yield between candidates so the same search can run offline, report
+  // progress, and be stopped without applying a partially scored rotation.
+  function* search(source, artifacts) {
+    if (!N.enabledRotation(source)) throw new Error('请先启用女皇主动技能轴');
+    if (artifacts === undefined && source.builds[source.party[0]].optimize.mode === 'auto')
+      artifacts = N.calculate(source).plan;
+    const config = N.queenActions.restoreRotation(source.rotation);
+    const pool = [...candidates(config, source.builds[actors.queen].cons)];
+    const score = makeScorer(source, artifacts);
+    const seen = new Set(), leaders = [], groups = new Map();
+    let valid = 0, duplicates = 0;
+    for (const [index, rotation] of pool.entries()) {
+      const rank = score(rotation);
+      if (rank) {
+        valid++;
+        // Only use the opener to distinguish single-round results. The
+        // following loop has already passed the cooldown forecast.
+        const actions = rotation.six || rotation;
+        const key = JSON.stringify(config.rounds === 1 ? actions.opener : [actions.opener, actions.loop]);
+        if (seen.has(key)) duplicates++;
+        else {
+          seen.add(key);
+          // Keep both versions so applying a result preserves C0–5 actions.
+          rank.config = rotation;
+          leaders.push(rank);
+          leaders.sort(compare);
+          if (leaders.length > 5) leaders.pop();
+          const group = teamBursts(rotation).join('/');
+          if (!groups.has(group) || compare(rank, groups.get(group)) < 0) groups.set(group, rank);
+        }
+      }
+      yield { phase: 'search', done: index + 1, total: pool.length, valid };
+    }
+    const finalists = [...new Set([...leaders, ...groups.values()])];
+    const results = [];
+    for (const [index, candidate] of finalists.entries()) {
+      // Shortlist on identical gear. Restore the original artifact mode
+      // here so that applying a result reproduces exactly the displayed DPS.
+      const r = N.calculate({ ...source, rotation: candidate.config });
+      if (r.rotation.feasible) {
+        const bursts = r.aura?.events.filter(e => e.skill === '11495-4-0-0');
+        const stacks = r.rows.filter(row => row.hit.id === '11495-4-0-0').map(row => row.hit.stacks);
+        results.push({ config: candidate.config, total: r.total, dps: r.dps, mainDps: r.mainDps, stacks,
+          duration: r.duration, bursts: teamBursts(candidate.config),
+          ice: bursts && bursts.filter(e => e.before === 'Cryo').length });
+      }
+      yield { phase: 'verify', done: index + 1, total: finalists.length, valid };
+    }
+    results.sort(compare);
+    return { count: pool.length, valid, duplicates, results };
+  }
+
+  N.queenPlanner = { makeScorer, candidates, search };
 })();
 
 </script>
@@ -6956,7 +8364,7 @@ globalThis.NahidaPresetsNew = {
     dances: [
       [1.47, 2.88, [3.72, 5.61, 7.71, 9.60, 11.70, 13.62, 15.69, 17.58, 19.71]],
       [20.70, 22.11, [22.98, 24.84, 26.97, 28.86, 30.96, 32.85, 34.95, 36.81, 38.94]],
-      [39.84, 41.22, [42.06, 43.98, 46.08, 47.94, 50.10, 51.96, 54.09, 55.92, 58.08]],
+      [39.84, 41.22, [42.06, 43.95, 46.08, 47.94, 50.10, 51.96, 54.03, 55.92, 58.08]],
       [58.95, 60.33, [61.17, 63.06, 65.19, 67.05, 69.18, 71.07, 73.17, 75.03, 77.16]],
       [78.27, 79.65, [80.49, 82.38, 84.48, 86.37, 88.50, 90.39, 92.49, 94.35, 96.48]],
       [97.50, 98.88, [99.72, 101.58, 103.68, 105.54, 107.70, 109.53, 111.66, 113.52, 115.65, 117.51]],
@@ -6966,16 +8374,39 @@ globalThis.NahidaPresetsNew = {
     shields: [5.04, 24.27, 43.41, 62.55, 81.81, 101.04],
     strikes: [7.05, 26.28, 45.39, 64.53, 83.82, 103.05],
     lightning: [
-      [1.59, 3.78, 5.76, 9.24, 12.39, 14.07, 15.75, 17.43, 19.17],
-      [20.82, 22.65, 25.02, 28.41, 31.62, 33.06, 34.74, 36.42, 38.4],
-      [40.53, 42.09, 44.28, 47.52, 50.76, 52.53, 54.21, 55.77, 57.42],
-      [59.07, 61.02, 63.54, 66.78, 69.96, 71.49, 73.08, 74.73, 76.8],
-      [78.3, 80.22, 82.53, 85.89, 89.07, 90.6, 92.28, 93.96, 95.97],
-      [97.56, 99.69, 101.79, 105.27, 108.48, 110.22, 111.84, 113.52, 115.29, 117.66, 119.31]
+      [1.59, 3.78, 9.24, 12.33, 14.07, 15.75, 17.43, 19.17],
+      [20.82, 22.65, 28.41, 31.53, 33.06, 34.74, 36.42, 38.4],
+      [40.53, 42.09, 45.75, 47.52, 50.76, 52.53, 54.09, 55.77, 57.42],
+      [59.07, 61.02, 66.78, 69.96, 71.49, 73.08, 74.73, 76.77],
+      [78.36, 80.22, 85.89, 89.07, 90.6, 92.28, 93.96, 95.97],
+      [97.56, 99.69, 103.35, 105.27, 108.48, 110.22, 111.84, 113.52, 115.29, 117.66, 119.31]
     ],
     hunts: [3.63, 22.83, 42, 61.08, 80.37, 99.6],
     bursts: [7.95, 27.06, 46.32, 65.49, 84.69, 103.98],
-    pulses: [8.52, 27.66, 46.92, 66.09, 85.29, 104.58]
+    pulses: [8.52, 27.66, 46.92, 66.09, 85.29, 104.58],
+    // Alternating field and Tugarin hits. The next burst may clip either part.
+    pulseHits: [
+      [8.52,9.15,10.50,11.13,12.51,13.14,14.49,15.12,16.50,17.07,18.48,19.11,20.49,21.15,22.53,23.16,24.54,25.17],
+      [27.66,28.29,29.70,30.33,31.68,32.31,33.66,34.29,35.67,36.27,37.65,38.25,39.63,40.26,41.64,42.27,43.65,44.28,45.63],
+      [46.92,47.52,48.93,49.53,50.94,51.54,52.92,53.55,54.90,55.50,56.91,57.51,58.92,59.55,60.93,61.53,62.91,63.54],
+      [66.09,66.72,68.10,68.70,70.08,70.68,72.09,72.69,74.10,74.70,76.08,76.71,78.09,78.72,80.07,80.73,82.11,82.71],
+      [85.29,85.89,87.27,87.93,89.28,89.88,91.26,91.92,93.27,93.93,95.25,95.88,97.26,97.89,99.27,99.90,101.28,101.88,103.23],
+      [104.58,105.18,106.56,107.16,108.57,109.17,110.55,111.18,112.56,113.19,114.57,115.20,116.52,117.15,118.56,119.13]
+    ],
+    normalIce: [
+      [9.57,12.54,13.92,15.39,17.31,19.32], [28.71,31.74,33.21,34.59,36.54,38.52],
+      [47.94,50.94,52.38,53.70,55.59,57.60], [67.17,70.14,71.61,72.93,74.91,76.92],
+      [86.28,89.25,90.72,92.16,94.11,96.15], [105.69,108.66,110.04,111.45,113.37,115.41]
+    ],
+    execution: [
+      [16.26,16.35,16.47,16.56,16.65], [35.46,35.58,35.67,35.76,35.88],
+      [54.63,54.75,54.84,54.93,55.05], [73.80,73.95,74.04,74.13,74.22],
+      [93.03,93.12,93.24,93.33,93.45], [112.35,112.44,112.56,112.65,112.77]
+    ],
+    finale: [
+      [2.04,2.19,2.31], [21.27,21.39,21.54], [40.38,40.50,40.65], [59.49,59.64,59.79],
+      [78.81,78.93,79.05], [98.04,98.16,98.28], [119.16,119.28,119.40]
+    ]
   };
 
   function gear(slot, level, cons, weapon, refine, set, mains, sub, E, Q) {
@@ -6992,7 +8423,12 @@ globalThis.NahidaPresetsNew = {
     const start = round ? cuts[round - 1] : 0, end = round ? cuts[round] : 120;
     state.party = [...party];
     state.enemy.level = 110;
-    state.combat.cryo = true;
+    state.combat.cryo = local ? 'simulate' : true;
+    if (start) {
+      state.combat.auraStart = start;
+      state.combat.auraInitial = 'carry';
+      state.combat.auraSeed = N.simulateAura(buildExample(timeline, 0, crowned).state, start);
+    }
     state.combat.duration = +(end - start).toFixed(2);
     state.builds = {
       [queen]: gear(0, 95, 2, '15517', 1, '15046', ['atkPct', 'atkPct', 'cd'],
@@ -7013,6 +8449,15 @@ globalThis.NahidaPresetsNew = {
       if (t < start || t > end || (t === end && end < 120)) return;
       const index = Math.min(cuts.findLastIndex(bound => t >= bound), attacks.length - 1);
       const v = N.newRow(D.characters[id], skill);
+      v.hitTime = t;
+      if (local) {
+        // The training log also orders hits sharing the same clock tick.
+        if (id === danica && [113.52].includes(t)) v.hitOrder = -2;
+        if (id === odette && [77.16, 113.52].includes(t)) v.hitOrder = -1;
+        if (id === alyosha && [35.67, 38.25, 47.52, 50.94].includes(t)) v.hitOrder = -1;
+        if (skill === '11495-6-0-0' && t === 73.8) v.hitOrder = -1;
+        if (skill === '11475-0-1-0' || skill === '11475-2-1-0') v.hitOrder = -1;
+      }
       v.name = '第' + (index + 1) + '轮 · ' + t.toFixed(2) + 's · ' + label;
       v.offField = off;
       v.stacks = fields.findLast(([time]) => t >= time)[1];
@@ -7050,9 +8495,10 @@ globalThis.NahidaPresetsNew = {
     }
 
     attacks.forEach(([e, pre, q, n1, n2, n3, first, n4, second, n5], i) => {
+      let sequence = 0;
       const normal = (t, note) => {
         hit(queen, '11492-9-0-0', t, note + ' · A1');
-        const ice = hit(queen, '11492-5-0-0', t + .24, note + ' · A2 冰伤');
+        const ice = hit(queen, '11492-5-0-0', local ? recorded.normalIce[i][sequence++] : t + .24, note + ' · A2 冰伤');
         if (ice) ice.hits = 1;
         hit(queen, '11492-10-0-0', t + (local ? .51 : .47), note + ' · A2 星超导');
         hit(queen, '11492-11-0-0', t + (local ? .96 : .93), note + ' · A3');
@@ -7061,7 +8507,9 @@ globalThis.NahidaPresetsNew = {
       normal(pre, '开大前');
       hit(queen, '11495-4-0-0', q, 'Q 永夜将明');
       [n1, n2, n3].forEach((t, j) => normal(t, '第' + (j + 1) + '组'));
-      hit(queen, '11495-5-0-0', first.at(-1) - .4, '裁灭一段 · 五次冰伤');
+      const ticks = timeline.execution?.[i];
+      const execution = hit(queen, '11495-5-0-0', ticks?.[0] ?? first.at(-1) - .4, '裁灭一段 · 五次冰伤');
+      if (ticks && execution) execution.hitOffsets = ticks.map(t => +(t - ticks[0]).toFixed(2));
       first.forEach(t => hit(queen, '11495-6-0-0', t, '裁灭一段 · 星超导'));
       normal(n4, '裁灭一段后');
       hit(queen, '11495-7-0-0', second, '裁灭二段');
@@ -7078,8 +8526,10 @@ globalThis.NahidaPresetsNew = {
     });
     dances.forEach(([e, special, steps], i) => {
       hit(odette, '11502-0-0-0', e, local || i ? '幻灵夜舞' : 'E → 女皇接球 → 奥黛塔再 E');
-      const dot = hit(odette, '11502-1-0-0', special - .7, '破晓终奏 · 持续冰伤');
+      const ticks = timeline.finale?.[i];
+      const dot = hit(odette, '11502-1-0-0', ticks?.[0] ?? special - .7, '破晓终奏 · 持续冰伤');
       if (dot) dot.count = 3;
+      if (ticks && dot) dot.hitOffsets = ticks.map(t => +(t - ticks[0]).toFixed(2));
       hit(odette, '11502-2-0-0', special, '破晓终奏 · 星超导');
       hit(odette, encore, special, encoreName);
       steps.forEach((t, j) => {
@@ -7091,8 +8541,13 @@ globalThis.NahidaPresetsNew = {
     hit(danica, '11472-0-0-0', local ? .6 : .57, 'E 涤尘准锚');
     shields.forEach((t, i) => {
       hit(danica, '11472-1-0-0', t, '登场 · 护持之志');
-      if (local || i) ['0-0', '0-1', '1-0', '2-0', '2-1'].forEach((part, k) =>
-        hit(danica, '11475-' + part + '-0', strikes[i] + [0, 0, .42, 1.02, 1.02][k], 'Q 净世卫仪', k >= 3));
+      const end = [8.04, 27.33, 46.35, 65.55, 84.87, 104.10][i];
+      if (local || i) ['0-0', '0-1', '1-0', '2-0', '2-1'].forEach((part, k) => {
+        const time = local ? [strikes[i], strikes[i], strikes[i] + .12, end, end][k] :
+          strikes[i] + [0, 0, .42, 1.02, 1.02][k];
+        const v = hit(danica, '11475-' + part + '-0', time, 'Q 净世卫仪', k >= 3);
+        if (local && k === 2 && v) v.hitOffsets = [0, [.12, .15, .15, .12, .15, .12][i], .36];
+      });
       lightning[i].forEach(time => hit(danica, '11472-3-0-0', time, '准雷定锚协同', true));
     });
     hunts.forEach((t, i) => {
@@ -7100,10 +8555,12 @@ globalThis.NahidaPresetsNew = {
       if (local || i) hit(alyosha, '11481-0-0-0', t + (local ? [.54, .48, .48, .54, .51, .51][i] : .54), '普攻一段');
       for (let j = 0; j < 10; j++) {
         const pulse = pulses[i] + j * 2.01;
-        if (pulse >= (bursts[i + 1] ?? 120)) break;
+        if (!local && pulse >= (bursts[i + 1] ?? 120)) break;
         // Both parts retain the cast's offensive stats even after switching.
         for (const k of [0, 1]) {
-          const v = hit(alyosha, '11485-' + k + '-0-0', pulse + k * .63,
+          const at = local ? recorded.pulseHits[i][j * 2 + k] : pulse + k * .63;
+          if (at == null) continue;
+          const v = hit(alyosha, '11485-' + k + '-0-0', at,
             k ? '图加林' : '轰霆猎场', local || j > 0 || !i);
           if (!v) continue;
           const opts = v.localOptions;
@@ -7122,6 +8579,38 @@ globalThis.NahidaPresetsNew = {
       ' · ' + (round ? '第' + round + '轮' : '冷启动六轮'), state };
   }
   N.anastasyaExample = (round, crowned) => buildExample(recorded, round, crowned);
+  // Cold-start, six-round single-target comparison. Keep the video gear,
+  // changing only the specified constellations and final ER panels.
+  N.queenFastExample = firstBurst => {
+    const item = buildExample(recorded, 0, true);
+    const { newRotation, castAction: a, forConstellation } = N.queenActions;
+    const { state } = item, b = state.builds;
+    item.name = '六命女皇 · ' + (firstBurst ? '达妮卡首轮 Q' : '达妮卡不开 Q') + ' · 120 秒';
+    b[queen].cons = 6;
+    b[odette].cons = 2;
+    b[queen].overrides.er = 113.6;
+    b[danica].overrides.er = 205;
+    b[alyosha].overrides.er = 250;
+    const cfg = state.rotation = newRotation('odette');
+    Object.assign(cfg, { rounds: 6, favonius: alyosha, finish: firstBurst ? 2 : 3 });
+    const { opener, loop } = cfg;
+    opener.find(x => x.key === 'odetteE').seconds = 1.06;
+    opener.splice(opener.findIndex(x => x.key === 'odetteX'), 0, a('queenCatch'));
+    if (!firstBurst) {
+      opener.splice(opener.findIndex(x => x.key === 'danicaQ'), 1);
+      opener.find(x => x.key === 'danicaGuard').seconds = 1.05;
+    }
+    const close = () => a('queenX3', 1.44, 1, 1.02);
+    opener.push(close(), firstBurst ? a('queenN1', .45) : a('queenN2'));
+    cfg.loop = [a('danicaGuard', 1), ...loop.filter(x =>
+      !['alyoshaN1', 'danicaGuard', 'danicaQ'].includes(x.key)), close(), a('queenN1', .45)];
+    if (!firstBurst) {
+      // Extra time for the next Electro resonance particle before Alyosha Q.
+      const six = forConstellation(cfg, 6);
+      cfg.six = { opener: [...six.opener.slice(0, -1), a('queenN3', 1.52)] };
+    }
+    return item;
+  };
   N.legacyAnastasyaExample = (round, crowned) => buildExample(original, round, crowned);
   N.upgradeAnastasyaAxis = upgradeAnastasyaAxis;
 })();
@@ -7155,19 +8644,48 @@ globalThis.NahidaPresetsNew = {
   const anchors = [
     1.14, 4.11, 5.88, 8.52, 9.99, 11.55, 13.14, 15, 17.28,
     21.78, 24.78, 26.64, 29.79, 31.47, 33.03, 34.71, 36.36, 38.67, 40.29,
-    43.23, 45.54, 47.37, 50.55, 52.26, 54.24, 56.10, 58.05, 60.03,
-    64.23, 66.24, 68.13, 71.22, 73.05, 74.64, 76.41, 78.06, 80.43, 82.05,
+    43.56, 45.54, 47.37, 50.55, 52.26, 54.24, 56.10, 58.05, 60.03,
+    64.32, 66.24, 68.13, 71.22, 73.05, 74.64, 76.41, 78.06, 80.43, 82.05,
     85.26, 87.15, 89.01, 92.37, 94.11, 95.79, 97.53, 99.27, 101.64,
     106.35, 108.21, 110.10, 113.28, 115.08, 117.09, 118.92
   ];
   const hunt = [1.05, 21.96, 43.47, 64.17, 85.17, 106.26];
   const pulses = [3.63, 24.21, 44.94, 65.67, 86.76, 107.76];
+  // The clock advances in ~30 ms steps. Across ten waves a fixed 2.01 s
+  // interval can put the last hit on the wrong side of a coordinated attack.
+  const pulseHits = [
+    [3.63,5.64,7.65,9.66,11.64,13.65,15.66,17.67,19.68,21.69],
+    [24.21,26.22,28.17,30.18,32.16,34.17,36.18,38.19,40.17,42.21],
+    [44.94,46.95,48.93,50.94,52.95,54.93,56.91,58.95,60.99,62.97],
+    [65.67,67.71,69.66,71.67,73.65,75.66,77.70,79.71,81.72,83.70],
+    [86.76,88.74,90.72,92.73,94.74,96.75,98.76,100.74,102.78,104.79],
+    [107.76,109.74,111.72,113.73,115.74,117.75,119.76]
+  ];
+  const normalIce = [
+    [5.73,8.76,10.11,11.43,13.32,15.18,18.00], [27.00,29.97,31.29,32.64,34.56,36.51,39.45],
+    [47.76,50.79,52.11,53.40,55.32,57.24,60.18], [68.52,71.55,72.93,74.25,76.23,78.24,81.18],
+    [89.40,92.58,93.93,95.40,97.41,99.42,102.30], [110.46,113.46,114.90,116.25,118.08]
+  ];
+  const execution = [
+    [12.27,12.36,12.45,12.54,12.66], [33.42,33.54,33.63,33.75,33.84],
+    [54.24,54.36,54.45,54.57,54.66], [75.15,75.24,75.33,75.42,75.51],
+    [96.30,96.39,96.48,96.57,96.66], [117.09,117.21,117.30,117.42,117.51]
+  ];
   const claws = [3.99, 24.66, 45.39, 66.12, 87.06, 108.09];
   const drinks = [null, 25.86, 46.59, 67.35, 88.26, 109.32];
+  const clawOffsets = [[0,0,.09,.09,.09], [0,.03,.09,.09,.09], [0,0,.03,.03,.03],
+    [0,0,.06,.06,.06], [0,.06,.06,.09,.09], [0,.06,.12,.12,.12]];
   const follow = [
-    [4.26, 8.94, 13.32, 18.15], [24.96, 30, 33.60, 38.31],
-    [45.63, 49.05, 53.55, 57.42], [66.39, 69.84, 74.43, 78.39],
-    [87.30, 90.90, 95.58, 99.69], [108.33, 111.90, 116.43]
+    [4.26, 8.88, 13.23, 18.09], [24.96, 29.97, 33.54, 38.28],
+    [45.63, 49.05, 53.55, 57.39], [66.39, 69.78, 74.40, 78.36],
+    [87.30, 90.87, 95.52, 99.66], [108.33, 111.87, 116.34]
+  ];
+  const pawDelay = [[.06,.06,.09,.06], [.03,.03,.06,.03], [.06,.03,0,.03],
+    [.03,.06,.03,.03], [.03,.03,.06,.03], [.09,.03,.09]];
+  const drinkHits = [[],
+    [27.87,29.85,31.83,33.84,35.85,37.86], [48.57,50.58,52.56,54.57,56.58,58.59],
+    [69.33,71.31,73.29,75.30,77.31,79.35], [90.27,92.28,94.29,96.27,98.25,100.29],
+    [111.30,113.31,115.29,117.30,119.34]
   ];
   // Estimate expiry from ATK changes and the same hit before/after each change.
   // Diona refreshes the set in round 2. Her weapon has a separate lockout.
@@ -7186,7 +8704,12 @@ globalThis.NahidaPresetsNew = {
     state.builds = {};
     state.enemy.level = 110;
     state.combat.duration = +(end - start).toFixed(2);
-    state.combat.cryo = false;
+    state.combat.cryo = 'simulate';
+    if (start) {
+      state.combat.auraStart = start;
+      state.combat.auraInitial = 'carry';
+      state.combat.auraSeed = N.simulateAura(N.anastasyaDionaExample(0, crowned).state, start);
+    }
     // Equivalent gear inferred from HUD stats. The recording has no gear showcase.
     function equip(id, level, cons, weaponId, refine, set, mains, E, Q, artifactTotals) {
       const b = N.newBuild(id, id === queen ? 'lead' : 'support');
@@ -7210,6 +8733,9 @@ globalThis.NahidaPresetsNew = {
       if (t < start || t > end || (t === end && end < cuts.at(-1))) return;
       const i = Math.min(5, cuts.findLastIndex(x => x <= t));
       const row = N.newRow(D.characters[id], skill);
+      row.hitTime = t;
+      if (id === diona && [29.97, 33.54, 87.06, 108.09, 99.66].includes(t)) row.hitOrder = -1;
+      if (skill === '11475-0-1-0' || skill === '11475-2-1-0' || id === danica && t === 8.52) row.hitOrder = -1;
       row.name = '第' + (i + 1) + '轮 · ' + t.toFixed(2) + 's · ' + label;
       row.offField = off;
       row.count = count;
@@ -7235,9 +8761,10 @@ globalThis.NahidaPresetsNew = {
     }
 
     attacks.forEach(([e, pre, q, n1, n2, n3, first, n4, second, n5, third, n6], i) => {
+      let sequence = 0;
       function normal(t, label) {
         hit(queen, '11492-9-0-0', t, label + ' · A1');
-        const ice = hit(queen, '11492-5-0-0', t + .27, label + ' · A2 冰伤');
+        const ice = hit(queen, '11492-5-0-0', normalIce[i][sequence++], label + ' · A2 冰伤');
         if (ice) ice.hits = 1;
         hit(queen, '11492-10-0-0', t + .51, label + ' · A2 星超导');
         hit(queen, '11492-11-0-0', t + .96, label + ' · A3');
@@ -7246,7 +8773,9 @@ globalThis.NahidaPresetsNew = {
       normal(pre, '开大前');
       hit(queen, '11495-4-0-0', q, 'Q 永夜将明');
       [n1, n2, n3].forEach((n, j) => normal(n, '第' + (j + 1) + '组'));
-      hit(queen, '11495-5-0-0', first - .45, '裁灭一段 · 五次冰伤');
+      const ticks = execution[i];
+      const ice = hit(queen, '11495-5-0-0', ticks[0], '裁灭一段 · 五次冰伤');
+      if (ice) ice.hitOffsets = ticks.map(t => +(t - ticks[0]).toFixed(2));
       hit(queen, '11495-6-0-0', first, '裁灭一段 · 星超导');
       normal(n4, '裁灭一段后');
       hit(queen, '11495-7-0-0', second, '裁灭二段');
@@ -7258,15 +8787,20 @@ globalThis.NahidaPresetsNew = {
 
       if (i) {
         hit(danica, '11472-1-0-0', shields[i], '登场 · 护持之志');
-        ['0-0', '0-1', '1-0', '2-0', '2-1'].forEach((part, k) =>
-          hit(danica, '11475-' + part + '-0', strikes[i] + [0, 0, .27, 1.02, 1.02][k], 'Q 净世卫仪', k >= 3));
+        const last = [0,22.53,43.98,64.68,85.71,106.86][i];
+        const middle = [null, [21.66,21.78,22.02], [43.08,43.23,43.44], [63.84,63.96,64.23],
+          [84.81,84.93,85.17], [105.99,106.14,106.32]][i];
+        ['0-0', '0-1', '1-0', '2-0', '2-1'].forEach((part, k) => {
+          const v = hit(danica, '11475-' + part + '-0', [strikes[i],strikes[i],middle[0],last,last][k], 'Q 净世卫仪', k >= 3);
+          if (k === 2 && v) v.hitOffsets = middle.map(t => +(t - middle[0]).toFixed(2));
+        });
       }
       hit(alyosha, '11482-0-0-0', hunt[i], '点按 E');
       if (i < 2) hit(alyosha, '11481-0-0-0', i ? 22.41 : 1.74, '普攻一段');
       if (!i) hit(alyosha, '11481-1-0-0', 2.13, '普攻二段');
-      for (let j = 0; j < 10; j++) {
+      for (const wave of pulseHits[i]) {
         for (const k of [0, 1]) {
-          const pulse = pulses[i] + j * 2.01 + k * .63;
+          const pulse = wave + k * .63;
           const v = hit(alyosha, '11485-' + k + '-0-0', pulse, k ? '图加林' : '轰霆猎场', true);
           if (!v) continue;
           v.localOptions[queen]['char.mode'] = i ? 'glory' : 'none';
@@ -7278,11 +8812,15 @@ globalThis.NahidaPresetsNew = {
           v.stacks = fieldAt(pulses[i]);
         }
       }
-      hit(diona, '10392-0-0-0', claws[i], '长按 E · 五枚猫爪', false, 5);
-      for (const t of follow[i]) hit(diona, '10392-0-0-0', t, '珍选秘藏 · 协同三爪', true, 3);
+      const paws = hit(diona, '10392-0-0-0', claws[i], '长按 E · 五枚猫爪', false, 5);
+      if (paws) paws.hitOffsets = clawOffsets[i];
+      follow[i].forEach((t, j) => {
+        const v = hit(diona, '10392-0-0-0', t, '珍选秘藏 · 协同三爪', true, 3);
+        if (v) v.hitOffsets = [0, pawDelay[i][j], pawDelay[i][j]];
+      });
       if (i) {
         hit(diona, '10395-0-0-0', drinks[i], 'Q 最烈特调');
-        for (let j = 1; j <= 6; j++) hit(diona, '10395-1-0-0', drinks[i] + j * 2.01, '最烈特调 · 领域持续伤害', true);
+        for (const t of drinkHits[i]) hit(diona, '10395-1-0-0', t, '最烈特调 · 领域持续伤害', true);
       }
     });
     for (const t of anchors) hit(danica, '11472-3-0-0', t, '准雷定锚协同', true);
@@ -7385,11 +8923,22 @@ globalThis.NahidaPresetsNew = {
   }
   const state = () => U.state;
   const lead = () => U.state.builds[U.state.party[0]];
-  const acting = () => U.state.builds[U.state.party[U.actorSlot]];
+  const acting = () => (U.result?.rotation?.state || U.state).builds[U.state.party[U.actorSlot]];
   const scoreFor = (slot = U.actorSlot) => U.result.members.find(m => m.slot === slot);
   const current = () => scoreFor().rows[U.row] || scoreFor().rows[0];
-  const getMember = index => current().team.find(m => m.slot === index);
+  const getMember = index => {
+    const m = current().team.find(m => m.slot === index);
+    // Gear edits always target the saved build, even with a compiled axis.
+    return m && U.result.rotation ? { ...m, config: U.state.builds[m.id] } : m;
+  };
   const role = i => i ? '队友 ' + i : '主 C';
+  function rotationStatus(plan, showRounds = false) {
+    if (!plan) return '';
+    const { config, feasible } = plan;
+    const mode = config.ignoreEnergy ? (feasible ? '无视回能' : '无视回能 · 动作有冲突')
+      : feasible ? '按假设可衔接' : '循环有缺口';
+    return `<small${feasible ? '' : ' class="negative"'}>主动轴 · ${showRounds ? config.rounds + ' 轮 · ' : ''}${mode}</small>`;
+  }
   const short = hit => hit.label.replace(/伤害$/, '') || hit.talent;
   function statsInput(prefix, object, keys, allowNegative = true) {
     return `<div class="fields stats-fields">${keys.map(key => {
@@ -7399,7 +8948,7 @@ globalThis.NahidaPresetsNew = {
   }
   function effectInput(m, option) {
     const path = `build:${m.slot}:options:${option.path}`;
-    const changed = Object.hasOwn(m.settings, option.path);
+    const changed = Object.hasOwn(U.result.rotation ? U.state.builds[m.id].options : m.settings, option.path);
     const text = option.label.replaceAll('主 C', current().lead.display);
     const value = option.type === 'number' ? +option.value.toFixed(4) : option.value;
     const control = option.type === 'checkbox' ? toggle(path, esc(text), value)
@@ -7420,8 +8969,359 @@ globalThis.NahidaPresetsNew = {
   Object.assign(U, {
     $, ic, esc, fmt, pct, sign, diff, unit, icon, elIcon, avatar, title, btn, mini, hint, field, input,
     number, option, select, choice, toggle, section, seg, stateOf: state, lead, acting, scoreFor, current, getMember, role,
-    short, statsInput, effectInput, badges, version, weaponName, mainLabel, subLabel
+    short, statsInput, effectInput, badges, version, weaponName, mainLabel, subLabel, rotationStatus
   });
+})();
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const N = globalThis.Nahida, D = globalThis.NahidaData, U = globalThis.NahidaUI;
+  const { btn, mini, fmt, pct, section, number, choice, select, seg, toggle, avatar, esc } = U;
+  const { skills, actors, rotationTeam } = N.queenActions;
+  const seconds = ms => fmt(ms / 1000, 3) + 's';
+  const name = id => D.characters[id]?.display || '等待';
+  const amount = x => x === Infinity ? '缺少产球' : pct(Math.ceil(x * 100 - 1e-8) / 100);
+  const duration = actions => actions.reduce((sum, a) => sum + a.seconds * a.count, 0);
+  const label = key => (skills[key].id ? name(skills[key].id) + ' · ' : '') + skills[key].label;
+
+  function sequence(rows) {
+    const steps = [], parts = [];
+    const names = { queenE: '长E', queenCatch: '接球', queenSix: '强化裁三', queenX1: '裁1', queenX2: '裁2', queenX3: '裁3',
+      odetteX: 'E', danicaGuard: '护持', dionaE: '长E', dionaTap: '短E', alyoshaHold: '长E' };
+    for (const a of rows) {
+      if (steps.at(-1)?.key === a.key && a.key !== 'wait') steps.at(-1).count += a.count;
+      else steps.push({ ...a });
+    }
+    for (const a of steps) {
+      const id = skills[a.key].id;
+      const action = a.key === 'wait' ? (a === steps.at(-1) ? '等冷却 ' : '等切人 ') + fmt(a.seconds, 3) + 's'
+        : names[a.key] || (a.key.at(-2) === 'N' ? a.key.at(-1) + 'A' : a.key.at(-1));
+      const text = action + (a.count > 1 ? '×' + a.count : '');
+      if (id && parts.at(-1)?.id === id) parts.at(-1).actions.push(text);
+      else parts.push({ id, actions: [text] });
+    }
+    return parts.map(p => (p.id === actors.queen ? '女皇 ' : p.id ? name(p.id) + ' ' : '') +
+      p.actions.join(p.id === actors.queen ? ' ' : '')).join(' → ');
+  }
+
+  function plannerPanel() {
+    const job = U.rotationSearch;
+    if (!job) return `<p class="help">自动排轴会忽略回能，比较队友出招顺序、是否开大和女皇连段。沿用当前配装、轮数与「后续」动作耗时，5A 默认估计 3.2 秒。选中后再应用。</p>`;
+    if (job.error) return '<p class="notice">' + esc(job.error) + '</p>';
+    if (!job.outcome) {
+      const { phase, done, total, valid } = job.progress;
+      return `<div class="cast-tabs" role="status"><b>${phase === 'verify' ? '复算入围方案' : '正在试算'} ${done} / ${total}</b>
+        <span>通过 ${valid} 套</span>${btn('castCancel', '停止排轴', 'close', 'outline-btn')}</div>
+        <progress class="planner-progress" value="${done}" max="${total}" aria-label="排轴进度"></progress>`;
+    }
+    const { count, valid, duplicates, results } = job.outcome;
+    if (!results.length) return `<p class="notice">本次 ${count} 套动作均有冲突。请核对动作时长、首击延迟和布锚设置。原轴已保留。</p>`;
+    const summary = `<div class="cast-tabs"><b>无视回能 · ${valid} / ${count} 套通过${duplicates ? ' · 合并 ' + duplicates + ' 套重复动作' : ''}</b>
+      ${job.applied != null ? btn('castUndo', '恢复排轴前的动作', 'reset') : ''}
+      ${btn('castFold', job.folded ? '查看排轴结果' : '收起结果', job.folded ? 'down' : 'up')}</div>`;
+    if (job.folded) return summary;
+    const groups = new Set();
+    const choices = results.map((r, i) => {
+      const group = r.bursts.join('/');
+      if (job.view === 'bursts' ? groups.has(group) : i >= 5) return '';
+      groups.add(group);
+      const rotation = N.queenActions.forConstellation(r.config, U.lead().cons);
+      const nameList = r.bursts.map(key => name(skills[key].id)).join('、');
+      const open = job.view === 'bursts' ? (nameList ? nameList + '开大' : '队友均不开大') : '第 ' + (i + 1) + ' 名';
+      const part = (key, title) => `<p><b>${title} ${fmt(duration(rotation[key]), 3)}s</b> ${sequence(rotation[key])}</p>`;
+      const hand = part('opener', '首轮') + part('loop', rotation.rounds === 1 ? '预演' : '后续');
+      const selected = job.applied === i;
+      return `<li class="planner-option${selected ? ' selected' : ''}">
+        <div class="cast-top"><b>${open}</b><strong>${fmt(r.dps)} DPS</strong>
+          <span class="${r.dps >= job.dps ? 'positive' : 'negative'}">${U.diff(r.dps, job.dps)}</span></div>
+        <p class="help">${fmt(r.duration, 3)} 秒 · 女皇 DPS ${fmt(r.mainDps)} · 队友 DPS ${fmt(r.dps - r.mainDps)}</p>
+        <p class="planner-field">女皇 Q 极星辉域 ${r.stacks.join(' / ')} 层${r.ice == null ? '' : ' · Q 前有冰 ' + r.ice + '/' + r.stacks.length}</p>
+        ${section('plan-' + job.view + '-' + i, '查看动作顺序', hand, i === 0)}
+        <div class="actions">${btn('castKeep:' + i, '另存此轴', 'bookmark', 'text-btn')}
+          ${btn('castApply:' + i, selected ? '已应用' : '应用此轴', 'check', 'outline-btn', selected ? 'disabled' : '')}</div>
+      </li>`;
+    }).join('');
+    return `${summary}<div class="cast-tabs">${seg({ top: '全队 DPS 前五', bursts: '队友开大组合' }, job.view, 'castView', '排轴结果')}</div>
+      <p class="help">与排轴前的 ${fmt(job.dps)} DPS 比较。${job.view === 'bursts' ? '按' + (job.original.rounds === 1 ? '首轮' : '后续轮') + '队友开大组合各取最高的一套。' : ''}
+      ${job.auto ? '先固定当前词条筛选，入围后按原设置重新分配。' : ''}候选限于常用手法。应用会开启无视回能，关闭后可检查充能。</p>
+      <ol class="planner-options">${choices}</ol>`;
+  }
+
+  function editCasts(config) {
+    const part = U.castPart === 'loop' || config.separateSecond && U.castPart === 'second' ? U.castPart : 'opener';
+    const list = config[part];
+    const i = N.clamp(U.castIndex || 0, 0, list.length - 1);
+    const six = U.lead().cons >= 6;
+    const row = list[i], path = 'state:rotation:' + (six ? 'six:' : '') + part + ':' + i + ':';
+    const choices = Object.fromEntries(Object.keys(skills).filter(k => (!skills[k].id ||
+      U.state.party.includes(skills[k].id)) && (six || k !== 'queenSix')).map(k => [k, label(k)]));
+    let time = 0;
+    const entries = list.map((a, j) => {
+      const spec = skills[a.key], start = time;
+      time += a.seconds * a.count;
+      const info = [spec.cost && spec.cost + ' 能量', spec.cd && 'CD ' + spec.cd + 's'].filter(Boolean).join(' · ');
+      return `<button type="button" class="cast-item" data-action="castSelect:${j}" aria-pressed="${i === j}">
+        <span>${fmt(start, 3)}s</span>${spec.id ? avatar(D.characters[spec.id], 'mini-avatar') : U.ic('clock', 19)}
+        <span>${label(a.key)}${a.count > 1 ? ' × ' + a.count : ''}${info ? '<small>' + info + '</small>' : ''}</span>
+        <b>${fmt(a.seconds * a.count, 3)}s</b></button>`;
+    }).join('');
+    const tabs = { opener: '首轮', ...(config.separateSecond && { second: '第 2 轮' }), loop: '后续' };
+    for (const k in tabs) tabs[k] += ' ' + fmt(duration(config[k]), 3) + 's';
+    return `<div class="cast-tabs">${seg(tabs, part, 'castPart', '编辑轮次')}
+      </div><div class="cast-tabs">
+      ${toggle('state:rotation:separateSecond', '单独设置第 2 轮', config.separateSecond)}
+      ${btn('castCopy', '复制到' + (part === 'loop' ? '首轮' : '后续'), 'copy', 'text-btn subtle')}</div>
+      <div class="cast-layout"><div class="cast-list">${entries}</div>
+      <div class="cast-editor">
+        <div class="cast-tools"><b>动作 ${i + 1}</b>
+          ${mini('castUp:' + i, 'up', '上移动作', !i ? 'disabled' : '')}
+          ${mini('castDown:' + i, 'down', '下移动作', i + 1 === list.length ? 'disabled' : '')}
+          ${mini('castDuplicate:' + i, 'copy', '复制动作', list.length >= 40 ? 'disabled' : '')}
+          ${mini('castDelete:' + i, 'trash', '删除动作', list.length === 1 ? 'disabled' : '')}</div>
+        ${choice(path + 'key', '角色与动作', row.key, choices)}
+        <div class="fields two">${number(path + 'seconds', '每次占场', row.seconds, { min: .1, max: 30, suffix: '秒' })}
+          ${number(path + 'count', '连续次数', row.count, { min: 1, max: 6, step: 1 })}
+          ${!['wait', 'queenCatch'].includes(row.key) ? number(path + 'delay', '首击延迟', row.delay, { max: 10, suffix: '秒' }) : ''}
+          ${btn('castAdd:' + i, '插入动作', 'plus', 'outline-btn', list.length >= 40 ? 'disabled' : '')}</div>
+        <p class="help">列表时间从本轮开始算。占场含切人与取消后摇，首击延迟从按下技能算。等待期间由上一名角色接球。${part === 'second' && config.team === 'diona' ? '录像第 2 轮阿罗夏在 E 后多打一次普攻。' : ''}</p>
+        ${['danicaGuard', 'danicaQ'].includes(row.key) ? '<p class="help">「切入 · 护持之志」是切人自动触发的动作，期间可以接球。模板按动作结束直接接 Q，未加等待。</p>' : ''}
+        ${row.key === 'queenCatch' ? '<p class="help">切入女皇接球，不攻击也不施放战技。切回奥黛塔前要留足 1 秒。</p>' : ''}
+        ${row.key === 'queenSix' ? '<p class="help">长 E 后、队友解封前点按 E。按裁三倍率 × 250% 计算，享受全队荣勋，不再叠乘二命的 130%。占场与首击延迟暂按普通裁三估算。</p>' : ''}
+      </div></div>`;
+  }
+
+  function energyLog(m) {
+    if (!m.checks.length) return '';
+    const checks = m.checks.map(c => {
+      const early = c.full && c.full.at < c.entered;
+      const entered = `<span>切入<b>${c.entered == null ? '—' : seconds(c.entered)}</b></span>`;
+      const full = `<span>充满<b>${c.full ? seconds(c.full.at) : '—'}</b></span>`;
+      const cause = c.full ? esc(c.full.label) + (c.full.active ? '（' + name(c.full.active) + '接球）' : '')
+        : '未充满，差 ' + fmt(c.missing, 2) + ' 点';
+      return `<li class="energy-check">
+        <div><strong>${c.forecast ? '预演 ' : ''}第 ${c.round} 轮</strong>
+          <b class="${c.missing > 1e-7 ? 'negative' : 'positive'}">${fmt(c.before, 2)} / ${c.cost}</b>
+          <span>所需充能 ${amount(c.threshold)}</span></div>
+        <div class="energy-times">${early ? full + entered : entered + full}<span>施放 Q<b>${seconds(c.at)}</b></span></div>
+        <div>${early ? '切入前已满 · ' : ''}${cause}</div>
+        <div class="muted">${['初始 ' + fmt(c.opening, 1), '微粒 ' + fmt(c.raw * m.er / 100, 1),
+          '固定 ' + fmt(c.flat, 1), '溢出 ' + fmt(c.overflow, 1)].map(t => '<span>' + t + '</span>').join('')}</div>
+      </li>`;
+    }).join('');
+    const rows = m.receipts.map(e => `<tr><td>${e.created == null ? '' : seconds(e.created) + ' → '}${seconds(e.at)}</td><td>${esc(e.label)}</td>
+      <td>${e.particles ? name(e.active) + ' · ' + fmt(e.particles, 2) + (N.elements[e.element] || '白') : '固定回能'}</td>
+      <td>+${fmt(e.add, 2)}</td><td>${fmt(e.excess, 2)}</td><td>${fmt(e.after, 2)}</td></tr>`).join('');
+    return section('energy-' + m.id, name(m.id) + ' · 逐次开大与接球',
+      `<ol class="energy-checks">${checks}</ol>
+      ${section('energy-receipts-' + m.id, '回能明细 · ' + m.receipts.length + ' 笔',
+        `<div class="table-scroll energy-log"><table><thead><tr><th>产生 → 到账</th><th>来源</th><th>前台 / 微粒</th>
+        <th>获得</th><th>溢出</th><th>到账后</th></tr></thead><tbody>${rows}</tbody></table></div>`)}`);
+  }
+
+  function diagnostics(plan) {
+    const cfg = plan.config;
+    const issues = plan.problems.map(p => `<li>${p.at >= plan.limit ? '预演 ' : ''}第 ${p.round} 轮 · ${seconds(p.at)}
+      ${label(p.key)}，${esc(p.text)}</li>`);
+    const anchor = `<div class="spaced">${toggle('state:rotation:preAnchor', '计时前达妮卡已布锚', cfg.preAnchor)}</div>`;
+    const status = plan.feasible ? (cfg.ignoreEnergy ? '动作可衔接' : '按当前假设可衔接') : '计划存在缺口';
+    const checks = `<div class="cast-health"><h3>${cfg.ignoreEnergy ? '冷却与施放条件' : '冷却与回能'}</h3>
+      <b class="${plan.feasible ? 'positive' : 'negative'}">${status}</b></div>
+      ${issues.length ? `<ul class="notice cast-issues">${issues.slice(0, 8).join('')}${issues.length > 8 ? '<li>另有 ' + (issues.length - 8) + ' 处</li>' : ''}</ul>` : '<p class="help">技能冷却、切人和已检查的施放条件通过。</p>'}`;
+    if (cfg.ignoreEnergy) return checks + `${anchor}<p class="help">无视回能时，所有 Q 按计划施放。保留原配装、充能词条和动作时长，预演仅检查动作衔接。关闭开关可复核回能。</p>`;
+    const notes = [];
+    for (const m of plan.energy) {
+      const gap = m.checks.find(c => c.missing > 1e-7);
+      if (!gap) continue;
+      const { handoff, late } = gap;
+      const hint = handoff
+        ? `。${esc(handoff.label)}的微粒在切入前 ${seconds(handoff.early)} 由${name(handoff.active)}接到，若由${m.name}接可多回 ${fmt(handoff.extra, 2)} 点`
+        : late ? `。${esc(late.label)}的微粒${late.delay ? '晚 ' + seconds(late.delay) : '与 Q 同时'}到账，已计入下一次 Q` : '';
+      notes.push(`<li>${m.name}首次缺能在${gap.forecast ? '预演' : ''}第 ${gap.round} 轮 ${seconds(gap.at)}，差 ${fmt(gap.missing, 2)} 点${hint}。</li>`);
+    }
+    const summary = plan.energy.map(m => `<div class="charge-row"><span>${m.name}</span><span>${pct(m.er)}</span>
+      <span>${m.checks.length ? amount(m.required) : '未开大'}</span>
+      <b class="${m.worst > 1e-7 ? 'negative' : 'positive'}">${m.worst > 1e-7 ? '缺 ' + fmt(m.worst, 2) : m.checks.length ? '充足' : '—'}</b></div>`).join('');
+    const fav = { one: '全队每轮一次', none: '不触发', each: '各自按冷却触发' };
+    for (const id of U.state.party) {
+      if (['11401', '12401', '13407', '15401'].includes(U.state.builds[id].weaponId)) fav[id] = '仅' + name(id);
+    }
+    if (!Object.hasOwn(fav, cfg.favonius)) fav[cfg.favonius] = name(cfg.favonius) + '未装备西风';
+    return `${checks}
+      <div class="charge-row charge-head"><span>角色</span><span>当前充能</span><span>所需充能</span><span>最大缺口</span></div>${summary}
+      ${notes.length ? `<ul class="help cast-issues">${notes.join('')}</ul>` : ''}
+      <p class="help">${plan.feasible ? '' : 'DPS 仍按计划施放计算，未自动补能或等待。'}按全轴及额外 ${plan.rounds.length - cfg.rounds} 轮预演中最紧的一次 Q 统计，预演不计伤害。充能需求仅适用于当前接球和触发假设。</p>
+      ${section('energy-setup', '回能假设与逐次记录', `<div class="fields two">
+        ${number('state:rotation:initial', '初始能量比例', cfg.initial, { max: 100, suffix: '%' })}
+        ${number('state:rotation:travel', '微粒到账延迟', cfg.travel, { max: 5, suffix: '秒' })}
+        ${choice('state:rotation:favonius', '西风触发假设', cfg.favonius, fav)}
+        ${cfg.team === 'diona' ? number('state:rotation:pawParticles', '长 E 冰微粒', cfg.pawParticles, { max: 5 }) : ''}
+      </div>${anchor}
+      ${cfg.preAnchor ? `<div class="spaced">${toggle('state:rotation:preParticles', '开场有 5 颗布锚雷微粒飞来', cfg.preParticles)}</div>` : ''}
+      <p class="help">按到账时的前台角色分配微粒，与 Q 同时到账算在 Q 后。延迟按近身录像估计，换人前后差几帧就可能改变接球人。西风假定符合条件的前台命中能暴击并触发。布锚在计时前的伤害不计，迪奥娜协同爪不产球。按首个面板的充能估算，未计敌人掉球、普攻随机回能和未建模武器回能。</p>
+      ${plan.energy.map(energyLog).join('')}`)}`;
+  }
+
+  function sixSummary() {
+    if (U.lead().cons < 6) return '';
+    const strikes = [];
+    let sum = 0;
+    U.result.rows.forEach((row, i) => {
+      if (!row.hit.queenSix || !row.count) return;
+      sum += row.total;
+      strikes.push(btn('castHit:' + i, '第 ' + (strikes.length + 1) + ' 击 · ' +
+        fmt(row.total / 10000, 1) + ' 万', '', 'text-btn'));
+    });
+    return `<div class="planner-field"><b>六命强化裁三 · ${strikes.length} 击 · 合计 ${fmt(sum / 10000, 2)} 万</b>
+      <div class="cast-tabs">${strikes.join('')}</div>
+      <p class="help">${strikes.length ? '点击每击查看乘区。' : '可在解封前插入「点按 E · 六命强化裁三」。'}六命动作单独保存，切回低命会恢复原连段。强化裁三的占场与首击延迟为估计值。</p></div>`;
+  }
+
+  function rotationPanel() {
+    const team = rotationTeam(U.state.party), plan = U.result.rotation;
+    if (!team) return '';
+    if (!plan) return `<div class="cast-intro"><div><h3>主动技能轴</h3>
+      <small>${U.lead().cons >= 6 ? '逐击轴仅计算已录入的命中。切换到主动轴可自动安排六命强化裁三。' : '自动展开后台命中，检查冷却和回能，也可无视回能自动排轴。'}</small></div>
+      ${btn('castStart', U.state.rotation?.team === team ? '继续编辑主动轴' : '使用主动技能轴', 'clock', 'outline-btn')}</div>`;
+    const cfg = plan.config;
+    const stacks = U.result.rows.filter(row => row.hit.id === '11495-4-0-0' && row.count).map(row => row.hit.stacks);
+    return `<div class="cast-box" id="cast-box">
+      <div class="cast-top"><h3>${U.ic('clock', 17)}主动技能轴</h3>${btn('castStop', '返回原逐击轴', 'reset', 'text-btn')}</div>
+      <div class="cast-top"><span>${plan.casts.filter(c => c.at < plan.limit).length} 个动作 · ${seconds(plan.limit)} ·
+        ${U.result.members.reduce((t, m) => t + m.count, 0)} 段伤害</span>
+        ${select('state:rotation:rounds', '计算轮数', cfg.rounds, Object.fromEntries([1,2,3,4,5,6].map(n => [n, '计算 ' + n + ' 轮'])))}</div>
+      ${stacks.length ? `<p class="planner-field">女皇 Q 极星辉域 ${stacks.join(' / ')} 层</p>` : ''}
+      ${sixSummary()}
+      ${cfg.rounds === 6 && cfg.loop.at(-2)?.key === 'queenX3' && cfg.loop.at(-1)?.key === 'queenN1'
+        ? choice('state:rotation:finish', '第六轮裁三后收尾', cfg.finish || 0, {
+          0: '沿用后续轮 · 按实际轴长', 2: '改打两组 3A · 计时 120 秒', 3: '改打三组 3A · 计时 120 秒'
+        }) : ''}
+      <div class="cast-tabs">${toggle('state:rotation:ignoreEnergy', '当前轴无视回能', cfg.ignoreEnergy)}
+        ${btn('castSearch', '自动排轴 · 无视回能', 'chart', 'outline-btn', U.rotationSearch && !U.rotationSearch.outcome && !U.rotationSearch.error ? 'disabled' : '')}</div>
+      <div id="cast-planner">${plannerPanel()}</div>
+      ${editCasts(cfg)}
+      <div class="cast-tabs">${btn('castReset', '恢复动作模板', 'reset', 'text-btn subtle')}
+        ${btn('castSave', '另存为可编辑逐击轴', 'bookmark', 'text-btn')}</div>
+      ${diagnostics(plan)}
+      <p class="help">基于录像估计动作与协同延迟，计入四人伤害。两种轴独立保留，保存方案会记住当前模式。要单独修改某次命中，请另存逐击轴后从「我的方案」载入。</p>
+    </div>`;
+  }
+
+  Object.assign(U, { rotationPanel, plannerPanel });
+})();
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const N = globalThis.Nahida, D = globalThis.NahidaData, U = globalThis.NahidaUI;
+  const { btn, mini, number, choice, select, fmt, pct, elIcon, esc, section } = U;
+  const modeNames = { simulate: '按轴模拟', on: '全程有冰', off: '全程无冰', history: '沿用反应设置' };
+  const auraText = (el, u) => el ? N.elements[el] + ' ' + fmt(u, 3) + 'U' : '无';
+  const marker = (e, text) => btn('auraHit:' + e.slot + ':' + e.index, text, '',
+    'aura-marker' + (e.before === 'Cryo' ? ' icy' : ''), `title="${fmt(e.time, 3)} 秒 · 命中前${auraText(e.before, e.beforeU)}"`);
+
+  function eventList(aura) {
+    const filters = { all: '全部命中', applied: '发生附着', reacted: '触发超导' };
+    for (const member of U.result.members) filters['slot' + member.slot] = member.name;
+    const filter = Object.hasOwn(filters, U.auraFilter) ? U.auraFilter : 'all';
+    const list = aura.events.filter(e => filter === 'all' || filter === 'slot' + e.slot ||
+      filter === 'applied' && e.applied || filter === 'reacted' && e.reacted);
+    const size = 10, pages = Math.max(1, Math.ceil(list.length / size));
+    const page = N.clamp(U.auraPage || 0, 0, pages - 1);
+    const rows = list.slice(page * size, (page + 1) * size).map(e => {
+      const row = N.editableRows((U.result.rotation?.state || U.state).builds[e.id])[e.index];
+      const label = row.name?.replace(/^第\d+轮 · [\d.]+s · /, '') || U.short(U.scoreFor(e.slot).rows[e.index].hit);
+      const change = e.applied ? N.elements[e.element] + ' ' + e.applied + 'U' : e.gauge ? '冷却中' : '不附着';
+      const selected = e.slot === U.actorSlot && e.index === U.row;
+      return `<button type="button" class="aura-line" data-action="auraHit:${e.slot}:${e.index}" aria-pressed="${selected}">
+        <span>${fmt(e.time, 3)} 秒<small>${D.characters[e.id].display}</small></span>
+        <span>${esc(label)}<small>第 ${e.cast + 1} 次 · 第 ${e.part + 1} 段</small></span>
+        <span class="${e.before === 'Cryo' ? 'icy' : ''}">${auraText(e.before, e.beforeU)}<small>${change}${e.reacted ? ' · 超导' : ''}</small></span>
+        <span>${auraText(e.after, e.afterU)}</span></button>`;
+    }).join('');
+    return `<div class="aura-nav">${select('ui:auraFilter', '筛选附着日志', filter, filters)}
+      <span>${list.length} 段</span>${mini('auraPage:' + (page - 1), 'up', '上一页命中', page ? '' : 'disabled')}
+      ${page + 1} / ${pages}${mini('auraPage:' + (page + 1), 'down', '下一页命中', page + 1 < pages ? '' : 'disabled')}</div>
+      <div class="aura-line aura-head"><span>时刻 / 角色</span><span>招式</span><span>命中前 / 附着</span><span>命中后</span></div>
+      ${rows || '<p class="help">当前条件下没有命中。</p>'}
+      <p class="help">点任意一行${U.result.rotation ? '查看对应命中' : '编辑对应招式'}。同一毫秒按先后值从小到大结算，相同时按队伍位置、轴内顺序结算。</p>`;
+  }
+
+  function auraSummary() {
+    const r = U.result, { combat } = r.rotation?.state || U.state, a = r.aura;
+    if (!a && !r.rows[0].team.some(m => m.element === 'Cryo')) return '';
+    const mode = a ? 'simulate' : combat.cryo == null ? 'history' : combat.cryo ? 'on' : 'off';
+    const top = `<div class="aura-top"><h3>${elIcon('Cryo')}冰附着模拟</h3>
+      ${select(r.rotation ? 'state:rotation:cryo' : 'state:combat:cryo', '冰附着模式', mode, modeNames)}</div>`;
+    const wrap = content => `<div id="aura" class="aura-box" data-el="Cryo">${top}${content}</div>`;
+    if (!a) return wrap('<p class="help">切换到「按轴模拟」可按全队命中时间计算冰底和双冰暴击收益。</p>');
+    if (a.error) return wrap(`<p class="notice">${esc(a.error)} 本次按全程无冰计算。</p>`);
+    const main = r.members[0].coverage;
+    const gain = r.members.reduce((s, m) => s + m.coverage.gain, 0);
+    const active = r.rows[0].resonances.some(x => x.el === 'Cryo');
+    const duration = a.end - a.start;
+    const q = a.events.filter(e => e.skill === '11495-4-0-0' && !e.part);
+    const stats = [
+      ['冰底时长', pct(a.seconds / duration * 100), fmt(a.seconds, 3) + ' / ' + fmt(duration, 3) + ' 秒'],
+      ['主 C 命中', main.hits ? pct(100 * main.covered / main.hits) : '—', main.covered + ' / ' + main.hits + ' 段'],
+      ['主 C 加权覆盖', main.weighted == null ? '—' : pct(main.weighted * 100), '按暴击增量'],
+      [r.duration ? '双冰增加 DPS' : '双冰增加伤害', active ? '+' + fmt(gain / (r.duration || 1)) : '未启用', '全队对比无冰']
+    ];
+    const bands = a.windows.map(([from, to]) =>
+      `<i style="left:${(from - a.start) / duration * 100}%;width:${(to - from) / duration * 100}%" title="${fmt(from, 3)} – ${fmt(to, 3)} 秒"></i>`).join('');
+    const initial = { empty: '无附着', Cryo: '初始 1U 冰', Electro: '初始 1U 雷' };
+    if (combat.auraSeed) initial.carry = '沿用上一轮';
+    const intro = choice('state:combat:auraInitial', '起始状态', combat.auraInitial || 'empty', initial);
+    const flags = [
+      a.implicit && `${a.implicit} 项未指定时刻，各角色从轴起点独立按耗时顺排。请确认切人和后台时刻。`,
+      a.estimated && `${a.estimated} 项按通用弱附着和标准冷却估算，可在招式中修正。`,
+      a.outside && `${a.outside} 段超出轴长，仍计入伤害，冰底时长只统计轴内。`,
+      !active && '当前没有启用满队双冰共鸣，仅显示附着。'
+    ].filter(Boolean);
+    return wrap(`<div class="aura-stats">${stats.map(([key, value, note]) =>
+      `<div><span>${key}</span><b>${value}</b><small>${note}</small></div>`).join('')}</div>
+      <div class="aura-track" aria-label="蓝色为冰底时段">${bands}</div>
+      <div class="aura-axis"><span>${fmt(a.start, 3)} 秒</span><span>蓝色为冰底 · 超导 ${a.reactions} 次</span><span>${fmt(a.end, 3)} 秒</span></div>
+      ${q.length ? `<div class="aura-bursts">女皇 Q 有冰 ${q.filter(e => e.before === 'Cryo').length}/${q.length}
+        ${q.slice(0, 12).map(e => marker(e, fmt(e.time, 3) + 's')).join('')}</div>` : ''}
+      ${flags.length ? `<p class="notice">${flags.join(' ')}</p>` : ''}
+      ${section('aura-events', U.result.rotation ? '逐击附着记录' : '逐击附着记录与起始状态',
+        (U.result.rotation ? '' : `<div class="fields two">
+        ${intro}${number('state:combat:auraStart', '轴起点（秒）', a.start, { max: 3600 })}</div>`) + `
+        <p class="help">单目标冰雷模拟。每击先判断冰底，再结算附着。加权覆盖按每段暴击比未暴击多出的伤害计算，暴击率逐段封顶。${r.rotation ? '主动轴按附着次数每 4 秒更新辉域层数。' : '反应伤害与辉域层数沿用招式设置。'}</p>
+        ${eventList(a)}`)}`);
+  }
+
+  function timingEditor(row, hit, prefix) {
+    if (!U.result.aura) return '';
+    const info = U.current().aura, rule = N.auraRule(hit);
+    const timing = info || N.timingFor(row, hit);
+    const observed = timing.offsets?.length > 1;
+    const when = info ? `${fmt(info.time, 3)} 秒 · 冰底 ${info.covered}/${info.hits} 段` : '未参与模拟';
+    const moment = (key, label, fallback) => number(prefix + key, label, row[key],
+      { max: 3600, placeholder: String(fallback), suffix: '秒' });
+    const groups = { '': '技能默认', A: '共用组 A', B: '共用组 B', C: '共用组 C', D: '共用组 D' };
+    const seconds = moment('hitTime', '首次命中时刻', timing.time);
+    const events = info?.events.slice(0, 10).map(e => {
+      const change = e.applied ? N.elements[e.element] + ' ' + e.applied + 'U' : e.gauge ? '冷却中' : '不附着';
+      return `<li>${fmt(e.time, 3)} 秒　${auraText(e.before, e.beforeU)} → ${auraText(e.after, e.afterU)}　${change}${e.reacted ? ' · 超导' : ''}</li>`;
+    }).join('');
+    return `<div id="hit-timing">${section('aura-row', '命中时间与附着 · ' + when, `<div class="fields two">
+      ${seconds}${number(prefix + 'hitOrder', '同刻先后值', row.hitOrder, { min: -99, max: 99, step: 1, placeholder: '0' })}
+      ${hit.hits > 1 ? moment('hitInterval', '每段间隔', observed ? '录像逐段' : timing.gap) : ''}
+      ${row.count > 1 ? moment('repeatInterval', '每次间隔', observed ? '录像逐次' : timing.repeat) : ''}
+      ${choice(prefix + 'gauge', '附着量', row.gauge ?? '', { '': '自动 · ' + rule.gauge + 'U', 0: '不附着', 1: '1U', 2: '2U', 4: '4U' })}
+      ${choice(prefix + 'icd', '附着冷却', row.icd || '', { '': '自动 · ' + N.icdNames[rule.icd], ...N.icdNames })}
+      ${choice(prefix + 'icdGroup', '同角色共享冷却', row.icdGroup || '', groups)}
+      </div>
+      <p class="help">时刻按全队同一秒表填写，和施放耗时分开。间隔留空时沿用录像或技能默认值。修改时刻只重算附着，原轴独立增益仍保留。</p>
+      ${events ? `<ul class="aura-hits">${events}</ul>` : ''}
+      ${info && info.hits > 10 ? '<p class="help">这里只列前 10 段，可在队伍配置中查看完整记录。</p>' : ''}
+      ${btn('resetApplication', '恢复技能附着规则与间隔', 'reset', 'text-btn subtle')}`)} </div>`;
+  }
+  Object.assign(U, { auraSummary, timingEditor });
 })();
 
 </script>
@@ -7443,8 +9343,11 @@ globalThis.NahidaPresetsNew = {
     const metric = byDps ? 'dps' : 'total';
     const comparison = base ? `<div class="baseline" title="基线 ${fmt(base[metric])}"><span class="${r[metric] >= base[metric] ? 'positive' : 'negative'}">${byDps ? '秒伤 ' : '伤害 '}${diff(r[metric], base[metric])}</span>
       <span>基线 ${fmt(base.total)}</span>${mini('clearBase', 'close', '取消基线')}</div>` : '';
+    const title = r.rotation?.config.ignoreEnergy
+      ? (r.rotation.feasible ? '理论伤害 · 无视回能' : '无视回能 · 动作有冲突')
+      : r.rotation && !r.rotation.feasible ? '计划伤害 · 循环有缺口' : '全队期望伤害';
     return `<div class="hero-content">
-      <div class="hero-title">${ic('spark', 20)}<h2>全队期望伤害</h2>
+      <div class="hero-title">${ic('spark', 20)}<h2>${title}</h2>
         <span class="hero-label">${axis ? r.duration + ' 秒 · DPS ' + fmt(r.dps) : '每人单招'}</span></div>
       <div class="total-line"><strong id="total" style="--digits:${fmt(r.total).length}" aria-live="polite">${fmt(r.total)}</strong>
         ${comparison || btn('baseline', '设为基线', 'flag', 'baseline-btn')}</div>
@@ -7454,7 +9357,7 @@ globalThis.NahidaPresetsNew = {
         <div><span>主 C 占比</span><b>${pct(share(r.main))}</b></div>
       </div>
     </div><div class="hero-decor" aria-hidden="true"></div>
-    <div class="hero-context">${elIcon(m.element)}${m.display} <i></i> ${lead().mode === 'axis' ? r.rows.length + ' 项招式' : esc(short(r.rows[0].hit))}</div>`;
+    <div class="hero-context">${elIcon(m.element)}${m.display} <i></i> ${r.members[0].mode === 'axis' ? r.rows.length + ' 项招式' : esc(short(r.rows[0].hit))}</div>`;
   }
 
   function teamCard(id, slot) {
@@ -7477,7 +9380,7 @@ globalThis.NahidaPresetsNew = {
       </button>
       <div class="card-controls">${btn('edit:' + slot, '配置', 'tune', 'gear-btn', `aria-label="编辑${m.display}的角色与装备" title="角色与装备"`)}
         ${isLead ? btn('edit:0:artifacts', (set ? icon('items', set.icon) : '') + '圣遗物', set ? '' : 'spark', 'config-btn') :
-          btn('actor:' + slot + ':skill', b.damageEnabled ? '技能' : '仅增益', 'swords', 'config-btn',
+          btn('actor:' + slot + ':skill', U.result.rotation || b.damageEnabled ? '技能' : '仅增益', 'swords', 'config-btn',
             `aria-label="编辑${m.display}的技能与伤害"`)}
       </div>
     </article>`;
@@ -7512,8 +9415,10 @@ globalThis.NahidaPresetsNew = {
       <button type="button" class="artifact-brief" data-action="edit:0:artifacts">
         ${ic('spark', 15)}<b>主 C 圣遗物</b><span>${b.artifacts ? mains : ''}</span><em>${active}</em>${ic('right', 14)}
       </button>
+      ${U.rotationPanel()}
+      ${U.auraSummary()}
       ${liyueOptions()}
-      <div class="party-note">${ic('info', 14)}<span>每人按自己的面板和招式结算。点「技能」编辑队友的伤害或设为仅提供增益。</span></div>`;
+      <div class="party-note">${ic('info', 14)}<span>每人按自己的面板和招式结算。${U.result.rotation ? '点「技能」查看自动生成的命中。' : '点「技能」编辑队友的伤害或设为仅提供增益。'}</span></div>`;
   }
 
   function requirement(h) {
@@ -7527,6 +9432,7 @@ globalThis.NahidaPresetsNew = {
   function skillOptions(c, id, m) {
     const team = current().team;
     const list = m.hits.slice();
+    if (c.id === N.queenActions.actors.queen) list.push(...N.queenActions.sixHits);
     if (!current().liyue && id.startsWith('qx-')) list.push(N.skillFor(c, id));
     const passive = list.filter(h => h.group === 'P');
     if (id === 'nicole-c1' || team.some(m => m.id === '10000131')) passive.push(N.skillFor(c, 'nicole-c1'));
@@ -7584,7 +9490,8 @@ globalThis.NahidaPresetsNew = {
 
   function actorTabs() {
     return `<div class="actor-tabs" role="group" aria-label="选择出招角色">${U.result.members.map(a => {
-      const detail = !a.enabled ? '仅提供增益' : a.mode === 'axis' ? '自定义轴 · ' + a.count + ' 次' : short(a.rows[0].hit);
+      const detail = U.result.rotation ? '自动展开 · ' + a.count + ' 段' :
+        !a.enabled ? '仅提供增益' : a.mode === 'axis' ? '自定义轴 · ' + a.count + ' 次' : short(a.rows[0].hit);
       return btn('actor:' + a.slot, avatar(D.characters[a.id], 'mini-avatar') +
         `<span><b>${a.name}</b><small>${esc(detail)}</small></span>`, '', 'actor-tab',
         `aria-pressed="${U.actorSlot === a.slot}" aria-label="编辑${a.name}的技能" title="${a.name} · ${esc(detail)}"`);
@@ -7593,6 +9500,19 @@ globalThis.NahidaPresetsNew = {
 
   function skill() {
     const b = acting(), selected = current(), m = selected.lead, hit = selected.hit, score = scoreFor();
+    if (U.result.rotation) {
+      const a = selected.aura;
+      return title('swords', '自动展开的命中', '<a class="text-btn" href="#cast-box">编辑主动技能轴</a>') +
+        actorTabs() + `<p class="help">${m.display} · ${score.count} 段 · 期望 ${fmt(score.total)}。在上方调整动作后，命中和附着会重新生成。</p>
+        <div class="axis-nav">${mini('row:' + (U.row - 1), 'up', '上一次命中', U.row ? '' : 'disabled')}
+        ${select('ui:row', '定位招式', U.row, score.rows.map((r, i) =>
+          option(i, U.row, (i + 1) + ' · ' + b.axis[i].name + ' · ' + fmt(r.total))).join(''))}
+        ${mini('row:' + (U.row + 1), 'down', '下一次命中', U.row + 1 < score.rows.length ? '' : 'disabled')}</div>
+        <div id="hit-timing">${section('generated-hit', esc(hit.label) + ' · ' + fmt(selected.total),
+        `<p class="help">${esc(b.axis[U.row].name)} · ${hit.offField ? '后台' : '前台'} · ${N.reactions[hit.reaction].name} · 辉域 ${hit.stacks} 层
+        ${a ? ' · 命中前' + (a.covered ? '有冰' : '无冰') : ''}</p>
+        <a class="text-btn" href="#breakdown">查看倍率与增益来源</a>`, true)}</div>`;
+    }
     const row = N.editableRows(b)[U.row], c = D.characters[m.id];
     const info = N.skillFor(c, row.skill);
     const prefix = 'row:' + U.row + ':';
@@ -7664,6 +9584,7 @@ globalThis.NahidaPresetsNew = {
         ${toggle(prefix + 'offField', '后台伤害', hit.offField)}
         ${toggle(prefix + 'independent', '本招独立触发条件', row.independent)}
       </div>
+      ${U.timingEditor(row, hit, prefix)}
       ${moonCasters.length ? choice(prefix + 'moonSource', '满辉 · 最近施放战技或爆发的非月兆角色', moonSource,
         option('auto', moonSource, '自动 · ' + autoMoon) + option('', moonSource, '未触发') +
         moonCasters.map(x => option(x.id, moonSource, x.display + ' · 月曜增伤 ' + pct(N.moonBonus(x)))).join('')) : ''}
@@ -7683,7 +9604,8 @@ globalThis.NahidaPresetsNew = {
   function effects() {
     const r = current();
     const target = r.lead.display + ' · ' + esc(short(r.hit));
-    const scope = N.editableRows(acting())[U.row].independent ? target + ' 使用独立条件，其他招式不受影响。'
+    const scope = U.result.rotation ? '自动跟随主动技能轴。这里的手动设置覆盖整轴。'
+      : N.editableRows(acting())[U.row].independent ? target + ' 使用独立条件，其他招式不受影响。'
       : '当前招式为「' + target + '」。手动设置由全队共用，需要单独调整时请开启「本招独立触发条件」。';
     const rows = r.team.map(m => {
       const visible = Object.values(m.options);
@@ -7705,12 +9627,14 @@ globalThis.NahidaPresetsNew = {
     }).join('');
     const auto = U.state.combat.autoDuration, seconds = N.teamSeconds(U.state);
     return title('spark', '队伍增益', `<a class="text-btn" href="#breakdown">查看来源 ${ic('down', 14)}</a>`) +
+      (U.result.rotation ? `<div class="axis-duration">全队轴长 ${r.combat.duration} 秒 · 来自主动技能轴
+        ${toggle('state:combat:fullBuffs', '增益直接满层', r.combat.fullBuffs)}</div>` :
       `<div class="axis-duration"><label class="inline-input">全队轴长${input('state:combat:duration', '全队轴长', r.combat.duration, { min: 0.1, max: 3600, suffix: '秒', cls: 'duration-input', disabled: (auto && seconds > 0) || (r.combat.fullBuffs && !U.result.duration) })}</label>
         ${toggle('state:combat:autoDuration', '自动轴长', auto)}
         ${toggle('state:combat:fullBuffs', '增益直接满层', r.combat.fullBuffs)}
         <span>全队施放耗时合计 ${fmt(seconds, 3)} 秒，含仅提供增益的队友。单招按 1 次计。自动轴长在合计为 0 时沿用手填值。</span>
         <span>${r.combat.fullBuffs ? '全队自动增益直接取满值，仍检查触发条件并保留手动设置。' : '可提前准备的增益默认满层，随时间增长的效果按轴长加权。'}</span></div>
-      <p class="help">${scope} 手动调整后可逐项恢复自动。</p>${rows}`;
+      `) + `<p class="help">${scope} 手动调整后可逐项恢复自动。</p>${rows}`;
   }
 
   function results() {
@@ -7720,11 +9644,13 @@ globalThis.NahidaPresetsNew = {
     ];
     const bars = vals.map(([label, value, kind]) => `<div class="damage-line ${kind}">
       <span>${label}</span><span class="bar"><i style="width:${100 * value / (r.critical || 1)}%"></i></span><b>${fmt(value)}</b></div>`).join('');
+    const ice = row.aura, partial = ice && ice.fraction > 0 && ice.fraction < 1;
     const panel = [
       ['atk', 'sword', '攻击力'], ['hp', 'heart', '生命值'], ['def', 'shield', '防御力'], ['em', 'em', '元素精通'],
       ['cr', 'target', '暴击率'], ['cd', 'spark', '暴击伤害'], ['er', 'bolt', '充能效率'], ['dmg', 'layers', '适用增伤']
     ].map(([key, name, label]) => {
-      const value = key === 'dmg' ? (row.factors.bonus - 1) * 100 : p[key];
+      const value = key === 'dmg' ? (row.factors.bonus - 1) * 100 :
+        key === 'cr' && partial ? row.factors.cr * 100 : p[key];
       const locked = m.config.overrides[key] != null;
       return `<div class="stat ${locked ? 'locked' : ''}"><span>${ic(name, 16)}${label}</span>
         <b>${unit(key) ? pct(value) : fmt(value)}</b></div>`;
@@ -7743,7 +9669,8 @@ globalThis.NahidaPresetsNew = {
       <div class="sub-title"><h3>${elIcon(m.element)}${m.display} <span>战斗面板</span></h3>${btn('edit:' + m.slot + ':manual', '调整', 'edit')}</div>
       <p class="help">${r.mode === 'axis' ? '第 ' + (U.row + 1) + ' 项 · ' : ''}${esc(short(row.hit))} · ${row.hit.offField ? '后台' : '前台'}</p>
       <div class="stat-grid">${panel}</div>
-      ${p.cr > 100 || p.cr < 0 ? `<p class="help">当前暴击率按 ${pct(row.factors.cr * 100)} 结算。</p>` : ''}
+      ${ice ? `<p class="help">命中前有冰 ${ice.covered}/${ice.hits} 段。${partial ? '无冰 ' + pct(ice.dryCr * 100) + '，有冰 ' + pct(ice.iceCr * 100) + '，面板显示逐段封顶后的平均暴击率。' : ''}本项双冰增加 ${fmt(ice.gain)} 期望伤害。</p>` : ''}
+      ${!partial && (p.cr > 100 || p.cr < 0) ? `<p class="help">当前暴击率按 ${pct(row.factors.cr * 100)} 结算。</p>` : ''}
       <a class="more" href="#breakdown">查看伤害乘区 ${ic('right', 15)}</a>`;
   }
 
@@ -7753,7 +9680,7 @@ globalThis.NahidaPresetsNew = {
     const present = key => res.some(a => a.el === key);
     const options = `<div class="effects-list">
       ${toggle('state:combat:resonance', '启用满队共鸣', combat.resonance)}
-      ${present('Cryo') ? toggle('state:combat:cryo', '目标受冰影响或冻结', combat.cryo) : ''}
+      ${present('Cryo') ? '<a class="text-btn" href="#aura">冰附着与双冰覆盖设置</a>' : ''}
       ${present('Geo') ? toggle('state:combat:geo', '护盾或月笼 · 已命中', combat.geo) : ''}
       ${present('Dendro') ? toggle('state:combat:dendro1', '已燃烧、原激化或绽放 +30 精通', combat.dendro1) +
         toggle('state:combat:dendro2', '已激化或超、烈绽放 +20 精通', combat.dendro2) : ''}
@@ -8250,7 +10177,7 @@ globalThis.NahidaPresetsNew = {
     const m = getMember(U.slot);
     const preview = [(m.preview || m.qixuan) && '角色「' + m.display + '」', m.weapon.preview && '武器「' + weaponName(m.weapon) + '」']
       .filter(Boolean).join('、');
-    const independent = N.editableRows(U.acting())[U.row].independent;
+    const independent = !U.result.rotation && N.editableRows(U.acting())[U.row].independent;
     const top = `<div class="profile">
       <button type="button" class="profile-avatar" data-el="${m.element}" data-action="choose:${m.slot}" aria-label="更换${m.display}">${avatar(m)}${elIcon(m.element)}</button>
       <div><h3>${m.display} ${version(m)}</h3>
@@ -8290,13 +10217,21 @@ globalThis.NahidaPresetsNew = {
     </select></label>`;
     const examples = `<h3 id="built-in-examples" tabindex="-1">内置示例</h3>
       <p class="help">载入会替换当前队伍和配装，请先保存改动。载入后在「角色技能」切换查看四人的轴。</p>
-      <h3>甘钟杜纳 · 燃融 20 秒五箭</h3>
+      <h3>女皇主动技能轴</h3>
+      <p class="help">使用下方对应队伍的女皇满天赋配装。默认 3 轮，按动作生成命中，检查冷却和回能。可点「自动排轴 · 无视回能」比较不同手法。保留自己的装备请在「队伍配置」点「使用主动技能轴」。</p>
+      <div class="actions">${btn('castExample:odette', '奥黛塔队', 'clock', 'outline-btn')}
+        ${btn('castExample:diona', '迪奥娜队', 'clock', 'outline-btn')}</div>
+      <h3 class="subhead">六命女皇 · 强化裁三快速轴</h3>
+      <p class="help">120 秒冷启动 · 6 命精 1 女皇、2 命奥黛塔、0 命达妮卡、6 命西风阿罗夏。女皇、达妮卡和阿罗夏的充能分别设为 113.6%、205% 和 250%。首轮女皇切入接奥黛塔的冰微粒，后续达妮卡只触发护持。</p>
+      <div class="actions">${btn('castFast:first', '达妮卡仅首轮开 Q', 'clock', 'outline-btn')}
+        ${btn('castFast:skip', '达妮卡全程不开 Q', 'clock', 'outline-btn')}</div>
+      <h3 class="subhead">甘钟杜纳 · 燃融 20 秒五箭</h3>
       <div class="saved-line"><div><strong>1 命冬极甘雨 · 璃月加强</strong>
         <p class="help">0 命钟离长 E → 3 命杜林 EEQ → 6 命纳西妲 EQ → 甘雨 A Q E 三箭 E 两箭</p></div>
         ${btn('ganyu', '载入示例', '', 'outline-btn', 'aria-label="载入甘钟杜纳"')}</div>
       <p class="help">持续循环推算，不计回能。第 1、4 箭消耗冰莲，第 3 箭两段漏融，巨大冰棱按 5 次命中、3 次融化估算。可逐招修改反应和独立条件。</p>
       <h3 class="subhead">女皇星超导 · 奥不开大</h3>
-      <p class="help">120 秒六轮，沿用<a href="https://www.bilibili.com/video/BV1CLmUzVEVP/" target="_blank" rel="noopener noreferrer">原示例</a>的装备和命座。2 命女皇精 1 银昼、0 命奥黛塔、0 命达妮卡、6 命阿罗夏。默认双冰全覆盖。</p>
+      <p class="help">120 秒六轮，沿用<a href="https://www.bilibili.com/video/BV1CLmUzVEVP/" target="_blank" rel="noopener noreferrer">原示例</a>的装备和命座。2 命女皇精 1 银昼、0 命奥黛塔、0 命达妮卡、6 命阿罗夏。双冰按每次命中前的附着模拟。</p>
       <p class="help">切换奥黛塔命座会重算华彩转移和共舞追击。二命的华彩加攻也计入达妮卡的爆发加成。</p>
       <details class="help"><summary>查看起手和每轮手法</summary>
         <p>首轮先达妮卡 E。每轮奥黛塔 EE → 阿罗夏 EA → 达妮卡登场开盾接 Q → 阿罗夏 Q。</p>
@@ -8313,7 +10248,7 @@ globalThis.NahidaPresetsNew = {
         ${btn('anastasya:3', '旧轴 · 1 / 10 / 10', '', 'outline-btn')}
       </details>
       <h3 class="subhead">女皇五金无奥 · 迪奥娜</h3>
-      <p class="help">2 命女皇精 1 银昼、0 命达妮卡、6 命阿罗夏、6 命迪奥娜。木桩 119.88 秒实测 369,407 DPS。配装和部分增益时点由录像反推，默认关闭双冰暴击加成。</p>
+      <p class="help">2 命女皇精 1 银昼、0 命达妮卡、6 命阿罗夏、6 命迪奥娜。木桩 119.88 秒实测 369,407 DPS。配装和部分增益时点由录像反推，双冰按每次命中前的附着模拟。</p>
       <details class="help"><summary>查看起手和每轮手法</summary>
         <p>计时前达妮卡 E。首轮阿罗夏 E 两下普攻接 Q → 迪奥娜长 E → 女皇。首轮达妮卡和迪奥娜均不开大。</p>
         <p>后五轮达妮卡登场开盾接 Q → 阿罗夏 EQ（第二轮 E 后补一下普攻）→ 迪奥娜长 E 接 Q。</p>
@@ -8354,6 +10289,7 @@ globalThis.NahidaPresetsNew = {
       return `<div class="saved-line">
         ${avatar(D.characters[item.state.party[0]], 'mini-avatar')}
         <div><b>${esc(item.name)}</b><small>${esc(item.date)}${item.state.combat.liyue ? ' · 璃月加强' : ''} · ${score.duration ? score.duration + ' 秒 · DPS ' + fmt(score.dps) : '单招 ' + fmt(score.total)}</small>
+          ${U.rotationStatus(score.rotation, true)}
           ${item.migrated ? '<small>旧方案已重算，请核对队友招式</small>' : ''}</div>
         ${btn('load:' + i, '载入', '', 'outline-btn')}${mini('export:' + i, 'download', '导出方案')}
         ${mini('delete:' + i, 'trash', '删除方案')}</div>`; }).join('') :
@@ -8500,7 +10436,11 @@ globalThis.NahidaPresetsNew = {
       const cr = transform ? 'transformCr' : 'cr', cd = transform ? 'transformCd' : 'cd';
       const raw = p[cr];
       const capped = raw < 0 || raw > 100;
-      const chance = capped ? term('暴击率', pct(raw) + ' → ' + pct(rate * 100)) : bonus(cr, '暴击率');
+      const ice = !transform && r.aura;
+      const chance = ice && ice.fraction > 0 && ice.fraction < 1
+        ? term('逐段暴击率', '（' + pct(ice.iceCr * 100) + ' × ' + ice.covered + ' + ' +
+          pct(ice.dryCr * 100) + ' × ' + (ice.hits - ice.covered) + '）÷ ' + ice.hits + ' = ' + pct(rate * 100))
+        : capped ? term('暴击率', pct(raw) + ' → ' + pct(rate * 100)) : bonus(cr, '暴击率');
       step(transform ? '剧变暴击期望' : '暴击期望', '1 + ' + chance + ' × ' + bonus(cd, '暴击伤害', Math.max(0, p[cd])),
         1 + rate * damage);
     }
@@ -8613,9 +10553,9 @@ globalThis.NahidaPresetsNew = {
     const rows = [];
     if (category === 'saved') {
       for (const [i, item] of U.saved.entries()) {
-        const { main, support, total, duration, dps, mainDps } = N.calculate(item.state);
+        const { main, support, total, duration, dps, mainDps, rotation } = N.calculate(item.state);
         rows.push({ item, index: i, title: esc(item.name) + (item.state.combat.liyue ? ' · 璃月加强' : ''), subtitle: item.state.party.filter(Boolean).map(id => D.characters[id].display).join(' · '),
-          score: { main, support, total, duration, dps, mainDps }, action: btn('load:' + i, '载入', '', 'outline-btn') });
+          score: { main, support, total, duration, dps, mainDps, status: U.rotationStatus(rotation) }, action: btn('load:' + i, '载入', '', 'outline-btn') });
       }
       return rows;
     }
@@ -8625,7 +10565,8 @@ globalThis.NahidaPresetsNew = {
       const score = optimize ? N.calculate(s) : N.calculateFixed(s, r.plan);
       const summary = optimize ? score.plan.mains.map(U.mainLabel).join(' / ') + ' · ' + score.plan.used + ' 条' : '';
       rows.push({ title: label, subtitle, score: { main: score.main, support: score.support, total: score.total,
-        personal: score.members.find(m => m.id === id).total }, action, summary });
+        personal: score.members.find(m => m.id === id).total, status: U.rotationStatus(score.rotation),
+        duration: score.duration, dps: score.dps, mainDps: score.mainDps }, action, summary });
     };
     if (category === 'cons') {
       for (let i = 0; i <= c.constellations.length; i++) {
@@ -8671,7 +10612,7 @@ globalThis.NahidaPresetsNew = {
       const team = state.party.filter(Boolean).map(id => esc(D.characters[id].display) + state.builds[id].cons + '命').join(' · ');
       const delta = s.dps - base.score.dps;
       const color = Math.abs(delta) < 1e-6 ? '' : delta > 0 ? 'positive' : 'negative';
-      return `<tr><td>${v.title}<small>${team}</small></td><td>${s.duration} 秒</td>
+      return `<tr><td>${v.title}<small>${team}</small>${s.status ?? U.rotationStatus(s.rotation)}</td><td>${s.duration} 秒</td>
         <td><b>${fmt(s.dps)}</b></td><td class="${color}">${sign(delta)}</td>
         <td class="${color}">${v === base ? '基准' : diff(s.dps, base.score.dps)}</td>
         <td>${fmt(s.mainDps)}</td><td>${fmt(s.support / s.duration)}</td><td>${fmt(s.total)}</td>
@@ -8699,6 +10640,11 @@ globalThis.NahidaPresetsNew = {
       stats: '只给所选角色增加一条参考词条，保持配装和锁定面板不变。全队期望包含由该属性换算的辅助增益。通用增伤按一条攻击百分比等值折算，仅用于比较，不参与圣遗物分配。'
     };
     if (!U.state.party[U.compareSlot]) U.compareSlot = 0;
+    const queenCompare = U.compare === 'cons' && !U.compareSlot && !!current.rotation;
+    if (queenCompare) notes.cons = '六命使用独立的主动连段，其余命座使用原动作。按各自轴长比较全队 DPS，强化裁三的耗时可在主动轴修改。';
+    else if (!U.compareSlot && N.queenActions.rotationTeam(U.state.party)) {
+      notes.cons = '逐击轴只计算已录入的命中。要比较包含六命强化裁三的连段，请返回计算，在「队伍配置」点「使用主动技能轴」。';
+    }
     const canOptimize = current.plan && ['cons', 'refine', 'weapons'].includes(U.compare);
     const optimal = canOptimize && U.compareOptimized;
     if (canOptimize) notes[U.compare] += optimal ? ' 每行按相同预算和部位锁定分别优化。'
@@ -8711,22 +10657,24 @@ globalThis.NahidaPresetsNew = {
     const byDps = saved && (U.metric ? U.metric === 'dps' : hasAxis);
     const rows = byDps ? [] : variants.map(item => {
       const score = item.score;
-      const delta = score.total - current.total;
+      const metric = queenCompare ? 'dps' : 'total';
+      const delta = score[metric] - current[metric];
       const color = Math.abs(delta) < 1e-6 ? '' : delta > 0 ? 'positive' : 'negative';
-      return `<tr><td>${item.title}${item.subtitle ? `<small>${item.subtitle}</small>` : ''}</td>
+      return `<tr><td>${item.title}${item.subtitle ? `<small>${item.subtitle}</small>` : ''}${score.status}</td>
         ${optimal ? `<td>${item.summary}</td>` : ''}
-        <td>${fmt(score.main)}</td><td>${fmt(personal ? score.personal : score.support)}</td>
-        <td><b>${fmt(score.total)}</b></td><td class="${color}">${sign(delta)}</td>
-        <td class="${color}">${diff(score.total, current.total)}</td><td>${item.action || ''}</td></tr>`;
+        <td>${fmt(queenCompare ? score.mainDps : score.main)}</td><td>${queenCompare ? fmt(score.duration, 2) : fmt(personal ? score.personal : score.support)}</td>
+        <td><b>${fmt(score[metric])}</b></td><td class="${color}">${sign(delta)}</td>
+        <td class="${color}">${diff(score[metric], current[metric])}</td><td>${item.action || ''}</td></tr>`;
     });
-    const content = rows.length ? table(['配置', ...(optimal ? ['主 C 沙 / 杯 / 冠'] : []), '主 C 期望',
-      personal ? scoreFor(U.compareSlot).name + '期望' : '队友合计', '全队期望', '伤害差', '相对当前', ''], rows, 'variants')
+    const columns = queenCompare ? ['女皇 DPS', '轴长（秒）', '全队 DPS', 'DPS 差'] :
+      ['主 C 期望', personal ? scoreFor(U.compareSlot).name + '期望' : '队友合计', '全队期望', '伤害差'];
+    const content = rows.length ? table(['配置', ...(optimal ? ['主 C 沙 / 杯 / 冠'] : []), ...columns, '相对当前', ''], rows, 'variants')
       : `<div class="empty-state">${ic('bookmark', 34)}<h3>还没有对照方案</h3><p>保存当前配置，换一把武器或更换队友后再来对比。</p>
         ${btn('save', '保存当前方案', 'bookmark', 'primary-btn')}</div>`;
     return `<div class="page-heading"><h2>方案对比</h2><a class="text-btn" href="#calc">返回计算 ${ic('right', 16)}</a></div>
       <div class="panel compare-panel">
         <div class="compare-header"><div class="saved-party">${current.rows[0].team.map(m => avatar(m, 'mini-avatar')).join('')}
-          <span>当前全队期望</span><strong>${fmt(current.total)}</strong></div>
+          <span>${queenCompare ? '当前全队 DPS' : '当前全队期望'}</span><strong>${fmt(queenCompare ? current.dps : current.total)}</strong></div>
           ${btn('library', '管理方案', 'folder', 'outline-btn')}</div>
         <div class="compare-tools">${U.seg(tabs, U.compare, 'compare', '比较内容')}
           ${!saved ? U.select('ui:compareSlot', '对照角色', U.compareSlot, members) : ''}</div>
@@ -8774,7 +10722,12 @@ globalThis.NahidaPresetsNew = {
       <section class="panel prose">${title('users', '计算范围')}
         <p>在「角色技能」切换出招角色。每招按该角色的等级、天赋、命座、配装、反应和当次可获得的增益计算。切换编辑对象会保留主 C 和全队装备。关闭队友的「计入伤害」可只保留辅助效果。</p>
         <div class="formula">个人期望 = Σ（单招期望 × 次数）<br>全队期望 = 主 C 期望 + 各队友期望之和</div>
-        <p>单招模式每人计一次。只要有一名计入伤害的角色使用自定义轴，全队就按同一轴长计算 DPS。各人的出招顺序独立，后台攻击可与前台动作同时发生。协同攻击、持续伤害和反应请按实际触发次数填写，避免重复录入。</p>
+        <p>单招模式每人计一次。只要有一名计入伤害的角色使用自定义轴，全队就按同一轴长计算 DPS。手填轴的四人出招顺序独立，后台攻击可与前台动作同时发生。协同攻击、持续伤害和反应请按实际触发次数填写，避免重复录入。</p>
+        <h3>女皇主动技能轴</h3>
+        <p>女皇主 C，队友为达妮卡、阿罗夏和奥黛塔或迪奥娜时，可在「队伍配置」开启。编辑首轮、后续轮的动作、占场和首击延迟，可单独设置第 2 轮。按整队时间自动展开命中和协同，检查技能与切人冷却、封存进度、开大时的能量。原逐击轴保留。另存展开结果后可在「我的方案」重新载入逐击编辑。</p>
+        <p>「当前轴无视回能」只跳过能量检查。「自动排轴 · 无视回能」比较队友出场顺序、开大组合与女皇连段。按当前配装和轮数计算全队 DPS，保留冷却、护持和解封检查。候选使用首轮和一套后续动作，5A 默认估计 3.2 秒。可点「另存此轴」保留当前动作，或应用后关闭无视回能检查循环。</p>
+        <p>极星辉域和双冰共鸣分开结算。开域后每 4 秒按上一段内有效冰、雷附着次数更新层数，女皇「未挽的悼亡」额外加 1 层，最多 12 层。反应刷新 6 秒持续时间。候选逐轮显示女皇 Q 的辉域层数，自动模拟时另列命中前有冰的次数。手录逐击轴按填写的层数计算。</p>
+        <p>默认空能量开局，全队西风每轮按一次成功触发估计。达妮卡的「切入 · 护持之志」已含自动护持的动作时间，后面直接接 Q。回能按微粒到账时的前台角色分配，固定回能不乘充能效率。展开「回能假设与逐次记录」可查看每次充满的时刻与来源。额外预演只检查循环，若有缺口，DPS 仍按计划动作计算。</p>
         <h3>单次技能和自定义轴</h3>
         <p>伤害条目来自天赋倍率表。混合属性同击相加，倍率不同的分段分别选择。持续伤害、命中段数和实际反应次数请按战况填写。没有伤害倍率的治疗、护盾和纯辅助技能不作为攻击。</p>
         <p>部分固有天赋和命座的独立伤害可单独选择。固定倍率列在「固有天赋与命座」中。跟随天赋等级的追加攻击列在对应天赋下，例如神里绫华的小型霜见雪关扉。解锁条件不满足时保留条目，按零伤害结算。随机追击按实际触发次数填写。</p>
@@ -8790,7 +10743,8 @@ globalThis.NahidaPresetsNew = {
         <p>满足配队、前后台和技能限制时，可提前准备的叠层默认满层。血量、击杀、随机效果等请按实战调整。满辉默认优先采用出招角色的战技或爆发，未确定时采用队伍顺序靠后的非月兆施法者，可手动指定或关闭。</p>
         <p>全队轴长默认 ${N.defaultDuration} 秒。按线性增长估算，先对增长阶段的起点和终点取平均，剩余时间按满值加权。轴长短于叠满时间时只计实际增长部分。四风原典按 16 秒到 4 层，默认平均约 ${fmt(N.averageBuff(4, 16), 2)} 层。夜兰的「妙转随心」默认平均增伤约 ${pct(N.averageBuff(50, 14, 1))}。</p>
         <p>在「队伍增益」开启「增益直接满层」后，满足条件的角色、武器和圣遗物自动增益从一开始就取满值。手动设定的层数和开关优先，关闭满层模式后恢复按原轴长加权。</p>
-        <p>自定义轴的秒伤估算为全队期望总伤害除以全队轴长。请把切人和辅助技能用时计入轴长。计算器不推演附着量、冷却、快照、能量循环或精确掉层时间。</p>
+        <p>自定义轴的秒伤估算为全队期望总伤害除以全队轴长。手填逐击轴需要自行计入切人和辅助技能用时，核对冷却、快照和能量循环。</p>
+        <p>在「队伍配置 → 冰附着模拟」选择「按轴模拟」后，全队按命中时刻共用一个目标。先按冰底判定双冰，再检查附着冷却和冰雷消耗。1U 初次附着留下 0.8U，9.5 秒自然衰减。超导按 1 比 1 消耗，触发元素的余量不留底。星超导直伤默认不附着。手填轴的触发次数与辉域层数沿用招式设置，主动轴按附着和触发事件更新。</p>
         <p>瓦雷莎 0 命配 2 命杜林为推算轴，不限制回能，六轮共 18 次小 Q。2 命杜林队录像中瓦雷莎为 2 命，打了 35 次小 Q。班尼特队录像保留了 15 次小 Q 和中途换人。各段按命中顺序预设独立增益，改动顺序、次数或命座后需手动复核。打不出擦伤时将「下坠期间伤害」设为 0 次。</p>
         <h3>手动补充效果</h3>
         <p>可在角色配置中检查已计入的天赋和装备效果。没有自动结算的特殊命座、额外伤害和武器独立攻击，可添加自定义倍率条目或手动增益。锁定战斗面板后，该项以手动值为准。</p>
@@ -9000,7 +10954,8 @@ globalThis.NahidaPresetsNew = {
     U.fromEditor = false;
     open('edit');
   }
-  function update(editing) {
+  function update(editing, keepSearch = false) {
+    if (!keepSearch) U.rotationSearch = null;
     U.result = N.calculate(U.state);
     render(editing);
     persist();
@@ -9008,6 +10963,10 @@ globalThis.NahidaPresetsNew = {
   function changeTeam(slot, id) {
     const prev = U.state.party[0], actor = U.state.party[U.actorSlot];
     N.setMember(U.state, slot, id);
+    if (U.state.rotation?.enabled && !N.enabledRotation(U.state)) {
+      U.state.rotation.enabled = false;
+      toast('配队已改变，已切回原逐击轴');
+    }
     if (prev !== U.state.party[0] || !U.state.party[U.actorSlot]) U.actorSlot = 0;
     if (actor !== U.state.party[U.actorSlot]) U.row = 0;
   }
@@ -9035,7 +10994,7 @@ globalThis.NahidaPresetsNew = {
   function save(name, state, migrated = false) {
     U.saved.unshift({ name, state, migrated, date: new Date().toLocaleDateString('zh-CN') });
     close();
-    update();
+    update(null, true);
     toast('方案已保存');
   }
   async function fileIn(input) {
@@ -9060,6 +11019,10 @@ globalThis.NahidaPresetsNew = {
     }
     state.builds = { ...U.state.builds, ...state.builds };
     U.state = state;
+    U.castPart = 'opener';
+    U.castIndex = 0;
+    U.auraPage = 0;
+    U.auraFilter = 'all';
     U.actorSlot = U.row = 0;
     lastRows.clear();
     close();
@@ -9118,10 +11081,153 @@ globalThis.NahidaPresetsNew = {
     if (canScan() && event.target.files.length) scanFiles(event.target.files);
     event.target.value = '';
   });
+  function searchRotations() {
+    if (!N.enabledRotation(U.state)) return;
+    const source = N.snapshot(U.state);
+    const job = U.rotationSearch = {
+      original: source.rotation, dps: U.result.dps, auto: !!U.result.plan, view: 'top',
+      progress: { phase: 'search', done: 0, total: 1, valid: 0 }
+    };
+    const steps = N.queenPlanner.search(source, U.result.plan);
+    const run = () => {
+      if (job !== U.rotationSearch) return;
+      const start = performance.now();
+      try {
+        do {
+          const step = steps.next();
+          if (step.done) {
+            job.outcome = step.value;
+            return render();
+          }
+          job.progress = step.value;
+        } while (performance.now() - start < 24);
+      } catch (error) {
+        job.error = '排轴未完成，原轴已保留。' + error.message;
+        return render();
+      }
+      display($('cast-planner'), U.plannerPanel());
+      setTimeout(run, 0);
+    };
+    render();
+    setTimeout(run, 0);
+  }
+  function applyRotation(index) {
+    const job = U.rotationSearch;
+    if (!job?.outcome) return;
+    const config = index == null ? job.original : job.outcome.results[index]?.config;
+    if (!config) return;
+    U.state.rotation = N.copy(config);
+    job.applied = index;
+    job.folded = true;
+    U.castPart = 'opener';
+    U.castIndex = U.row = U.actorSlot = U.auraPage = 0;
+    lastRows.clear();
+    update(null, true);
+    $('cast-box').scrollIntoView({ block: 'start' });
+    toast(index == null ? '已恢复排轴前的动作和回能设置' : '已应用候选，可关闭无视回能检查循环');
+  }
+  // Only materialize the edited C6 round. Viewing a result or switching
+  // constellations must not overwrite the user's original action lists.
+  function editRound(part) {
+    const rotation = U.state.rotation;
+    if (lead().cons < 6) return rotation[part];
+    rotation.six ??= {};
+    return rotation.six[part] ??= N.copy(U.result.rotation.config[part]);
+  }
   function onAction(name) {
     const [action, arg, tab] = name.split(':'), i = Number(arg);
     const s = U.state, b = acting(), rows = b.axis;
+    const part = U.castPart === 'loop' || s.rotation?.separateSecond && U.castPart === 'second' ? U.castPart : 'opener';
+    const list = ['castUp', 'castDown', 'castDuplicate', 'castAdd', 'castDelete'].includes(action)
+      ? editRound(part) : U.result.rotation?.config[part];
     switch (action) {
+      case 'castSearch': return searchRotations();
+      case 'castCancel': U.rotationSearch = null; return render();
+      case 'castFold': U.rotationSearch.folded = !U.rotationSearch.folded; return render();
+      case 'castView': U.rotationSearch.view = arg; return render();
+      case 'castApply': return applyRotation(i);
+      case 'castUndo': return applyRotation(null);
+      case 'castKeep': {
+        const candidate = U.rotationSearch.outcome.results[i];
+        const name = '女皇' + (candidate.config.team === 'odette' ? '奥黛塔' : '迪奥娜') +
+          ' · 无视回能 · ' + fmt(candidate.dps / 10000, 2) + ' 万 DPS';
+        return save(name, N.snapshot({ ...s, rotation: candidate.config }));
+      }
+      case 'castFast':
+        loadTeam(N.queenFastExample(arg === 'first'), true);
+        if (U.page === 'calc') $('cast-box').scrollIntoView({ block: 'start' });
+        return;
+      case 'castExample': {
+        const make = arg === 'odette' ? N.anastasyaExample : N.anastasyaDionaExample;
+        const item = make(0, true);
+        item.name = '女皇主动技能轴 · ' + (arg === 'odette' ? '奥黛塔队' : '迪奥娜队');
+        item.state.rotation = N.queenActions.newRotation(arg);
+        loadTeam(item, true);
+        if (U.page === 'calc') $('cast-box').scrollIntoView({ block: 'start' });
+        return;
+      }
+      case 'castStart': {
+        const team = N.queenActions.rotationTeam(s.party);
+        if (!team) return;
+        if (s.rotation?.team === team) s.rotation.enabled = true;
+        else s.rotation = N.queenActions.newRotation(team);
+        U.castPart = 'opener';
+        U.castIndex = U.row = U.actorSlot = U.auraPage = 0;
+        lastRows.clear();
+        update();
+        $('cast-box').scrollIntoView({ block: 'start' });
+        return;
+      }
+      case 'castStop':
+        s.rotation.enabled = false;
+        U.row = U.actorSlot = U.auraPage = 0;
+        lastRows.clear();
+        break;
+      case 'castPart':
+        U.castPart = arg; U.castIndex = 0; render();
+        document.querySelector('.cast-list').scrollTop = 0;
+        return;
+      case 'castSelect':
+        U.castIndex = i; return render();
+      case 'castHit':
+        lastRows.set(s.party[U.actorSlot], U.row);
+        U.actorSlot = 0;
+        U.row = i;
+        render();
+        $('breakdown').scrollIntoView({ block: 'start' });
+        return;
+      case 'castUp': case 'castDown': {
+        const dest = i + (action === 'castUp' ? -1 : 1);
+        if (!list[dest]) return;
+        [list[i], list[dest]] = [list[dest], list[i]];
+        U.castIndex = dest;
+        break;
+      }
+      case 'castDuplicate': case 'castAdd':
+        if (list.length >= 40) return;
+        list.splice(i + 1, 0, action === 'castDuplicate' ? N.copy(list[i]) : N.queenActions.castAction('wait'));
+        U.castIndex = i + 1;
+        break;
+      case 'castDelete':
+        if (list.length === 1) return;
+        list.splice(i, 1);
+        U.castIndex = Math.min(i, list.length - 1);
+        break;
+      case 'castCopy':
+        return confirmAction('复制动作列表', '用当前轮次的动作替换另一份动作列表，装备与原逐击轴不变。', () => {
+          const into = editRound(part === 'opener' ? 'loop' : 'opener');
+          into.splice(0, into.length, ...N.copy(list)); update();
+        });
+      case 'castReset':
+        return confirmAction('恢复动作模板', '恢复首轮和后续动作、回能假设与轮数，原逐击轴不变。', () => {
+          s.rotation = N.queenActions.newRotation(s.rotation.team);
+          U.castPart = 'opener';
+          U.castIndex = U.row = 0; update();
+          document.querySelector('.cast-list').scrollTop = 0;
+        });
+      case 'castSave':
+        return save('女皇' + (s.rotation.team === 'odette' ? '奥黛塔' : '迪奥娜') +
+          ' · 展开 ' + s.rotation.rounds + ' 轮', N.snapshot(U.result.rotation.state));
       case 'dismiss': $('warning').hidden = true; return;
       case 'theme':
         U.theme = U.theme === 'day' ? 'forest' : 'day';
@@ -9194,6 +11300,22 @@ globalThis.NahidaPresetsNew = {
         return;
       case 'mode': N.selectMode(b, arg); U.row = 0; break;
       case 'row': U.row = i; return render();
+      case 'auraPage':
+        U.auraPage = i;
+        return render();
+      case 'auraHit':
+        lastRows.set(s.party[U.actorSlot], U.row);
+        U.actorSlot = i;
+        U.row = Number(tab);
+        render();
+        $('hit-timing').querySelector('details').open = true;
+        $('hit-timing').scrollIntoView({ block: 'center' });
+        return;
+      case 'resetApplication': {
+        const row = N.editableRows(b)[U.row];
+        for (const k of ['icd', 'icdGroup', 'gauge', 'hitOrder', 'repeatInterval', 'hitInterval']) delete row[k];
+        break;
+      }
       case 'moveUp': case 'moveDown': {
         const dest = i + (action === 'moveUp' ? -1 : 1);
         if (!rows[dest]) return;
@@ -9281,16 +11403,18 @@ globalThis.NahidaPresetsNew = {
         break;
       }
       case 'autoOpt': {
-        const store = N.optionStore(s, N.editableRows(b)[U.row], getMember(i).id);
+        const store = U.result.rotation ? getMember(i).config.options : N.optionStore(s, N.editableRows(b)[U.row], getMember(i).id);
         delete store[tab];
         break;
       }
       case 'autoCombat':
-        for (const k of ['cryo', 'geo', 'dendro1', 'dendro2', 'superconduct']) s.combat[k] = null;
+        for (const k of ['geo', 'dendro1', 'dendro2', 'superconduct']) s.combat[k] = null;
+        if (U.result.rotation) s.rotation.cryo = 'simulate';
+        else s.combat.cryo = N.queenActions.rotationTeam(s.party) ? 'simulate' : null;
         break;
       case 'clearOpts': {
         const row = N.editableRows(b)[U.row];
-        if (row.independent) row.localOptions[getMember(i).id] = {};
+        if (row.independent && !U.result.rotation) row.localOptions[getMember(i).id] = {};
         else getMember(i).config.options = {};
         break;
       }
@@ -9312,7 +11436,10 @@ globalThis.NahidaPresetsNew = {
       case 'useWeapon': N.setWeapon(getMember(U.compareSlot).config, arg); toast('已应用武器'); break;
       default: return;
     }
-    update();
+    update(null, action === 'baseline' || action === 'clearBase');
+    if (['castUp', 'castDown', 'castAdd', 'castDelete', 'castDuplicate'].includes(action)) {
+      document.querySelector('.cast-item[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   function boundChange(el, typing) {
@@ -9329,10 +11456,11 @@ globalThis.NahidaPresetsNew = {
     if (type === 'scan') obj = U.scan;
     if (type === 'state') obj = U.state;
     const prop = parts.pop();
+    if (parts[0] === 'rotation' && parts[1] === 'six') editRound(parts[2]);
     let target = obj;
     for (const key of parts) target = target[key];
     if (type === 'build' && parts[0] === 'options') {
-      target = N.optionStore(U.state, N.editableRows(acting())[U.row], member.id);
+      target = U.result.rotation ? obj.options : N.optionStore(U.state, N.editableRows(acting())[U.row], member.id);
     }
     let value = el.value;
     if (el.type === 'checkbox') value = el.checked;
@@ -9341,7 +11469,7 @@ globalThis.NahidaPresetsNew = {
       if (value === '' && prop === 'duration') value = N.defaultDuration;
       else if (value === '' && prop === 'budget') value = 35;
       else if (value === '' && parts.length === 1 && parts[0] === 'enemy') value = prop === 'level' ? 100 : 10;
-      else if (value === '' && type === 'row' && prop === 'hits') value = undefined;
+      else if (value === '' && type === 'row' && (prop === 'hits' || N.timingKeys.includes(prop))) value = undefined;
       else if (value === '' && parts.length) value = undefined;
       else {
         const fallback = prop === 'hits' ? 1 : 0;
@@ -9354,13 +11482,26 @@ globalThis.NahidaPresetsNew = {
       }
       if (prop === 'before' || prop === 'weaponBefore') value = value === 'true';
       if (prop === 'moonSource' && value === 'auto') value = undefined;
+      if (prop === 'cryo') value = { simulate: 'simulate', on: true, off: false, history: null }[value];
+      if (prop === 'gauge') value = value === '' ? undefined : Number(value);
+      if (['icd', 'icdGroup'].includes(prop) && !value) value = undefined;
+      if (prop === 'auraFilter') U.auraPage = 0;
+      if (prop === 'rounds' || prop === 'finish') value = Number(value);
     }
-    if (type === 'row' && prop === 'skill') {
+    if (parts[0] === 'rotation' && prop === 'key') {
+      Object.assign(target, N.queenActions.castAction(value));
+    } else if (type === 'row' && prop === 'skill') {
       N.selectSkill(obj, D.characters[U.state.party[U.actorSlot]], value);
     } else if (type === 'row' && prop === 'independent') {
       N.setIndependent(U.state, obj, value);
     } else if (value === undefined) delete target[prop];
     else target[prop] = value;
+    if (prop === 'separateSecond' && !value && U.castPart === 'second') {
+      U.castPart = 'loop'; U.castIndex = 0;
+    }
+    if (type === 'row' && prop === 'hitTime' && value != null && obj.name) {
+      obj.name = obj.name.replace(/^(第\d+轮 · )[\d.]+s · /, (_, before) => before + value.toFixed(3).replace(/0$/, '') + 's · ');
+    }
     if (type === 'row' && prop === 'element') {
       const effective = N.resolveHit(current().lead, obj, current().team);
       if (effective.reaction !== obj.reaction) obj.reaction = 'none';
@@ -9375,7 +11516,7 @@ globalThis.NahidaPresetsNew = {
     }
     if (type === 'scan') return render(typing ? el : null);
     if (type === 'ui') return render();
-    update(typing ? el : null);
+    update(typing ? el : null, path === 'state:rotation:ignoreEnergy');
   }
 
   document.addEventListener('click', event => {

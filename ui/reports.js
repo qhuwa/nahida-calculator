@@ -87,7 +87,11 @@
       const cr = transform ? 'transformCr' : 'cr', cd = transform ? 'transformCd' : 'cd';
       const raw = p[cr];
       const capped = raw < 0 || raw > 100;
-      const chance = capped ? term('暴击率', pct(raw) + ' → ' + pct(rate * 100)) : bonus(cr, '暴击率');
+      const ice = !transform && r.aura;
+      const chance = ice && ice.fraction > 0 && ice.fraction < 1
+        ? term('逐段暴击率', '（' + pct(ice.iceCr * 100) + ' × ' + ice.covered + ' + ' +
+          pct(ice.dryCr * 100) + ' × ' + (ice.hits - ice.covered) + '）÷ ' + ice.hits + ' = ' + pct(rate * 100))
+        : capped ? term('暴击率', pct(raw) + ' → ' + pct(rate * 100)) : bonus(cr, '暴击率');
       step(transform ? '剧变暴击期望' : '暴击期望', '1 + ' + chance + ' × ' + bonus(cd, '暴击伤害', Math.max(0, p[cd])),
         1 + rate * damage);
     }
@@ -200,9 +204,9 @@
     const rows = [];
     if (category === 'saved') {
       for (const [i, item] of U.saved.entries()) {
-        const { main, support, total, duration, dps, mainDps } = N.calculate(item.state);
+        const { main, support, total, duration, dps, mainDps, rotation } = N.calculate(item.state);
         rows.push({ item, index: i, title: esc(item.name) + (item.state.combat.liyue ? ' · 璃月加强' : ''), subtitle: item.state.party.filter(Boolean).map(id => D.characters[id].display).join(' · '),
-          score: { main, support, total, duration, dps, mainDps }, action: btn('load:' + i, '载入', '', 'outline-btn') });
+          score: { main, support, total, duration, dps, mainDps, status: U.rotationStatus(rotation) }, action: btn('load:' + i, '载入', '', 'outline-btn') });
       }
       return rows;
     }
@@ -212,7 +216,8 @@
       const score = optimize ? N.calculate(s) : N.calculateFixed(s, r.plan);
       const summary = optimize ? score.plan.mains.map(U.mainLabel).join(' / ') + ' · ' + score.plan.used + ' 条' : '';
       rows.push({ title: label, subtitle, score: { main: score.main, support: score.support, total: score.total,
-        personal: score.members.find(m => m.id === id).total }, action, summary });
+        personal: score.members.find(m => m.id === id).total, status: U.rotationStatus(score.rotation),
+        duration: score.duration, dps: score.dps, mainDps: score.mainDps }, action, summary });
     };
     if (category === 'cons') {
       for (let i = 0; i <= c.constellations.length; i++) {
@@ -258,7 +263,7 @@
       const team = state.party.filter(Boolean).map(id => esc(D.characters[id].display) + state.builds[id].cons + '命').join(' · ');
       const delta = s.dps - base.score.dps;
       const color = Math.abs(delta) < 1e-6 ? '' : delta > 0 ? 'positive' : 'negative';
-      return `<tr><td>${v.title}<small>${team}</small></td><td>${s.duration} 秒</td>
+      return `<tr><td>${v.title}<small>${team}</small>${s.status ?? U.rotationStatus(s.rotation)}</td><td>${s.duration} 秒</td>
         <td><b>${fmt(s.dps)}</b></td><td class="${color}">${sign(delta)}</td>
         <td class="${color}">${v === base ? '基准' : diff(s.dps, base.score.dps)}</td>
         <td>${fmt(s.mainDps)}</td><td>${fmt(s.support / s.duration)}</td><td>${fmt(s.total)}</td>
@@ -286,6 +291,11 @@
       stats: '只给所选角色增加一条参考词条，保持配装和锁定面板不变。全队期望包含由该属性换算的辅助增益。通用增伤按一条攻击百分比等值折算，仅用于比较，不参与圣遗物分配。'
     };
     if (!U.state.party[U.compareSlot]) U.compareSlot = 0;
+    const queenCompare = U.compare === 'cons' && !U.compareSlot && !!current.rotation;
+    if (queenCompare) notes.cons = '六命使用独立的主动连段，其余命座使用原动作。按各自轴长比较全队 DPS，强化裁三的耗时可在主动轴修改。';
+    else if (!U.compareSlot && N.queenActions.rotationTeam(U.state.party)) {
+      notes.cons = '逐击轴只计算已录入的命中。要比较包含六命强化裁三的连段，请返回计算，在「队伍配置」点「使用主动技能轴」。';
+    }
     const canOptimize = current.plan && ['cons', 'refine', 'weapons'].includes(U.compare);
     const optimal = canOptimize && U.compareOptimized;
     if (canOptimize) notes[U.compare] += optimal ? ' 每行按相同预算和部位锁定分别优化。'
@@ -298,22 +308,24 @@
     const byDps = saved && (U.metric ? U.metric === 'dps' : hasAxis);
     const rows = byDps ? [] : variants.map(item => {
       const score = item.score;
-      const delta = score.total - current.total;
+      const metric = queenCompare ? 'dps' : 'total';
+      const delta = score[metric] - current[metric];
       const color = Math.abs(delta) < 1e-6 ? '' : delta > 0 ? 'positive' : 'negative';
-      return `<tr><td>${item.title}${item.subtitle ? `<small>${item.subtitle}</small>` : ''}</td>
+      return `<tr><td>${item.title}${item.subtitle ? `<small>${item.subtitle}</small>` : ''}${score.status}</td>
         ${optimal ? `<td>${item.summary}</td>` : ''}
-        <td>${fmt(score.main)}</td><td>${fmt(personal ? score.personal : score.support)}</td>
-        <td><b>${fmt(score.total)}</b></td><td class="${color}">${sign(delta)}</td>
-        <td class="${color}">${diff(score.total, current.total)}</td><td>${item.action || ''}</td></tr>`;
+        <td>${fmt(queenCompare ? score.mainDps : score.main)}</td><td>${queenCompare ? fmt(score.duration, 2) : fmt(personal ? score.personal : score.support)}</td>
+        <td><b>${fmt(score[metric])}</b></td><td class="${color}">${sign(delta)}</td>
+        <td class="${color}">${diff(score[metric], current[metric])}</td><td>${item.action || ''}</td></tr>`;
     });
-    const content = rows.length ? table(['配置', ...(optimal ? ['主 C 沙 / 杯 / 冠'] : []), '主 C 期望',
-      personal ? scoreFor(U.compareSlot).name + '期望' : '队友合计', '全队期望', '伤害差', '相对当前', ''], rows, 'variants')
+    const columns = queenCompare ? ['女皇 DPS', '轴长（秒）', '全队 DPS', 'DPS 差'] :
+      ['主 C 期望', personal ? scoreFor(U.compareSlot).name + '期望' : '队友合计', '全队期望', '伤害差'];
+    const content = rows.length ? table(['配置', ...(optimal ? ['主 C 沙 / 杯 / 冠'] : []), ...columns, '相对当前', ''], rows, 'variants')
       : `<div class="empty-state">${ic('bookmark', 34)}<h3>还没有对照方案</h3><p>保存当前配置，换一把武器或更换队友后再来对比。</p>
         ${btn('save', '保存当前方案', 'bookmark', 'primary-btn')}</div>`;
     return `<div class="page-heading"><h2>方案对比</h2><a class="text-btn" href="#calc">返回计算 ${ic('right', 16)}</a></div>
       <div class="panel compare-panel">
         <div class="compare-header"><div class="saved-party">${current.rows[0].team.map(m => avatar(m, 'mini-avatar')).join('')}
-          <span>当前全队期望</span><strong>${fmt(current.total)}</strong></div>
+          <span>${queenCompare ? '当前全队 DPS' : '当前全队期望'}</span><strong>${fmt(queenCompare ? current.dps : current.total)}</strong></div>
           ${btn('library', '管理方案', 'folder', 'outline-btn')}</div>
         <div class="compare-tools">${U.seg(tabs, U.compare, 'compare', '比较内容')}
           ${!saved ? U.select('ui:compareSlot', '对照角色', U.compareSlot, members) : ''}</div>
@@ -361,7 +373,12 @@
       <section class="panel prose">${title('users', '计算范围')}
         <p>在「角色技能」切换出招角色。每招按该角色的等级、天赋、命座、配装、反应和当次可获得的增益计算。切换编辑对象会保留主 C 和全队装备。关闭队友的「计入伤害」可只保留辅助效果。</p>
         <div class="formula">个人期望 = Σ（单招期望 × 次数）<br>全队期望 = 主 C 期望 + 各队友期望之和</div>
-        <p>单招模式每人计一次。只要有一名计入伤害的角色使用自定义轴，全队就按同一轴长计算 DPS。各人的出招顺序独立，后台攻击可与前台动作同时发生。协同攻击、持续伤害和反应请按实际触发次数填写，避免重复录入。</p>
+        <p>单招模式每人计一次。只要有一名计入伤害的角色使用自定义轴，全队就按同一轴长计算 DPS。手填轴的四人出招顺序独立，后台攻击可与前台动作同时发生。协同攻击、持续伤害和反应请按实际触发次数填写，避免重复录入。</p>
+        <h3>女皇主动技能轴</h3>
+        <p>女皇主 C，队友为达妮卡、阿罗夏和奥黛塔或迪奥娜时，可在「队伍配置」开启。编辑首轮、后续轮的动作、占场和首击延迟，可单独设置第 2 轮。按整队时间自动展开命中和协同，检查技能与切人冷却、封存进度、开大时的能量。原逐击轴保留。另存展开结果后可在「我的方案」重新载入逐击编辑。</p>
+        <p>「当前轴无视回能」只跳过能量检查。「自动排轴 · 无视回能」比较队友出场顺序、开大组合与女皇连段。按当前配装和轮数计算全队 DPS，保留冷却、护持和解封检查。候选使用首轮和一套后续动作，5A 默认估计 3.2 秒。可点「另存此轴」保留当前动作，或应用后关闭无视回能检查循环。</p>
+        <p>极星辉域和双冰共鸣分开结算。开域后每 4 秒按上一段内有效冰、雷附着次数更新层数，女皇「未挽的悼亡」额外加 1 层，最多 12 层。反应刷新 6 秒持续时间。候选逐轮显示女皇 Q 的辉域层数，自动模拟时另列命中前有冰的次数。手录逐击轴按填写的层数计算。</p>
+        <p>默认空能量开局，全队西风每轮按一次成功触发估计。达妮卡的「切入 · 护持之志」已含自动护持的动作时间，后面直接接 Q。回能按微粒到账时的前台角色分配，固定回能不乘充能效率。展开「回能假设与逐次记录」可查看每次充满的时刻与来源。额外预演只检查循环，若有缺口，DPS 仍按计划动作计算。</p>
         <h3>单次技能和自定义轴</h3>
         <p>伤害条目来自天赋倍率表。混合属性同击相加，倍率不同的分段分别选择。持续伤害、命中段数和实际反应次数请按战况填写。没有伤害倍率的治疗、护盾和纯辅助技能不作为攻击。</p>
         <p>部分固有天赋和命座的独立伤害可单独选择。固定倍率列在「固有天赋与命座」中。跟随天赋等级的追加攻击列在对应天赋下，例如神里绫华的小型霜见雪关扉。解锁条件不满足时保留条目，按零伤害结算。随机追击按实际触发次数填写。</p>
@@ -377,7 +394,8 @@
         <p>满足配队、前后台和技能限制时，可提前准备的叠层默认满层。血量、击杀、随机效果等请按实战调整。满辉默认优先采用出招角色的战技或爆发，未确定时采用队伍顺序靠后的非月兆施法者，可手动指定或关闭。</p>
         <p>全队轴长默认 ${N.defaultDuration} 秒。按线性增长估算，先对增长阶段的起点和终点取平均，剩余时间按满值加权。轴长短于叠满时间时只计实际增长部分。四风原典按 16 秒到 4 层，默认平均约 ${fmt(N.averageBuff(4, 16), 2)} 层。夜兰的「妙转随心」默认平均增伤约 ${pct(N.averageBuff(50, 14, 1))}。</p>
         <p>在「队伍增益」开启「增益直接满层」后，满足条件的角色、武器和圣遗物自动增益从一开始就取满值。手动设定的层数和开关优先，关闭满层模式后恢复按原轴长加权。</p>
-        <p>自定义轴的秒伤估算为全队期望总伤害除以全队轴长。请把切人和辅助技能用时计入轴长。计算器不推演附着量、冷却、快照、能量循环或精确掉层时间。</p>
+        <p>自定义轴的秒伤估算为全队期望总伤害除以全队轴长。手填逐击轴需要自行计入切人和辅助技能用时，核对冷却、快照和能量循环。</p>
+        <p>在「队伍配置 → 冰附着模拟」选择「按轴模拟」后，全队按命中时刻共用一个目标。先按冰底判定双冰，再检查附着冷却和冰雷消耗。1U 初次附着留下 0.8U，9.5 秒自然衰减。超导按 1 比 1 消耗，触发元素的余量不留底。星超导直伤默认不附着。手填轴的触发次数与辉域层数沿用招式设置，主动轴按附着和触发事件更新。</p>
         <p>瓦雷莎 0 命配 2 命杜林为推算轴，不限制回能，六轮共 18 次小 Q。2 命杜林队录像中瓦雷莎为 2 命，打了 35 次小 Q。班尼特队录像保留了 15 次小 Q 和中途换人。各段按命中顺序预设独立增益，改动顺序、次数或命座后需手动复核。打不出擦伤时将「下坠期间伤害」设为 0 次。</p>
         <h3>手动补充效果</h3>
         <p>可在角色配置中检查已计入的天赋和装备效果。没有自动结算的特殊命座、额外伤害和武器独立攻击，可添加自定义倍率条目或手动增益。锁定战斗面板后，该项以手动值为准。</p>

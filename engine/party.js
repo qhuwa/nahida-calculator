@@ -264,8 +264,13 @@
       team, lead, hit, resonances, canStellar, combat,
       // Change only the automatic value. Eligibility and explicit overrides
       // still apply, and switching back never rewrites saved axis settings.
-      average: (max, secondsToFull, start = 0) => combat.fullBuffs
-        ? max : N.averageBuff(max, secondsToFull, start, combat.duration),
+      average(max, secondsToFull, start = 0) {
+        if (combat.fullBuffs) return max;
+        // Only these hits need a separate damage calculation for each
+        // duration when the rotation planner compares the same equipment.
+        ctx.usesDuration = true;
+        return N.averageBuff(max, secondsToFull, start, combat.duration);
+      },
       moonsign: Math.min(2, team.filter(m => m.moonsign).length),
       hexerei: hasHexerei(team), liyue: !!state.combat.liyue,
       accord: accordFor(team, state.combat.majorAccord !== false)

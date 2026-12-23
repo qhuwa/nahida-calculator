@@ -114,7 +114,7 @@
       fullBuffs: config.fullBuffs === true,
       resonance: config.resonance,
       geo: config.geo ?? !!(flags.shield || flags.lunarCrystallize),
-      cryo: config.cryo ?? (flags.aura === 'Cryo'),
+      cryo: config.cryo === 'simulate' ? false : config.cryo ?? (flags.aura === 'Cryo'),
       dendro1: config.dendro1 ?? !!(flags.burning || flags.bloom || catalyze || bloom),
       dendro2: config.dendro2 ?? !!(catalyze || bloom),
       superconduct: config.superconduct ?? !!flags.superconduct
@@ -151,5 +151,5 @@
     return { skill, burst, skillHit, burstHit, has, elementalHit, reacted, crystal,
       burning, nightsoul, bond, active, stacks, timed, canHeal: heals(owner), healing: team.some(heals) };
   }
-  Object.assign(N, { defaultDuration, setConditions, combatFor, averageBuff, equipmentConditions });
+  Object.assign(N, { defaultDuration, recordAction, setConditions, combatFor, averageBuff, equipmentConditions });
 })();

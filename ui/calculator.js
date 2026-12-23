@@ -15,8 +15,11 @@
     const metric = byDps ? 'dps' : 'total';
     const comparison = base ? `<div class="baseline" title="基线 ${fmt(base[metric])}"><span class="${r[metric] >= base[metric] ? 'positive' : 'negative'}">${byDps ? '秒伤 ' : '伤害 '}${diff(r[metric], base[metric])}</span>
       <span>基线 ${fmt(base.total)}</span>${mini('clearBase', 'close', '取消基线')}</div>` : '';
+    const title = r.rotation?.config.ignoreEnergy
+      ? (r.rotation.feasible ? '理论伤害 · 无视回能' : '无视回能 · 动作有冲突')
+      : r.rotation && !r.rotation.feasible ? '计划伤害 · 循环有缺口' : '全队期望伤害';
     return `<div class="hero-content">
-      <div class="hero-title">${ic('spark', 20)}<h2>全队期望伤害</h2>
+      <div class="hero-title">${ic('spark', 20)}<h2>${title}</h2>
         <span class="hero-label">${axis ? r.duration + ' 秒 · DPS ' + fmt(r.dps) : '每人单招'}</span></div>
       <div class="total-line"><strong id="total" style="--digits:${fmt(r.total).length}" aria-live="polite">${fmt(r.total)}</strong>
         ${comparison || btn('baseline', '设为基线', 'flag', 'baseline-btn')}</div>
@@ -26,7 +29,7 @@
         <div><span>主 C 占比</span><b>${pct(share(r.main))}</b></div>
       </div>
     </div><div class="hero-decor" aria-hidden="true"></div>
-    <div class="hero-context">${elIcon(m.element)}${m.display} <i></i> ${lead().mode === 'axis' ? r.rows.length + ' 项招式' : esc(short(r.rows[0].hit))}</div>`;
+    <div class="hero-context">${elIcon(m.element)}${m.display} <i></i> ${r.members[0].mode === 'axis' ? r.rows.length + ' 项招式' : esc(short(r.rows[0].hit))}</div>`;
   }
 
   function teamCard(id, slot) {
@@ -49,7 +52,7 @@
       </button>
       <div class="card-controls">${btn('edit:' + slot, '配置', 'tune', 'gear-btn', `aria-label="编辑${m.display}的角色与装备" title="角色与装备"`)}
         ${isLead ? btn('edit:0:artifacts', (set ? icon('items', set.icon) : '') + '圣遗物', set ? '' : 'spark', 'config-btn') :
-          btn('actor:' + slot + ':skill', b.damageEnabled ? '技能' : '仅增益', 'swords', 'config-btn',
+          btn('actor:' + slot + ':skill', U.result.rotation || b.damageEnabled ? '技能' : '仅增益', 'swords', 'config-btn',
             `aria-label="编辑${m.display}的技能与伤害"`)}
       </div>
     </article>`;
@@ -84,8 +87,10 @@
       <button type="button" class="artifact-brief" data-action="edit:0:artifacts">
         ${ic('spark', 15)}<b>主 C 圣遗物</b><span>${b.artifacts ? mains : ''}</span><em>${active}</em>${ic('right', 14)}
       </button>
+      ${U.rotationPanel()}
+      ${U.auraSummary()}
       ${liyueOptions()}
-      <div class="party-note">${ic('info', 14)}<span>每人按自己的面板和招式结算。点「技能」编辑队友的伤害或设为仅提供增益。</span></div>`;
+      <div class="party-note">${ic('info', 14)}<span>每人按自己的面板和招式结算。${U.result.rotation ? '点「技能」查看自动生成的命中。' : '点「技能」编辑队友的伤害或设为仅提供增益。'}</span></div>`;
   }
 
   function requirement(h) {
@@ -99,6 +104,7 @@
   function skillOptions(c, id, m) {
     const team = current().team;
     const list = m.hits.slice();
+    if (c.id === N.queenActions.actors.queen) list.push(...N.queenActions.sixHits);
     if (!current().liyue && id.startsWith('qx-')) list.push(N.skillFor(c, id));
     const passive = list.filter(h => h.group === 'P');
     if (id === 'nicole-c1' || team.some(m => m.id === '10000131')) passive.push(N.skillFor(c, 'nicole-c1'));
@@ -156,7 +162,8 @@
 
   function actorTabs() {
     return `<div class="actor-tabs" role="group" aria-label="选择出招角色">${U.result.members.map(a => {
-      const detail = !a.enabled ? '仅提供增益' : a.mode === 'axis' ? '自定义轴 · ' + a.count + ' 次' : short(a.rows[0].hit);
+      const detail = U.result.rotation ? '自动展开 · ' + a.count + ' 段' :
+        !a.enabled ? '仅提供增益' : a.mode === 'axis' ? '自定义轴 · ' + a.count + ' 次' : short(a.rows[0].hit);
       return btn('actor:' + a.slot, avatar(D.characters[a.id], 'mini-avatar') +
         `<span><b>${a.name}</b><small>${esc(detail)}</small></span>`, '', 'actor-tab',
         `aria-pressed="${U.actorSlot === a.slot}" aria-label="编辑${a.name}的技能" title="${a.name} · ${esc(detail)}"`);
@@ -165,6 +172,19 @@
 
   function skill() {
     const b = acting(), selected = current(), m = selected.lead, hit = selected.hit, score = scoreFor();
+    if (U.result.rotation) {
+      const a = selected.aura;
+      return title('swords', '自动展开的命中', '<a class="text-btn" href="#cast-box">编辑主动技能轴</a>') +
+        actorTabs() + `<p class="help">${m.display} · ${score.count} 段 · 期望 ${fmt(score.total)}。在上方调整动作后，命中和附着会重新生成。</p>
+        <div class="axis-nav">${mini('row:' + (U.row - 1), 'up', '上一次命中', U.row ? '' : 'disabled')}
+        ${select('ui:row', '定位招式', U.row, score.rows.map((r, i) =>
+          option(i, U.row, (i + 1) + ' · ' + b.axis[i].name + ' · ' + fmt(r.total))).join(''))}
+        ${mini('row:' + (U.row + 1), 'down', '下一次命中', U.row + 1 < score.rows.length ? '' : 'disabled')}</div>
+        <div id="hit-timing">${section('generated-hit', esc(hit.label) + ' · ' + fmt(selected.total),
+        `<p class="help">${esc(b.axis[U.row].name)} · ${hit.offField ? '后台' : '前台'} · ${N.reactions[hit.reaction].name} · 辉域 ${hit.stacks} 层
+        ${a ? ' · 命中前' + (a.covered ? '有冰' : '无冰') : ''}</p>
+        <a class="text-btn" href="#breakdown">查看倍率与增益来源</a>`, true)}</div>`;
+    }
     const row = N.editableRows(b)[U.row], c = D.characters[m.id];
     const info = N.skillFor(c, row.skill);
     const prefix = 'row:' + U.row + ':';
@@ -236,6 +256,7 @@
         ${toggle(prefix + 'offField', '后台伤害', hit.offField)}
         ${toggle(prefix + 'independent', '本招独立触发条件', row.independent)}
       </div>
+      ${U.timingEditor(row, hit, prefix)}
       ${moonCasters.length ? choice(prefix + 'moonSource', '满辉 · 最近施放战技或爆发的非月兆角色', moonSource,
         option('auto', moonSource, '自动 · ' + autoMoon) + option('', moonSource, '未触发') +
         moonCasters.map(x => option(x.id, moonSource, x.display + ' · 月曜增伤 ' + pct(N.moonBonus(x)))).join('')) : ''}
@@ -255,7 +276,8 @@
   function effects() {
     const r = current();
     const target = r.lead.display + ' · ' + esc(short(r.hit));
-    const scope = N.editableRows(acting())[U.row].independent ? target + ' 使用独立条件，其他招式不受影响。'
+    const scope = U.result.rotation ? '自动跟随主动技能轴。这里的手动设置覆盖整轴。'
+      : N.editableRows(acting())[U.row].independent ? target + ' 使用独立条件，其他招式不受影响。'
       : '当前招式为「' + target + '」。手动设置由全队共用，需要单独调整时请开启「本招独立触发条件」。';
     const rows = r.team.map(m => {
       const visible = Object.values(m.options);
@@ -277,12 +299,14 @@
     }).join('');
     const auto = U.state.combat.autoDuration, seconds = N.teamSeconds(U.state);
     return title('spark', '队伍增益', `<a class="text-btn" href="#breakdown">查看来源 ${ic('down', 14)}</a>`) +
+      (U.result.rotation ? `<div class="axis-duration">全队轴长 ${r.combat.duration} 秒 · 来自主动技能轴
+        ${toggle('state:combat:fullBuffs', '增益直接满层', r.combat.fullBuffs)}</div>` :
       `<div class="axis-duration"><label class="inline-input">全队轴长${input('state:combat:duration', '全队轴长', r.combat.duration, { min: 0.1, max: 3600, suffix: '秒', cls: 'duration-input', disabled: (auto && seconds > 0) || (r.combat.fullBuffs && !U.result.duration) })}</label>
         ${toggle('state:combat:autoDuration', '自动轴长', auto)}
         ${toggle('state:combat:fullBuffs', '增益直接满层', r.combat.fullBuffs)}
         <span>全队施放耗时合计 ${fmt(seconds, 3)} 秒，含仅提供增益的队友。单招按 1 次计。自动轴长在合计为 0 时沿用手填值。</span>
         <span>${r.combat.fullBuffs ? '全队自动增益直接取满值，仍检查触发条件并保留手动设置。' : '可提前准备的增益默认满层，随时间增长的效果按轴长加权。'}</span></div>
-      <p class="help">${scope} 手动调整后可逐项恢复自动。</p>${rows}`;
+      `) + `<p class="help">${scope} 手动调整后可逐项恢复自动。</p>${rows}`;
   }
 
   function results() {
@@ -292,11 +316,13 @@
     ];
     const bars = vals.map(([label, value, kind]) => `<div class="damage-line ${kind}">
       <span>${label}</span><span class="bar"><i style="width:${100 * value / (r.critical || 1)}%"></i></span><b>${fmt(value)}</b></div>`).join('');
+    const ice = row.aura, partial = ice && ice.fraction > 0 && ice.fraction < 1;
     const panel = [
       ['atk', 'sword', '攻击力'], ['hp', 'heart', '生命值'], ['def', 'shield', '防御力'], ['em', 'em', '元素精通'],
       ['cr', 'target', '暴击率'], ['cd', 'spark', '暴击伤害'], ['er', 'bolt', '充能效率'], ['dmg', 'layers', '适用增伤']
     ].map(([key, name, label]) => {
-      const value = key === 'dmg' ? (row.factors.bonus - 1) * 100 : p[key];
+      const value = key === 'dmg' ? (row.factors.bonus - 1) * 100 :
+        key === 'cr' && partial ? row.factors.cr * 100 : p[key];
       const locked = m.config.overrides[key] != null;
       return `<div class="stat ${locked ? 'locked' : ''}"><span>${ic(name, 16)}${label}</span>
         <b>${unit(key) ? pct(value) : fmt(value)}</b></div>`;
@@ -315,7 +341,8 @@
       <div class="sub-title"><h3>${elIcon(m.element)}${m.display} <span>战斗面板</span></h3>${btn('edit:' + m.slot + ':manual', '调整', 'edit')}</div>
       <p class="help">${r.mode === 'axis' ? '第 ' + (U.row + 1) + ' 项 · ' : ''}${esc(short(row.hit))} · ${row.hit.offField ? '后台' : '前台'}</p>
       <div class="stat-grid">${panel}</div>
-      ${p.cr > 100 || p.cr < 0 ? `<p class="help">当前暴击率按 ${pct(row.factors.cr * 100)} 结算。</p>` : ''}
+      ${ice ? `<p class="help">命中前有冰 ${ice.covered}/${ice.hits} 段。${partial ? '无冰 ' + pct(ice.dryCr * 100) + '，有冰 ' + pct(ice.iceCr * 100) + '，面板显示逐段封顶后的平均暴击率。' : ''}本项双冰增加 ${fmt(ice.gain)} 期望伤害。</p>` : ''}
+      ${!partial && (p.cr > 100 || p.cr < 0) ? `<p class="help">当前暴击率按 ${pct(row.factors.cr * 100)} 结算。</p>` : ''}
       <a class="more" href="#breakdown">查看伤害乘区 ${ic('right', 15)}</a>`;
   }
 
@@ -325,7 +352,7 @@
     const present = key => res.some(a => a.el === key);
     const options = `<div class="effects-list">
       ${toggle('state:combat:resonance', '启用满队共鸣', combat.resonance)}
-      ${present('Cryo') ? toggle('state:combat:cryo', '目标受冰影响或冻结', combat.cryo) : ''}
+      ${present('Cryo') ? '<a class="text-btn" href="#aura">冰附着与双冰覆盖设置</a>' : ''}
       ${present('Geo') ? toggle('state:combat:geo', '护盾或月笼 · 已命中', combat.geo) : ''}
       ${present('Dendro') ? toggle('state:combat:dendro1', '已燃烧、原激化或绽放 +30 精通', combat.dendro1) +
         toggle('state:combat:dendro2', '已激化或超、烈绽放 +20 精通', combat.dendro2) : ''}
